@@ -315,3 +315,8 @@ body[data-ws='4'] #settings-body { container-type: inline-size; }
 body[data-ws='4'] #settings-body .kbdlist:focus-visible { outline: 1px solid var(--fg); outline-offset: -3px; }
 /* tiles snap: the lesson tile does not glide to its new width, so the page can keep its place in one step (study.js keepPlace) */
 body[data-ws='2'] #study .rd-read { transition: none; }
+/* the previous and next lesson at the foot of a lesson: square like the rest, and their names wrap instead of being cut */
+body[data-ws='2'] #study .stepnav button { border: 1px solid var(--ln); border-radius: 0; }
+body[data-ws='2'] #study .stepnav button:hover:not(:disabled) { border-color: var(--sage); }
+body[data-ws='2'] #study .stepnav .k { font: 500 12.5px/1.2 var(--tt); letter-spacing: 0; text-transform: none; color: var(--faint); }
+body[data-ws='2'] #study .stepnav .v { overflow: visible; text-overflow: clip; white-space: normal; font: 500 14.5px/1.4 var(--tt); color: var(--fg); }
