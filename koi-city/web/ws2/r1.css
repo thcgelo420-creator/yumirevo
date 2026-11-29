@@ -12,18 +12,18 @@ body[data-ws='2'] #wall-img, body[data-ws='2'] .wall-lqip { opacity: 0 !importan
 body[data-ws='2'] .wall-veil { background: none !important; }
 body[data-ws='2'] #study .rd-world { display: none; }
 /* the one big pane goes: its parts are panels of their own, with the city in the gaps */
-body[data-ws='2'] #study .rd-read.glass { background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; position: relative; }
+body[data-ws='2'] #study .rd-read.glass { background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 body[data-ws='2'] #study .rd-read.glass::before, body[data-ws='2'] #study .rd-read.glass::after { display: none !important; }
 body[data-ws='2'] #study .rd-head { border: 0; background: none; }
 body[data-ws='2'] #study .rd-t { display: none; }
 /* the loud edge: the lesson's number, as tall as a poster's, down the right side */
-body[data-ws='2'] #study .rd-n { position: fixed; right: 14px; top: 96px; writing-mode: vertical-rl; text-orientation: sideways; font: 900 236px/.74 var(--grot); font-stretch: 62%; letter-spacing: -.035em; color: var(--hot); pointer-events: none; z-index: 0; }
+body[data-ws='2'] #study .rd-n { position: absolute; left: 16px; top: 6px; font: 900 176px/.8 var(--grot); font-stretch: 62%; letter-spacing: -.035em; color: var(--hot); pointer-events: none; z-index: 0; }
 body[data-ws='2'] #study .rd-cp { font: 800 12px/1 var(--grot); font-stretch: 70%; letter-spacing: .14em; text-transform: uppercase; color: var(--bone); border: 1.5px solid var(--bone); padding: 5px 8px 4px; transform: rotate(-2deg); }
 /* the tree: a panel of its own, standing a little lower than the page */
-body[data-ws='2'] #study .rd-outline { margin: 30px 0 0 18px; height: calc(100% - 46px); align-self: start; background: rgba(12, 21, 20, .88); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid rgba(159, 188, 171, .24); border-radius: 3px; box-shadow: 0 28px 54px -22px rgba(0, 0, 0, .92); overflow: hidden; }
+body[data-ws='2'] #study .rd-outline { margin: 88px 0 0 18px; height: calc(100% - 104px); align-self: start; background: rgba(12, 21, 20, .88); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid rgba(159, 188, 171, .24); border-radius: 3px; box-shadow: 0 28px 54px -22px rgba(0, 0, 0, .92); overflow: hidden; }
 body[data-ws='2'] #study .ro-list { padding-top: 0; }
 body[data-ws='2'] #study .ro-lamp { display: none; }
-body[data-ws='2'] #study .ro-cmd { background: var(--hot); color: var(--ink); height: 28px; padding: 0 14px; margin-bottom: 12px; font: 600 12px/28px var(--c-mono); }
+body[data-ws='2'] #study .ro-cmd { background: var(--bone); color: var(--ink); height: 28px; padding: 0 14px; margin-bottom: 12px; font: 600 12px/28px var(--c-mono); }
 body[data-ws='2'] #study .ro-cmd .d { color: var(--ink); }
 body[data-ws='2'] #study .ro-title, body[data-ws='2'] #study .ro-step, body[data-ws='2'] #study .ro-cp { color: var(--fg-2); }
 body[data-ws='2'] #study .ro-title .n, body[data-ws='2'] #study .ro-step .n { color: var(--bone); font-weight: 600; }
@@ -64,3 +64,17 @@ body[data-ws='2'] #study .doc aside.key-idea::before { content: ''; position: ab
 /* the foot bar stays a tmux line; the window you are in is the hot one */
 body[data-ws='2'] #study .rd-session { background: #060c0b; border-top: 1px solid rgba(159, 188, 171, .22); color: var(--fg-4); }
 body[data-ws='2'] #study .rd-session .w.on { background: var(--hot); color: var(--ink); }
+/* the scripts button: a label, like the stamp beside it */
+body[data-ws='2'] #study .rd-sbtn { border: 1.5px solid var(--bone); border-radius: 0; background: var(--bone); color: var(--ink); font: 800 12px/1 var(--grot); font-stretch: 70%; letter-spacing: .14em; padding: 0 6px 0 10px; height: 26px; transform: rotate(1deg); }
+body[data-ws='2'] #study .rd-sbtn span, body[data-ws='2'] #study .rd-sbtn .rd-ico { color: var(--ink); }
+body[data-ws='2'] #study .rd-sbtn kbd { border-radius: 0; background: var(--ink); color: var(--bone); border: 0; font: 600 11px/1.2 var(--c-mono); }
+/* the top bar: the workspace you are in is the hot one */
+body[data-ws='2'] #bar .ws[aria-current="page"] { background: var(--hot); }
+/* the scripts drawer: a third panel */
+body[data-ws='2'] #study .rd-bench.glass { background: rgba(12, 21, 20, .92) !important; border: 1px solid rgba(159, 188, 171, .24) !important; border-radius: 3px; box-shadow: 0 28px 54px -22px rgba(0, 0, 0, .92) !important; }
+body[data-ws='2'] #study .rd-bench .wb-step { display: inline-block; background: var(--hot); color: var(--ink); font: 800 12px/1 var(--grot); font-stretch: 70%; letter-spacing: .14em; padding: 5px 8px 4px; transform: rotate(-1.4deg); }
+body[data-ws='2'] #study .rd-bench .wb-title { font: 560 21px/1.1 var(--grot); font-stretch: 122%; letter-spacing: -.02em; text-transform: lowercase; color: var(--fg); }
+/* square marks, no rounded pills */
+body[data-ws='2'] #study .ro-title[aria-current], body[data-ws='2'] #study .ro-step[aria-current] { border-radius: 0; }
+/* code words inside the taped note: ink on a darker bone, readable */
+body[data-ws='2'] #study .doc aside.key-idea code { background: rgba(14, 21, 19, .12); border: 1px solid rgba(14, 21, 19, .3); color: var(--ink); }
