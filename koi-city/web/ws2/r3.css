@@ -3,8 +3,8 @@
    see-through and blurred over the wallpaper, a bar on top); the character comes from the colour scheme and the wallpaper, from text art, and from Lain's screens.
    One fixed-width face everywhere. No paper, no tape, no handwriting, no big lettering: nothing from rough 1. Put into the real page by site_shot.mjs; no site file is touched. */
 @font-face { font-family: 'MP1'; src: url(/koi-city/web/ws2/fonts/mplus1code-100-700.woff2) format('woff2'); font-weight: 100 700; font-display: block; }
-body:not([data-ws='1']) { --ink: #0a1211; --win: rgba(8, 15, 14, .7); --win2: rgba(8, 15, 14, .56); --blk: rgba(8, 15, 14, .8); --box: rgba(3, 8, 7, .45); --tint: rgba(159, 188, 171, .15); --tint2: rgba(159, 188, 171, .08); --lab: #0a1413; --dim: #5f746b;
-  --fg: #f1f5f1; --fg-2: #d7e0da; --fg-3: #a9bab1; --fg-4: #8a9c94; --faint: #7f9189; --sage: #9fbcab; --sage-f: #9fbcab; --on-sage: #0a1211; --steel: #8fa8b8; --cyan: #8ec3c4; --hot: #ff3f8f; --hot-t: #ff3f8f; --glow: rgba(255, 63, 143, .5); --ln: rgba(159, 188, 171, .3);
+body:not([data-ws='1']) { --ink: #0a1211; --win: rgba(8, 15, 14, .7); --win2: rgba(8, 15, 14, .66); --blk: rgba(8, 15, 14, .8); --box: rgba(3, 8, 7, .45); --tint: rgba(159, 188, 171, .15); --tint2: rgba(159, 188, 171, .08); --lab: #0a1413; --dim: #5f746b;
+  --fg: #f1f5f1; --fg-2: #d7e0da; --fg-3: #a9bab1; --fg-4: #9aaca3; --faint: #93a69d; --sage: #9fbcab; --sage-f: #9fbcab; --on-sage: #0a1211; --steel: #8fa8b8; --cyan: #8ec3c4; --hot: #ff3f8f; --hot-t: #ff3f8f; --glow: rgba(255, 63, 143, .5); --ln: rgba(159, 188, 171, .3);
   --tt: 'MP1', 'IBM Plex Mono', ui-monospace, Menlo, monospace; --c-mono: var(--tt); --c-ui: var(--tt); --text: var(--fg-2); }
 ::selection { background: #ff3f8f; color: #0a1211; }
 /* the wallpaper */
