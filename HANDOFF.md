@@ -325,6 +325,56 @@ Read `DESIGN.md` for anything visual; this summary is not enough.
 
 ## 6. What just shipped: the study (and the cab and the crane desk before it)
 
+### The mist round (workspaces 2 and 3), on `hoplite/mist-glass`
+
+The newest layer, and not merged. The brief, the user's choices in order, and
+the part-by-part table are in `moodboard/v11-mist/BRIEF.md` and `BUILD.md`.
+Sharp edges for the next agent:
+
+- **One stylesheet.** `styles/44-mist.css` loads last and is scoped to
+  `body[data-ws='2']`, `body[data-ws='3']` and `#study`. Keep it that way; the
+  desk and settings are fenced off and the user must approve changes there.
+  The one exception is the top bar (`#bar`, near the end of the file), which
+  shows on 2, 3 and 4: the user asked for a plain Linux bar wherever it shows.
+  `bar.js` no longer draws the dots or the gliding lamp, and no longer takes
+  words lent by a workspace (`lendBarMiddle` is gone; the lessons' steps live
+  in the outline and the session bar). The logo image stays in the DOM,
+  hidden (`wallpaper.spec.js` reads its source).
+- **The panel** (`#panel`, the last block of `44-mist.css`) holds
+  `#bar-task`, the window words, along the foot of 3 and 4. `--panel-h`
+  shortens `#shell` there so the seat (and every tiled window) ends above it;
+  `wm.js` re-tiles through its ResizeObserver. It is hidden on 2 and under
+  620px, where `--panel-h` is 0.
+- **Layout.** `study.js` `layout()` makes the pane full width (`--pw`); with
+  the scripts drawer out it shrinks to `--pw-open` and the drawer takes the
+  right side, or the drawer comes over the page when the pane would drop under
+  760px. The weather's hole follows the pane.
+- **Shell text is real data.** Slugs come from step and lesson titles (the
+  same rule in `study.js`, `session.js` and `files.js`); never hand-write them.
+  Visible slugs and tree glyphs are `aria-hidden`, and the full title is in a
+  `.sr-only` span, so screen readers hear words, not dashes.
+- **Manual.** The head keeps `NAME(SECTION)` left and the shelf count right
+  (`tests/man.spec.js` reads `.r`); the less-style footer (`.seg.pg`) names the
+  page. The indent is a custom property (`--mi`) stepped down by container
+  queries on `.man`.
+- **Tests that moved with the design.** The outline buttons carry an
+  `aria-label` with the full title (label-in-name, `course.spec.js`); the
+  visible slug is `.s`, the title `.t.sr-only`. Shell punctuation that tests
+  read around (`#` before a step's kind, `/` after the stop number) is drawn in
+  CSS. `Alt+Shift+M` cycles main → rows → columns. Test edits: a tiebreak in
+  `wm.spec.js`'s swap test (the stack shares an x), and two tests that assumed
+  workspace 3 opens with the manual alone (`wm.spec.js` Alt+Q, `shell.spec.js`
+  bar) — it now opens with the manual, Terminal and Files (user's choice). The
+  bar's workspace numbers are bare (`1`–`4`), so `shell.spec.js` expects those.
+- **Walls** are 1600px at a per-recipe quality to stay inside the 64 KB budget
+  (`perf.spec.js`). Perf tests are timing-sensitive; on a slow sandbox run
+  them with `--workers=1`.
+- **Walls.** `tools/mist.py` regenerates the fog walls from the project's own
+  plates. The user's reference images must never ship.
+- **Playwright** needs Chrome at `/opt/google/chrome/chrome` (`channel:
+  'chrome'`). In a sandbox where Chrome lives elsewhere, symlink it there. A
+  timed-out run can leave `http.server` on 8928 holding the port; kill it.
+
 ### The study (workspace 2)
 
 What it does is in DESIGN.md §5; why, in `moodboard/v10-study/BUILD.md`. How

@@ -115,9 +115,12 @@ test.describe('the window manager', () => {
 
   test('Alt+Q closes the focused window and the seat says it is empty', async ({ page, errors }) => {
     await boot(page);
-    await key(page, 'Alt+Digit3');                 // workspace 3 opens the manual
-    await expectTiled(page, ['man']);
-    await key(page, 'Alt+KeyQ');
+    await key(page, 'Alt+Digit3');                 // workspace 3 opens the manual, the terminal and files
+    await expectTiled(page, ['man', 'tty', 'files']);
+    for (let i = 0; i < 3; i++) {
+      await key(page, 'Alt+KeyQ');
+      await expect(page.locator('#seat .win:not(.hidden)')).toHaveCount(2 - i);
+    }
     /* the close animation keeps the frame in the DOM for a moment, so wait for
        it to leave rather than sampling once (workspace 1 keeps its dashboard,
        and any tools opened there stay in the DOM, hidden) */
@@ -222,7 +225,7 @@ test.describe('the window manager', () => {
 
   test('dropping one window on another swaps their places', async ({ page, errors }) => {
     await openThree(page);
-    const list = (await wmRects(page)).sort((a, b) => a.x - b.x);
+    const list = (await wmRects(page)).sort((a, b) => a.x - b.x || a.y - b.y);   // main-and-stack: the stack shares an x
     const [left, right] = list;
     const target = await page.locator(`.win[data-win="${right.id}"]`).boundingBox();
     const bar = await page.locator(`.win[data-win="${left.id}"] .win-bar`).boundingBox();
@@ -233,7 +236,7 @@ test.describe('the window manager', () => {
     await page.mouse.up();
     await page.evaluate(() => window.ossuary.wm.flush());
 
-    const after = (await wmRects(page)).sort((a, b) => a.x - b.x);
+    const after = (await wmRects(page)).sort((a, b) => a.x - b.x || a.y - b.y);
     expect(after[0].id).toBe(right.id);
     expect(after[1].id).toBe(left.id);
     await expectTiled(page);

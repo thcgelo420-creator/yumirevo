@@ -1,0 +1,337 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   MIMEI · 44 MIST · THE VIEW, THE SHELL AND THE TOP BAR (workspaces 2 and 3; the bar on 2, 3 and 4)
+   Loaded after 43-glass. Workspaces 2 and 3 look out over the desk's city in mist: the wall is the
+   view itself, sharp (assets/walls/city-*.webp, made by tools/assets.py with tools/mist.py), and the
+   panes in front of it are dark glass tinted by the fog. No accent colour on the panes: what is
+   current or in front is marked in the fog's own white, never in amber. Everything on the glass
+   speaks like a shell. The top bar, at the end of this file, is the one rule set here that reaches
+   workspace 4: the user asked for it to be a plain Linux bar wherever it shows. Workspace 4 keeps
+   the soft city.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── the fog's glass: tokens for 2 and 3 ───────────────────────────────── */
+body[data-ws='2'], body[data-ws='3'] {
+  --pane: rgba(6, 15, 19, .84);
+  --pane-glass: rgba(6, 15, 19, .8);
+  --pane-solid: #071116;
+  --glass-edge: rgba(200, 236, 238, .12);
+  --mist-line: rgba(196, 228, 230, .12);
+  --shadow: 0 30px 80px -24px rgba(1, 6, 9, .78);
+  /* the "lamp" is the fog's white now: same markers, no warm colour, no glow */
+  --lamp: #dcecee;
+  --lamp-rgb: 220, 236, 238;
+  --lamp-glow: none;
+  --caret: #eef6f7;
+}
+:root[data-scene='late'] body[data-ws='2'], :root[data-scene='late'] body[data-ws='3'] {
+  --pane: rgba(4, 11, 14, .86);
+  --pane-glass: rgba(4, 11, 14, .82);
+}
+:root[data-scene='ice'] body[data-ws='2'], :root[data-scene='ice'] body[data-ws='3'] {
+  --pane: rgba(238, 243, 242, .86);
+  --pane-glass: rgba(238, 243, 242, .8);
+  --pane-solid: #eef3f2;
+  --glass-edge: rgba(255, 255, 255, .9);
+  --mist-line: rgba(30, 52, 56, .12);
+  --shadow: 0 26px 64px -30px rgba(40, 62, 66, .4);
+  --lamp: #24363b;
+  --lamp-rgb: 36, 54, 59;
+  --caret: #18262a;
+}
+
+/* ── the view: sharp, a light veil only at the top and the foot ───────────── */
+body[data-ws='2'] .wall-veil, body[data-ws='3'] .wall-veil {
+  background: linear-gradient(180deg, rgba(3, 9, 12, .42) 0%, rgba(3, 9, 12, 0) 22%, rgba(3, 9, 12, 0) 78%, rgba(3, 9, 12, .38) 100%);
+}
+:root[data-scene='ice'] body[data-ws='2'] .wall-veil, :root[data-scene='ice'] body[data-ws='3'] .wall-veil {
+  background: linear-gradient(180deg, rgba(236, 241, 240, .4) 0%, rgba(236, 241, 240, 0) 24%, rgba(236, 241, 240, 0) 80%, rgba(236, 241, 240, .3) 100%);
+}
+/* settings stays as it was: the same city, out of focus */
+body[data-ws='4'] #wall-img, body[data-ws='4'] .wall-lqip { filter: blur(10px) saturate(.9); transform: scale(1.04); }
+
+/* ── the panes: hairlines; the one in front is a brighter hairline, not a glow ── */
+body[data-ws='2'] #study .rd-read, body[data-ws='2'] #study .rd-bench,
+body[data-ws='3'] .win { border-color: var(--mist-line); }
+body[data-ws='3'] .win.focus { border-color: rgba(var(--lamp-rgb), .34); box-shadow: inset 0 1px 0 var(--glass-edge), var(--shadow); }
+body[data-ws='3'] .win:focus-visible { outline-color: rgba(var(--lamp-rgb), .8); }
+/* the outline's marker on the step you are reading: a white bar, no wash of colour */
+body[data-ws='2'] #study .ro-lamp { background: linear-gradient(90deg, rgba(var(--lamp-rgb), .08), rgba(var(--lamp-rgb), 0) 70%); box-shadow: none; }
+body[data-ws='2'] #study .ro-step[aria-current] .n, body[data-ws='2'] #study .ro-title[aria-current] .n { color: var(--fg); }
+
+/* ── the shell: the lesson pane reads like a session ─────────────────────── */
+/* the outline is `tree` output; one mono voice, the branches quiet, the step you are reading lit */
+#study .ro-list { padding-top: 14px; font: 400 12.5px/1.6 var(--c-mono); }
+#study .ro-cmd { padding: 0 12px 6px 18px; color: var(--fg); white-space: pre; }
+#study .ro-cmd .d, #study .st-sh .d, #study .doc .kicker .d { color: var(--faint); }
+#study .ro-title, #study .ro-step, #study .ro-cp {
+  display: flex; align-items: baseline; gap: 0; white-space: pre; overflow: hidden;
+  font: 400 12.5px/1.6 var(--c-mono); text-align: left;
+}
+#study .ro-title { padding: 2px 12px 2px 18px; }
+#study .ro-title .n { flex: none; font: inherit; letter-spacing: 0; color: var(--fg); margin-right: 1ch; }
+#study .ro-title .n:not(:empty)::after { content: "/" / ""; }
+#study .ro-title .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: inherit; color: var(--dim); text-transform: lowercase; }
+#study .ro-steps { margin: 0; padding: 0; border-top: 0; }
+#study .ro-step { padding: 2px 12px 2px 18px; color: var(--dim); }
+#study .ro-cp { padding: 1px 12px 1px 18px; color: var(--faint); }
+#study .ro-step .g, #study .ro-cp .g { flex: none; color: var(--faint); opacity: .7; }
+#study .ro-step .n { flex: none; font: inherit; letter-spacing: 0; color: inherit; }
+#study .ro-step .s, #study .ro-cp .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: inherit; }
+#study .ro-cp .t { text-transform: lowercase; }
+#study .ro-cp .m { flex: none; width: auto; height: auto; border: 0; border-radius: 0; background: none; margin-right: 1ch; }
+#study .ro-cp.done, #study .ro-cp.done .m { color: var(--fg); background: none; }
+#study .ro-step[aria-current] { color: var(--fg); }
+#study .ro-step[aria-current] .n { color: var(--fg); }
+#study .ro-s.cleared > .ro-step .n::after { content: ' ✓' / ''; }
+#study .ro-sum { margin: 12px 0 0; padding: 0 12px 14px 18px; color: var(--faint); white-space: normal; }
+#study .ro-lamp { border-left-width: 2px; border-radius: 0; }
+
+/* the title and each step open with a prompt */
+#study .doc .kicker { letter-spacing: 0; text-transform: none; font: 400 13px/1.5 var(--c-mono); color: var(--dim); overflow-wrap: anywhere; }
+#study .doc .kicker .cmd::after { content: ''; display: inline-block; width: .6em; height: 1.1em; margin-left: 2px; vertical-align: -.2em; background: var(--fg); opacity: .85; }
+#study .st-sh { gap: 0; letter-spacing: 0; text-transform: none; font: 400 13px/1.4 var(--c-mono); color: var(--dim); white-space: pre; }
+
+#study .st-sh b { font-weight: 400; color: var(--fg); }
+#study .st-sh .kd { margin-left: 2ch; color: var(--faint); }
+#study .st-sh .kd::before { content: '# '; margin: 0; }
+#study .st-sh::after { margin-left: 16px; }
+
+/* the session bar along the pane's foot, tmux-style */
+#study .rd-session {
+  flex: none; display: flex; align-items: center; gap: 14px; height: 26px; padding: 0 12px; overflow: hidden; white-space: nowrap;
+  font: 500 12px/1 var(--c-mono); color: var(--dim);
+  background: rgba(var(--lamp-rgb), .07); border-top: 1px solid var(--line-2);
+}
+#study .rd-session .s { color: var(--fg); }
+#study .rd-session .w.on { padding: 4px 6px; background: var(--fg); color: var(--pane-solid, #071116); }
+#study .rd-session .fill { flex: 1; }
+#study .rd-session .f { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--fg); }
+@media (max-width: 900px) { #study .rd-session .w:not(.on) { display: none; } }
+
+/* ── the pane spans the screen; with the scripts out (beside it) it gives the drawer the right side ── */
+#study .rd-read { transition: transform .46s var(--slide), width .46s var(--slide); }
+#study.bench-out:not(.bench-over) .rd-read { width: var(--pw-open, 960px); }
+#study .doc { max-width: 780px; }
+
+/* ── the lesson's parts, in the shell's voice: each its own form, no colour ── */
+/* heads read like a terminal: lowercase mono, no tracking */
+#study .code-head, #study .out-head, #study .probe-h, #study .runbook-h, #study .solution > summary,
+#study .key-idea .ki-lbl, #study .recap .rc-lbl, #study .runbook-foot {
+  letter-spacing: 0; text-transform: none; font: 400 12.5px/1.3 var(--c-mono);
+}
+
+/* a script is a buffer: square, a brighter left edge, its file name in the head */
+#study .code { border-radius: 0; border-left: 2px solid var(--line-hi); }
+#study .code-head { gap: 0; padding: 8px 14px 7px; }
+#study .code-head .lang { color: var(--faint); letter-spacing: 0; }
+#study .code-head .lang::after { content: ' ›'; }
+#study .code-head .cap { margin-left: 1ch; color: var(--fg); }
+#study .code-head .copy { padding: 3px 6px; border: 0; border-radius: 0; letter-spacing: 0; text-transform: none; font: 400 12.5px/1 var(--c-mono); }
+#study .code-head .copy::before { content: '['; } #study .code-head .copy::after { content: ']'; }
+#study .code-head .copy.did { border: 0; }
+
+/* Studio's Output is stdout: no box, a darker strip, a › on every line */
+#study .out { border-radius: 0; border-left: 2px solid var(--line-2); background: rgba(0, 0, 0, .28); }
+:root[data-scene='ice'] #study .out { background: rgba(24, 40, 44, .05); }
+#study figure.code + .out { border-left-color: var(--line-hi); }
+#study .out-head { padding: 8px 16px 0 14px; }
+#study .out-head .k { color: var(--fg); }
+#study .out-head .k + .sub::before { content: '› '; color: var(--faint); }
+#study .out-head .sp + .sub { letter-spacing: 0; }
+#study .out-head .sp + .sub::before { content: '# '; }
+#study .out pre { padding: 4px 16px 12px 14px; color: var(--text); }
+#study .out .ln::before, #study .out .er::before { content: '› '; color: var(--faint); }
+#study .out .er::before { display: inline; width: auto; height: auto; margin: 0; border: 0; transform: none; content: '! '; color: var(--fg); }
+
+/* a runbook is a checklist you work through in Studio: [ ] and [x], no card */
+#study .runbook { border: 0; border-left: 2px solid var(--line); border-radius: 0; padding: 4px 0 6px 18px; background: none; }
+#study .runbook.done { border-left-color: var(--fg); }
+#study .runbook-h .k::before { content: '$ '; color: var(--faint); }
+#study .runbook-h .sub::before { content: '# '; }
+#study .runbook .t { margin: 6px 0 10px; }
+#study .checks li { font-size: 15.5px; }
+#study .checks li { grid-template-columns: 4ch minmax(0, 1fr); }
+#study .checks li .m { width: auto; height: auto; margin-top: 2px; border: 0; border-radius: 0; background: none; box-shadow: none; font: 400 13px/1.6 var(--c-mono); color: var(--dim); white-space: pre; }
+#study .checks li .m::before { content: '[ ]'; white-space: pre; }
+#study .checks li[aria-checked='true'] .m { background: none; box-shadow: none; color: var(--fg); }
+#study .checks li[aria-checked='true'] .m::before { content: '[x]'; }
+#study .checks li[aria-checked='true'] .m::after { content: none; }
+#study .runbook-foot .meter { border-radius: 0; }
+
+/* a probe is a question left open: a dashed frame, answers lettered a) b) c) */
+#study .probe { border: 1px dashed var(--line-hi); border-radius: 0; background: none; }
+#study .probe-h .k::before { content: '? '; color: var(--fg); }
+#study .probe-h .from::before { content: '# '; }
+#study .probe .opts { counter-reset: opt; }
+#study .probe .opts button { counter-increment: opt; border-radius: 0; font-family: var(--c-mono); }
+#study .probe .opts button::before { content: counter(opt, lower-alpha) ')'; width: auto; height: auto; border: 0; border-radius: 0; background: none; box-shadow: none; margin-right: 1ch; color: var(--faint); }
+#study .probe .opts button.right { box-shadow: none; }
+#study .probe .opts button.right::before { content: counter(opt, lower-alpha) ') ✓'; background: none; box-shadow: none; color: var(--fg); }
+#study .probe .opts button.wrong::before { content: counter(opt, lower-alpha) ') ✗'; background: none; color: var(--dim); }
+#study .probe .again { font-family: var(--c-mono); text-transform: none; letter-spacing: 0; }
+
+/* a solution is folded behind the command that shows it */
+#study .solution { border-style: solid; border-color: var(--line-2); border-radius: 0; }
+#study .solution > summary::before { content: '▸'; width: 1ch; color: var(--faint); }
+#study .solution[open] > summary::before { content: '▾'; }
+#study .solution > summary .k::before { content: '$ '; color: var(--faint); }
+#study .solution > summary > span:not(.k)::before { content: '# '; font-family: var(--c-mono); color: var(--faint); }
+
+/* key ideas and recaps are comments in the margin of the code */
+#study .key-idea .ki-lbl::before, #study .recap .rc-lbl::before { content: '# '; }
+#study .key-idea, #study .recap { border-left-width: 2px; }
+#study .doc blockquote, #study .doc .done-when { border-radius: 0; border-style: dashed; }
+#study .doc blockquote::before { content: '$ test -f done  # done when'; letter-spacing: 0; text-transform: none; font: 400 12.5px/1.3 var(--c-mono); }
+#study .st-end .st-k { letter-spacing: 0; text-transform: none; font: 400 12.5px/1.4 var(--c-mono); }
+#study .st-end .st-k::before { content: '-- '; }
+#study .st-end .st-k::after { content: ' --'; }
+
+/* ── workspace 3 in the shell's voice: window titles as terminal titles ── */
+body[data-ws='3'] .win-t, body[data-ws='3'] .win-t .nm { font: 400 12.5px/1.2 var(--c-mono); letter-spacing: 0; }
+
+/* the manual is a man page: sections flush left in bold caps, their text indented under them,
+   and the pager's status line at the foot */
+body[data-ws='3'] .man-head, body[data-ws='3'] .man-head :is(.l, .m, .r) { font: 400 12.5px/1.2 var(--c-mono); letter-spacing: 0; }
+body[data-ws='3'] .man-head .m { text-transform: none; }
+body[data-ws='3'] .man-doc { padding-left: 7ch; }
+body[data-ws='3'] .man-doc h1::before {
+  content: 'NAME'; display: block; margin: 0 0 14px -7ch;
+  font: 700 13px/1.2 var(--c-mono); letter-spacing: 0; color: var(--fg);
+}
+body[data-ws='3'] .man-doc h2 { margin-left: -7ch; letter-spacing: 0; text-transform: uppercase; font: 700 13px/1.3 var(--c-mono); color: var(--fg); }
+body[data-ws='3'] .man-doc h2::before, body[data-ws='3'] .man-doc h2::after { content: none; }
+body[data-ws='3'] .man-doc h3 { font-family: var(--c-mono); letter-spacing: 0; text-transform: none; }
+
+/* scripts are buffers, as in the lesson */
+body[data-ws='3'] .man-doc .code { border-radius: 0; border: 1px solid var(--line-2); border-left: 2px solid var(--line); }
+body[data-ws='3'] .man-doc .code-head, body[data-ws='3'] .man-doc .code-head .lang { letter-spacing: 0; text-transform: none; font: 400 12.5px/1.3 var(--c-mono); }
+body[data-ws='3'] .man-doc .code-head .lang::after { content: ' ›'; }
+body[data-ws='3'] .man-doc .code-head .copy { border: 0; border-radius: 0; letter-spacing: 0; text-transform: none; font: 400 12.5px/1 var(--c-mono); }
+body[data-ws='3'] .man-doc .code-head .copy::before { content: '['; }
+body[data-ws='3'] .man-doc .code-head .copy::after { content: ']'; }
+
+/* tables read as column output: no box, a dashed rule under the heads */
+body[data-ws='3'] .man-doc table, body[data-ws='3'] .man-doc .tbl { border: 0; border-radius: 0; background: none; }
+body[data-ws='3'] .man-doc th { letter-spacing: 0; text-transform: none; font: 700 12.5px/1.3 var(--c-mono); color: var(--fg); border-bottom: 1px dashed var(--line); }
+body[data-ws='3'] .man-doc td { border-bottom: 0; }
+body[data-ws='3'] .man-doc :is(td, th):first-child { padding-left: 0; }
+body[data-ws='3'] .man-doc blockquote { border-radius: 0; border-style: dashed; }
+body[data-ws='3'] .man-doc blockquote::before { letter-spacing: 0; text-transform: none; font-family: var(--c-mono); }
+
+/* the foot is less(1)'s prompt: the page in reverse video */
+body[data-ws='3'] #win-man .win-foot, body[data-ws='3'] #win-man .win-foot .seg { font: 400 12.5px/1.2 var(--c-mono); letter-spacing: 0; text-transform: none; }
+body[data-ws='3'] #win-man .win-foot .seg.pg { padding: 3px 6px; background: var(--fg); color: var(--ink); }
+body[data-ws='3'] #win-man .win-foot #man-pos::before { content: 'line: '; }
+
+/* Terminal: lowercase labels, as a shell prints them */
+body[data-ws='3'] .tty-next-line .tn-k { letter-spacing: 0; text-transform: lowercase; }
+
+/* Files is ls: a ▸ on the open directory, files named as files, state as [x] [~] [ ] [-] */
+body[data-ws='3'] .fm-dir-name::before { content: '  '; white-space: pre; }
+body[data-ws='3'] .fm-dir.here .fm-dir-name::before { content: '▸ '; }
+body[data-ws='3'] .fm-file { grid-template-columns: 3ch minmax(0, 1fr); gap: 1ch; border-radius: 0; font: 400 13px/1.35 var(--c-mono); }
+body[data-ws='3'] .fm-file.selected { background: var(--surface-2); box-shadow: inset 2px 0 0 var(--fg); }
+body[data-ws='3'] .fm-file .fm-dot { flex: none; width: auto; height: auto; border-radius: 0; background: none; box-shadow: none; font: 400 13px/1 var(--c-mono); color: var(--fg-3); }
+body[data-ws='3'] .fm-dot::before { content: '[ ]'; white-space: pre; }
+body[data-ws='3'] .fm-file.done .fm-dot { background: none; color: var(--fg); }
+body[data-ws='3'] .fm-file.done .fm-dot::before { content: '[x]'; }
+body[data-ws='3'] .fm-file.doing .fm-dot::before { content: '[~]'; }
+body[data-ws='3'] .fm-file.soon .fm-dot::before { content: '[-]'; }
+body[data-ws='3'] .fm-file.tool .fm-dot::before { content: ' # '; }
+body[data-ws='3'] .fm-n { display: none; }
+body[data-ws='3'] .fi-cmd { margin: 0 0 8px; font: 400 12.5px/1.3 var(--c-mono); color: var(--fg-3); }
+body[data-ws='3'] .fi-meta, body[data-ws='3'] .fi-state { letter-spacing: 0; text-transform: none; font: 400 12.5px/1.4 var(--c-mono); }
+body[data-ws='3'] .fi-meta > span + span::before { content: '· '; color: var(--fg-4); }
+body[data-ws='3'] .fi-open { margin-top: 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 0; font: 400 13px/1.2 var(--c-mono); }
+body[data-ws='3'] .fi-open:hover:not(:disabled) { border-color: var(--fg); text-decoration: none; }
+body[data-ws='3'] .fi-open::before { content: '$ '; color: var(--fg-3); }
+
+/* the man page's indent narrows with its window; on a phone the head and prompt keep to one line */
+body[data-ws='3'] .man-doc { --mi: 7ch; padding-left: var(--mi); }
+body[data-ws='3'] .man-doc h1::before, body[data-ws='3'] .man-doc h2 { margin-left: calc(-1 * var(--mi)); }
+@container (max-width: 900px) { body[data-ws='3'] .man-doc { --mi: 3ch; } }
+@container (max-width: 560px) {
+  body[data-ws='3'] .man-doc { --mi: 0ch; }
+  body[data-ws='3'] .man-head .r, body[data-ws='3'] #win-man .win-foot #man-pos { display: none; }
+  body[data-ws='3'] #win-man .win-foot .seg.pg { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* the lesson's facts line, as a comment under the title */
+#study .doc .qh-meta { letter-spacing: 0; text-transform: none; font: 400 12.5px/1.4 var(--c-mono); }
+#study .doc .qh-meta::before { content: '# '; }
+@media (max-width: 560px) {
+  body[data-ws='3'] #win-man .win-foot #man-pos { display: none; }
+  body[data-ws='3'] #win-man .win-foot .seg.pg { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* ── the top bar, wherever it shows (2, 3 and 4): a plain Linux bar, i3bar's shape ──
+   left, the name and the workspaces as bare numbers, the one you are on in reverse video; right, the clock
+   and the two controls. One mono size, lowercase, no tracking: no mark, no pills, no dots. The near-black bar the user
+   chose over a lighter smoked glass; the panel along the foot is the same. */
+:root { --mist-bar: rgba(7, 9, 12, .92); }
+:root[data-scene='late'] { --mist-bar: rgba(7, 9, 12, .92); }
+:root[data-scene='ice'] { --mist-bar: rgba(236, 240, 242, .94); }
+
+body #bar, body.stack #bar { grid-template-columns: minmax(0, 1fr) auto; }
+body #bar {
+  padding: 0; gap: 0; border-bottom: 0;
+  background: var(--mist-bar);
+  font: 400 12.5px/1 var(--c-mono); letter-spacing: 0; color: var(--fg-2);
+}
+#bar :focus-visible { outline-offset: -2px; }
+#bar .bar-l, #bar .bar-r, #bar .bar-mods, #workspaces { gap: 0; }
+
+#bar .brand { height: var(--bar-h); padding: 0 14px; gap: 0; }
+#bar .brand .ob-mark { display: none; }
+#bar .brand .brand-name { display: inline; margin: 0; font: 700 12.5px/1 var(--c-mono); letter-spacing: 0; text-transform: lowercase; color: var(--fg); }
+
+#bar .ws { min-width: 32px; height: var(--bar-h); padding: 0 11px; gap: 0; justify-content: center; border-radius: 0; }
+#bar .ws .num { font: 400 12.5px/1 var(--c-mono); letter-spacing: 0; color: var(--fg-2); }
+#bar .ws:hover { background: var(--surface-2); }
+#bar .ws:hover .num, body.mod-down #bar .ws .num { color: var(--fg); }
+#bar .ws[aria-current="page"] { background: var(--fg); }
+#bar .ws[aria-current="page"] .num, body.mod-down #bar .ws[aria-current="page"] .num { color: var(--ink); font-weight: 700; }
+#bar .ws[aria-current="page"]::after { content: none; }
+
+#bar .bar-mods > * { padding: 0 12px; border-right: 1px solid var(--line); }
+#bar .bar-clock { margin: 0; font: 400 12.5px/1 var(--c-mono); letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; color: var(--fg); }
+#bar .mod.launch, #bar .mod.apps { width: 38px; height: var(--bar-h); border: 0; border-radius: 0; background: none; color: var(--fg-2); }
+#bar .mod.launch:hover, #bar .mod.apps:hover { color: var(--fg); background: var(--surface-2); border: 0; }
+
+@media (max-width: 1080px) { #bar .ws { min-width: 28px; padding: 0 9px; } }
+@media (max-width: 620px) { #bar .brand { display: none; } #bar .bar-mods > * { padding: 0 8px; } }
+
+/* ── the panel along the foot (3 and 4): this workspace's windows, in the lessons' session-bar voice ──
+   the window in front in reverse video with tmux's `*`; open ones bright, put-away ones quieter. The seat gives up
+   the panel's height, so no window tiles under it. Phones keep the old way: the apps menu. */
+#panel { display: none; }
+body[data-ws='3'], body[data-ws='4'] { --panel-h: 26px; }
+body #shell { height: calc(100dvh - var(--bar-h) - var(--panel-h, 0px)); }
+body[data-ws='3'] #panel, body[data-ws='4'] #panel {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-bar);
+  display: flex; align-items: center; height: var(--panel-h); padding: 0 8px;
+  border-top: 1px solid var(--line-2); background: var(--mist-bar);
+  font: 400 12.5px/1 var(--c-mono); color: var(--fg-2);
+}
+#panel .bar-task {
+  display: flex; align-items: center; gap: 4px; width: auto; max-width: none; overflow: visible;
+  justify-content: flex-start; font: inherit; letter-spacing: 0; text-transform: none; color: inherit;
+}
+#panel .bar-task .bw {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 6px; gap: 0; margin: 0;
+  border: 0; border-radius: 0; background: none; box-shadow: none; cursor: pointer;
+  font: inherit; letter-spacing: 0; text-transform: none; color: var(--fg-2);
+}
+#panel .bar-task .bw.open { color: var(--fg); }
+#panel .bar-task .bw::after { content: '\00a0' / ''; }   /* the flag's slot, kept so no word moves when focus does */
+#panel .bar-task .bw.focus { background: var(--fg); color: var(--ink); }
+#panel .bar-task .bw.focus::after { content: '*' / ''; }
+#panel .bar-task .bw:not(.focus):hover { background: var(--surface-2); color: var(--fg); }
+#panel .bar-task .bw:focus-visible { outline: 1px solid var(--fg); outline-offset: 1px; }
+#panel .bar-task .bt-name { overflow: visible; }
+body.peek #panel { opacity: 0; pointer-events: none; transition: opacity var(--t-slow) var(--ez); }
+@media (max-width: 620px) {
+  body[data-ws='3'], body[data-ws='4'] { --panel-h: 0px; }
+  body[data-ws='3'] #panel, body[data-ws='4'] #panel { display: none; }
+}
+@media print { #panel { display: none; } }
