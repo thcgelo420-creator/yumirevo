@@ -1,8 +1,9 @@
 /* ════════════════════════════════════════════════════════════════════════════
    MIMEI · UI/BAR
    The top bar (workspaces 2, 3 and 4; the desk has its own menu), drawn as a
-   plain Linux bar in 44-mist.css: the name and the four workspaces as bare
-   numbers on the left, the clock and the two global controls on the right.
+   row of floating blocks in 45-rice.css: the name and the four workspaces as
+   bare numbers on the left, the window in focus in the middle, the two global
+   controls as words with their keys and the clock on the right.
 
    This workspace's windows are words on the panel along the foot (#panel,
    workspaces 3 and 4; the lessons have their own session bar). The one in
@@ -17,6 +18,8 @@ import { summon } from '../core/keys.js';
 import { sound } from '../core/sound.js';
 import { onPaint, escAttr } from './window.js';
 import { openLauncher } from './launcher.js';
+import { currentLessonId, onLesson } from './session.js';
+import { lessonById } from '../data/course.js';
 
 const WS = [
   { n: 1, name: 'desk', title: 'The desk' },
@@ -74,6 +77,31 @@ function paintWins() {
   if (had) { const b = els.task.querySelector(`.bw[data-win="${had}"]`); if (b) b.focus({ preventScroll: true }); }
 }
 
+/** The block in the middle of the bar: the window in focus, and on the lessons the lesson itself. Decoration: the
+ *  window's own heading and the panel already say it, so it is hidden from screen readers. */
+function paintWin() {
+  if (!els.win) return;
+  const n = activeWs();
+  let k = '', t = '';
+  if (n === 2) {
+    const l = currentLessonId() ? lessonById(currentLessonId()) : null;
+    k = 'lesson';
+    t = l ? `${l.n} ${l.title}` : '';
+  } else if (n > 2) {
+    const id = focusedId() || windowsOn(n)[0], def = id ? windowDef(id) : null;
+    if (def) {
+      const live = document.querySelector(`#win-${id}-t .nm`);
+      k = word(id);
+      t = (live ? live.textContent : def.title).trim();
+      if (t.toLowerCase() === k.toLowerCase()) t = '';
+    } else k = (WS.find(w => w.n === n) || {}).name || '';
+  }
+  els.winK.textContent = k;
+  els.winT.textContent = t;
+  els.winT.hidden = !t;
+  els.win.hidden = !k;
+}
+
 export function paintBar() {
   if (!els.ws) return;
   const now = activeWs();
@@ -93,6 +121,7 @@ export function paintBar() {
   const active = WS.find(w => w.n === now);
   els.ws.dataset.active = active ? active.name : 'desk';
   paintWins();
+  paintWin();
   paintClock();
 }
 
@@ -101,7 +130,9 @@ export function initBar() {
     ws: document.getElementById('workspaces'),
     task: document.getElementById('bar-task'),
     clock: document.getElementById('bar-clock'),
+    win: document.getElementById('bar-win'),
   };
+  if (els.win) { els.winK = els.win.querySelector('.k'); els.winT = els.win.querySelector('.t'); }
   if (!els.ws) return;
 
   document.getElementById('brand').onclick = () => { sound.click(); goWorkspace(1); };
@@ -112,6 +143,7 @@ export function initBar() {
 
   onWM(paintBar);
   onPaint(paintBar);
+  onLesson(paintWin);
   paintBar();
   paintClock();
 }

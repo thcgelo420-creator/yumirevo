@@ -298,6 +298,72 @@ function stopQuest() {
   hideTip();
 }
 
+/* The lesson's number as cells (the text art of workspace 2, 45-rice.css): seven rows of solid cells and a dithered
+   shadow down-right of each. Drawn by the page, so it needs no typeface. Decoration: the h1 and the kicker say the lesson. */
+const CELLS = {
+  0: '01110100011001110101110011000101110', 1: '00100011000010000100001000010001110', 2: '01110100010000100010001000100011111',
+  3: '11110000010000101110000010000111110', 4: '00010001100101010010111110001000010', 5: '11111100001111000001000011000101110',
+  6: '00110010001000011110100011000101110', 7: '11111000010001000100010000100001000', 8: '01110100011000101110100011000101110',
+  9: '01110100011000101111000010001001100',
+};
+function numArt(n) {
+  const cols = [];
+  for (const ch of String(n)) {
+    if (ch === '.') cols.push('0000001');
+    else if (CELLS[ch]) for (let x = 0; x < 5; x++) cols.push(Array.from({ length: 7 }, (_, y) => CELLS[ch][y * 5 + x]).join(''));
+    else continue;
+    cols.push('0000000');
+  }
+  const el = document.createElement('div');
+  el.className = 'qh-num';
+  el.setAttribute('aria-hidden', 'true');
+  el.style.setProperty('--cols', cols.length + 1);
+  let cells = '';
+  if (cols.length) for (let y = 0; y < 8; y++) for (let x = 0; x <= cols.length; x++) cells += (cols[x] || '')[y] === '1' ? '<i class="on"></i>' : (cols[x - 1] || '')[y - 1] === '1' ? '<i class="sh"></i>' : '<i></i>';
+  el.innerHTML = cells;
+  return el;
+}
+
+/** The lesson's facts beside its number, set like a system-info screen: unit, file, steps, checkpoints, time, what comes
+ *  next, and the colour scheme's swatches. Decoration (the outline and the pane's head say the same); study.js keeps the
+ *  count of reached checkpoints (.qh-have) up to date. */
+function factsFor(l, frag, n) {
+  const grp = GROUPS.find(g => g.id === l.g);
+  const seq = writtenLessons(), i = seq.findIndex(x => x.id === l.id), next = i >= 0 ? seq[i + 1] : null;
+  const rows = [
+    grp ? ['unit', `${grp.id.slice(1).padStart(2, '0')} ${grp.label.toLowerCase()}`] : null,
+    ['file', `${l.n}-${slugOf(l.title)}.md`],
+    ['steps', String(frag.querySelectorAll('.step[data-step]:not([data-step="0"])').length)],
+    ['checkpoints', n ? ` of ${n} reached` : 'none'],
+    l.mins ? ['time', `about ${l.mins} minutes`] : null,
+    next ? ['next', next.n] : null,
+  ].filter(Boolean);
+  const el = document.createElement('div');
+  el.className = 'qh-info';
+  el.setAttribute('aria-hidden', 'true');
+  const u = document.createElement('div');
+  u.className = 'u';
+  u.textContent = '-'.repeat(l.title.length);
+  const dl = document.createElement('dl');
+  rows.forEach(([k, v]) => {
+    const dt = document.createElement('dt'), dd = document.createElement('dd');
+    dt.textContent = k;
+    dd.textContent = v;
+    if (k === 'checkpoints' && n) {
+      const have = document.createElement('span');
+      have.className = 'qh-have';
+      have.textContent = String(goalsOf(l.id).length);
+      dd.prepend(have);
+    }
+    dl.append(dt, dd);
+  });
+  const sw = document.createElement('div');
+  sw.className = 'qh-sw';
+  sw.innerHTML = '<i></i>'.repeat(8);
+  el.append(u, dl, sw);
+  return el;
+}
+
 /** The title block: the stop and its unit, the h1 (moved in from the intro), and what the lesson asks of you. */
 function questHead(l, frag) {
   const head = document.createElement('header');
@@ -305,6 +371,7 @@ function questHead(l, frag) {
   const k = document.createElement('div');
   k.innerHTML = kickerFor(l);
   head.appendChild(k.firstElementChild);
+  head.appendChild(numArt(l.n));
   const h1 = frag.querySelector('h1');
   if (h1) head.appendChild(h1);
   const n = (GOALS[l.id] || []).length;
@@ -312,6 +379,7 @@ function questHead(l, frag) {
   meta.className = 'qh-meta';
   meta.textContent = [n ? `${n} ${n === 1 ? 'checkpoint' : 'checkpoints'}` : 'no checkpoints', l.mins ? `about ${l.mins} minutes` : ''].filter(Boolean).join(' · ');
   head.appendChild(meta);
+  head.appendChild(factsFor(l, frag, n));
   return head;
 }
 
@@ -327,6 +395,12 @@ function stepHeads(frag) {
     sh.setAttribute('aria-hidden', 'true');
     sh.innerHTML = `<span class="d">$</span> cd <b>${p2(+s.dataset.step)}-${slugOf(h2.textContent)}</b><span class="kd">${s.dataset.kind || 'read'}</span><i class="ok"></i>`;
     h2.before(sh);
+    /* a rule of characters over the step, with its number in it (decoration) */
+    const rule = document.createElement('div');
+    rule.className = 'st-rule';
+    rule.setAttribute('aria-hidden', 'true');
+    rule.innerHTML = `<span>|=</span><span class="f">${'-'.repeat(240)}</span><span>=[ <b>${p2(+s.dataset.step)}</b> ]=</span><span class="f2">${'-'.repeat(20)}</span><span>=|</span>`;
+    s.prepend(rule);
   });
 }
 

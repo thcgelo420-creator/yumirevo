@@ -86,10 +86,12 @@ function skeleton() {
           </div>
         </nav>
         <div class="st-scroll" id="st-scroll" tabindex="0" role="document" aria-label="Lesson"><div class="doc"></div></div>
+        <div class="rd-map" aria-hidden="true"><div class="s">map</div><div class="b"><pre></pre><i></i></div></div>
       </div>
       <footer class="rd-session" aria-hidden="true"></footer>
     </div>
     <aside class="rd-bench st-bench glass" id="rd-bench" aria-label="Scripts" inert>
+      <div class="wb-strip" aria-hidden="true">scripts</div>
       <header class="wb-head">
         <span class="wb-step"></span><span class="wb-src" hidden></span>
         <button type="button" class="wb-x" title="Put the scripts away (S or Esc)"><span class="sr-only">Put the scripts away</span><span aria-hidden="true">esc</span></button>
@@ -206,6 +208,7 @@ function layout() {
   root.classList.toggle('bench-over', mode === 'over');
   root.classList.toggle('no-outline', !outline);
   hole();
+  fitMap();
   placeLamp(true);
 }
 
@@ -218,6 +221,30 @@ function hole() {
 }
 let holeTimer = 0;
 const holeLater = () => { clearTimeout(holeTimer); holeTimer = setTimeout(hole, still() ? 0 : 280); };
+
+/* ── the map (45-rice.css): the lesson's own file, the one `cat` prints, small in a tile at the right; a thin frame marks
+   the part on screen. Decoration: it takes no clicks and is hidden from screen readers. ── */
+const MAP_W = 640, MAP_PAD = 10;
+let mapK = 0, mapH = 0;
+function fitMap() {
+  if (!els.mapPre || !els.mapBox.clientWidth) return;
+  mapH = els.mapPre.offsetHeight;
+  mapK = mapH ? Math.min((els.mapBox.clientWidth - 2 * MAP_PAD) / MAP_W, (els.mapBox.clientHeight - 2 * MAP_PAD) / mapH) : 0;
+  els.mapPre.style.transform = `scale(${mapK})`;
+  placeMap();
+}
+function placeMap() {
+  if (!els.mapVp || !mapK) return;
+  const sc = els.scroll, h = mapH * mapK, sh = sc.scrollHeight || 1;
+  els.mapVp.style.top = `${MAP_PAD + sc.scrollTop / sh * h}px`;
+  els.mapVp.style.height = `${Math.max(6, sc.clientHeight / sh * h)}px`;
+}
+function paintMap() {
+  if (!els.mapPre) return;
+  const id = currentLessonId(), l = id ? lessonById(id) : null, src = l && l.md && !l.soon ? document.getElementById(l.md) : null;
+  els.mapPre.textContent = src ? src.textContent.trim() : '';
+  fitMap();
+}
 
 /* ── the outline: this lesson's steps, its checkpoints under them, the lamp on the one you are reading ── */
 function stepsOf() {
@@ -250,6 +277,8 @@ function paintOutline() {
   /* the pane's head: where you are, how far */
   els.n.textContent = l ? l.n : '';
   els.t.textContent = l ? l.title : 'No lesson open';
+  const hv = els.doc.querySelector('.qh-have');
+  if (hv && hv.textContent !== String(have)) hv.textContent = String(have);
   els.cp.textContent = !l || l.soon ? '' : !N ? 'no checkpoints' : isDone(id) || have >= N ? `all ${N} checkpoints` : `checkpoint ${Math.min(N, have + 1)} of ${N}`;
   const key = `${id}|${steps.map(s => `${s.n}:${s.title}:${s.cleared ? 1 : 0}:${s.cps.map(c => `${c.goal}${c.done ? '+' : '-'}`).join('')}`).join(',')}`;
   if (key !== outlineKey) {
@@ -498,7 +527,10 @@ export function mountStudy(el) {
     tonight: q('.ro-tonight'), tk: q('.ro-tonight .k'), tn: q('.ro-tonight b'), tbar: q('.ro-tonight .bar i'),
     prev: q('.ro-prev'), next: q('.ro-next'), course: q('.ro-course'),
     treeFoot: q('.ro-sum'), session: q('.rd-session'),
+    mapBox: q('.rd-map .b'), mapPre: q('.rd-map pre'), mapVp: q('.rd-map .b i'),
   };
+  els.scroll.addEventListener('scroll', placeMap, { passive: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitMap);
 
   const bench = {
     root: els.bench, step: q('.wb-step'), title: q('.wb-title'), src: q('.wb-src'), tabs: q('.wb-tabs'),
@@ -544,7 +576,8 @@ export function mountStudy(el) {
   onFx(() => { applyScene(); root.classList.toggle('still', still()); });
   root.classList.toggle('still', still());
   /* a new lesson: the outline is drawn again, the page comes in */
-  onLesson(() => { outlineKey = ''; paintOutline(); placeLamp(true); if (activeWs() === 2) arrive('lesson'); });
+  onLesson(() => { outlineKey = ''; paintOutline(); placeLamp(true); paintMap(); if (activeWs() === 2) arrive('lesson'); });
+  paintMap();
   setInterval(tickClock, 15000);
   tickClock();
   paintOutline();

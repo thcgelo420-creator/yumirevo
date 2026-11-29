@@ -112,15 +112,19 @@
     <nav id="workspaces" aria-label="Workspaces"></nav>
   </div>
 
+  <p class="bar-win" id="bar-win" aria-hidden="true" hidden><span class="k"></span><span class="t"></span></p>
+
   <div class="bar-r">
     <div class="bar-mods">
       <time class="bar-clock" id="bar-clock" title="Local time">--:--</time>
     </div>
     <button class="mod launch" id="mod-launch" title="Search the course (Alt+Enter)" aria-label="Search the course">
       <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.2"/><path d="m10.2 10.2 3.3 3.3"/></svg>
+      <span class="mod-word" aria-hidden="true">search</span><span class="mod-key" aria-hidden="true">alt+enter</span>
     </button>
-    <button class="mod apps" id="mod-apps" title="Apps — open the window switcher (Alt+Enter, Tab)" aria-label="Apps">
+    <button class="mod apps" id="mod-apps" title="Windows — open the window switcher (Alt+Enter, Tab)" aria-label="Windows: the window switcher">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+      <span class="mod-word" aria-hidden="true">windows</span><span class="mod-key" aria-hidden="true">alt+enter tab</span>
     </button>
   </div>
 </header>

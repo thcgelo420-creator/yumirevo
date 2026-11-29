@@ -157,6 +157,11 @@ function clearHtml(sum) {
 function row(label, sub, control) {
   return `<div class="srow"><span class="d">${label}${sub ? ` <span class="sub">${sub}</span>` : ''}</span>${control}</div>`;
 }
+/* a meter of cells beside a count (45-rice.css; decoration, the count itself is the text) */
+const meter = (a, b) => {
+  const n = a && b ? Math.max(1, Math.round(a / b * 24)) : 0;
+  return `<span class="set-meter" aria-hidden="true">${Array.from({ length: 24 }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</span>`;
+};
 const sw = (on, id, label) => `<button class="sw" role="switch" aria-checked="${on}" id="${id}" aria-label="${label}"></button>`;
 
 function paint() {
@@ -192,8 +197,8 @@ function paint() {
           <span class="segbar" role="group" aria-label="Tonight’s goal">
             ${GOALS_MIN.map(m => `<button data-goal="${m}" id="set-goal-${m}" aria-pressed="${state.goalMins === m}">${goalWord(m)}</button>`).join('')}
           </span>`)}
-        ${row('sessions finished', `${sum.done} of ${sum.total} on the line`, `<b>${sum.done}/${sum.total}</b>`)}
-        ${row('checkpoints', 'ticked in lessons, runbooks and the goals window', `<b>${sum.cps}/${sum.totalCps}</b>`)}
+        ${row('sessions finished', `${sum.done} of ${sum.total} on the line`, `${meter(sum.done, sum.total)}<b>${sum.done}/${sum.total}</b>`)}
+        ${row('checkpoints', 'ticked in lessons, runbooks and the goals window', `${meter(sum.cps, sum.totalCps)}<b>${sum.cps}/${sum.totalCps}</b>`)}
         ${row('streak', 'days in a row with MIMEI open', `<b>${sum.streak} ${sum.streak === 1 ? 'day' : 'days'}</b>`)}
         <div class="srow">
           <span class="d">look at it <span class="sub">tick checkpoints, read the log</span></span>
@@ -224,7 +229,7 @@ function paint() {
            Nothing on this site runs Luau: every script goes into your own Roblox Studio.</p>
         <p>No build step, no framework, no tracking. Your progress lives in this
            browser only (<code>${'localStorage'}</code> key <code>ossuary-1</code>, the name it had before MIMEI) — it is never sent anywhere. Export keeps a copy as a file you can bring back.</p>
-        <p>The desk’s city, its sign and its sound are drawn in the browser from the pictures in <code>assets/crane/</code>. Inter and IBM Plex Mono are under the SIL Open Font License (<code>assets/fonts/</code>).</p>
+        <p>The desk’s city, its sign and its sound are drawn in the browser from the pictures in <code>assets/crane/</code>. Behind these windows is the koi city, out of focus (<code>assets/koi/</code>). M PLUS 1 Code, Inter and IBM Plex Mono are under the SIL Open Font License (<code>assets/fonts/</code>).</p>
         <p>The course text lives in <code>content/*.md</code>; the machine reads it at startup.</p>
       </section>
     </div>`;
