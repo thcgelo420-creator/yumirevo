@@ -77,3 +77,12 @@
   font-display: swap;
   src: url('../assets/fonts/ibm-plex-mono-500-normal.woff2') format('woff2');
 }
+
+/* M PLUS 1 Code (SIL Open Font License): the one fixed-width face of workspaces 2, 3 and 4 */
+@font-face {
+  font-family: 'M PLUS 1 Code';
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: swap;
+  src: url('../assets/fonts/mplus-1-code.woff2') format('woff2');
+}
