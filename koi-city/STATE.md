@@ -1,6 +1,6 @@
 # koi-city: where it stands (one page, read this first)
 
-Updated 29 Nov 2026, after the full-quality V10 was made and checked.
+Updated 29 Nov 2026, after the user rated the full-quality V10 and asked for it to be built into the site.
 
 **What this is.** A standalone 3D scene for the first screen of the MIMEI site: a giant koi swimming through a cyberpunk city. Everything lives in `koi-city/`; the site itself is not touched. `NOTES.md` is the long reference (search it by heading, do not read it whole) and `HISTORY.md` is the working log.
 
@@ -8,11 +8,11 @@ Updated 29 Nov 2026, after the full-quality V10 was made and checked.
 - **V9, full quality** (`out/mimei-koi-city-v9-*`): its rough was rated 98%. On the full render the user said the city has "the wow effect" but "the holograms are kind of low quality compared to the rest of the city".
 - **V10 = V9's city with the three pieces of light rebuilt** (interview 9): the dancer on mist (a 3D figure in simulated silk, thrown on deep mist, shafts of light from the lamp), the shoal (720 tiny koi of light, no red), the willow (lamps as points of light on swaying strings, a visible trunk).
 - **V10 rough: rated 98-100%** on 29 Nov ("98-100%, make the full one").
-- **V10, full quality: made on 29 Nov, waiting for the user's rating.** `out/mimei-koi-city-v10-1920x1080.png`, `out/mimei-koi-city-v10.mp4` (22 s), `out/mimei-koi-city-v10.html`; live at `http://localhost:8941/index.html?assets=assets_v10&deep=1&tone=3&v10=1`. Made by the runner in about 5 minutes without a Blender render (the near layer rendered on 24 Nov was moved back from `_undone_v10final/`; `FROM=pack`). `verify.sh`: all PASS. Looked at by the lead agent at full size and in 8 frames of the clip: the dancer reads as a figure, the willow's lamps are clean points, the fish are solid, the words on the round towers are readable. Still weak: the pleat patches at the dancer's shoulder show when enlarged.
+- **V10, full quality: rated 98%** on 29 Nov ("its still 98% but i feel like we can start implementing it to the site, it finally gives the wow effect i always wanted"). Tagged `koi-v10`. `out/mimei-koi-city-v10-1920x1080.png`, `out/mimei-koi-city-v10.mp4` (22 s), `out/mimei-koi-city-v10.html`; live at `http://localhost:8941/index.html?assets=assets_v10&deep=1&tone=3&v10=1`. Made by the runner in about 5 minutes without a Blender render (the near layer rendered on 24 Nov was moved back from `_undone_v10final/`; `FROM=pack`). `verify.sh`: all PASS. Looked at by the lead agent at full size and in 8 frames of the clip: the dancer reads as a figure, the willow's lamps are clean points, the fish are solid, the words on the round towers are readable. Still weak: the pleat patches at the dancer's shoulder show when enlarged.
 - **`_undone_v10final/` (about 0.75 GB, ignored by git)** now holds only the out-of-date still, clip and page that another model made on 24 Nov in another chat and that the user had set aside on 29 Nov ("i just wanted to make sure it was you that handled the unfinished work"). Nothing in it is needed any more; delete it only at the user's word.
 
 ## Next step
-1. The user's rating of the full-quality V10, 0-100%. Write it into `HISTORY.md` and this page in the user's words; when it is rated, `git tag koi-v10`.
+1. **Build the scene into the site (workspace 1).** The user asked for it on 29 Nov. The site is `../` (static, no build step, `./serve.sh` on 8925, Playwright tests, `DESIGN.md`, `HANDOFF.md`). Until this line is replaced by the agreed plan: nothing in the site has been changed yet.
 2. If the user wants changes:
    - Page only (`web/app.js`: brightness, size, colour, speed of the three pieces, fog): edit, build the bundle, look at a still (`web/shot10.sh name "" "" assets_v10`), then the runner runs `FROM=out V10=1 TONE=3 TAG=v10 ./final6.sh` (about 3 minutes: still, clip, page, checks).
    - Scene (Blender scripts): rough first (`V10=1 TONE=3 LAYERS=near ./t6.sh name`, about 2 minutes), the user's rating, then the runner runs `V10=1 TONE=3 TAG=v10 BASE=layers_v9 LAYERS=near ./final6.sh` (about 10 minutes).
