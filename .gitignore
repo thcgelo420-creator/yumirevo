@@ -73,3 +73,5 @@ koi-city/out/clip_v*/
 # full-quality clips (39-62 MB each; GitHub warns above 50 MB) and rough clips: kept local, `FROM=out ./final6.sh` makes a clip again. The V2 and V3 clips were committed earlier and stay.
 koi-city/out/mimei-koi-city-v*.mp4
 koi-city/out/v*_rough.mp4
+# rough films of the site work (10 MB each): kept local, made again by koi-city/web/desk_shot.mjs
+koi-city/out/site_rough_idea*.mp4

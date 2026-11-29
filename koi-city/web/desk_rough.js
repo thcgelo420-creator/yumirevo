@@ -1,6 +1,6 @@
 // Scratch page for the roughs of interview 10: the koi city hosted behind the site's own LED sign (src/desk/led.js), two places for the sign and two ways of opening a lesson.
 import { Sign, LedRenderer, COLS, ROWS } from '/src/desk/led.js';
-const Q = new URLSearchParams(location.search), MANUAL = Q.has('manual'), SIGN = Q.get('sign') || 'B', LEAP = Q.get('leap') || '';
+const Q = new URLSearchParams(location.search), MANUAL = Q.has('manual'), IDEA = Q.get('idea') || '', SIGN = IDEA ? '0' : Q.get('sign') || 'B', LEAP = Q.get('leap') || '';
 const num = (k, d) => Q.has(k) ? +Q.get(k) : d, $ = id => document.getElementById(id);
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const img = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
@@ -71,9 +71,70 @@ function leapB(u) {                      // the view rushes up to the koi as it 
   $('board').style.opacity = $('rig').style.opacity = $('hud').style.opacity = (1 - ss(0, .3, u)).toFixed(3);
   show('lesson', ss(.84, 1, k));
 }
+// ---------------------------------------------------------------- idea 2: the shoal writes the lesson (its number in fish, its name as a fine line of light under it)
+let idea = () => {};
+if (IDEA === '2') {
+  await document.fonts.load('800 250px Inter'); await document.fonts.load('300 30px Inter');
+  const N = num('n', 600), SX = num('sx', .455), SY = num('sy', .868), FH = num('fh', .18), DEPTH = num('depth', 75), SMALL = num('small', .6), cap = $('cap');
+  const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+  const figure = text => { const c = Object.assign(document.createElement('canvas'), { width: 1000, height: 300 }), g = c.getContext('2d', { willReadFrequently: true });
+    g.font = '800 250px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText(text, 500, 245); const d = g.getImageData(0, 0, 1000, 300).data;
+    let lo = 2, hi = 40, pts = [];                               // evenly spaced places inside the strokes: the pitch of the grid is searched until about N of them land inside
+    for (let it = 0; it < 16; it++) { const p = (lo + hi) / 2; pts = []; for (let y = p / 2, r = 0; y < 300; y += p * .866, r++) for (let x = (r % 2) * p / 2; x < 1000; x += p) if (d[((y | 0) * 1000 + (x | 0)) * 4 + 3] > 128) pts.push([(x - 500) / 182, (154 - y) / 182]); if (pts.length > N) lo = p; else hi = p; }
+    pts.sort((a, b) => rnd(a[0] * 53 + a[1] * 17, 3) - rnd(b[0] * 53 + b[1] * 17, 3)); const xy = pts.flat(); xy.w = Math.max(...pts.map(q => q[0])); return xy; };
+  const LESSONS = [['3.1', 'Comparing values', 'Decisions · checkpoint 2/4 · resume · 12 min'], ['3.2', 'if, elseif, else', 'Decisions · begin · 15 min']].map(([n, t, m]) => ({ n, t, m, xy: figure(n) }));
+  let cur = -1, k = 0, target = 0, next = -1, open = -1;
+  const set = i => { cur = i; api.shoal.write(LESSONS[i].xy, { sx: SX, sy: SY, h: FH, depth: DEPTH, small: SMALL, bright: 1.5 }); cap.querySelector('.t').textContent = LESSONS[i].t; cap.querySelector('.m').textContent = LESSONS[i].m; };
+  set(0); if (Q.has('k')) { k = target = num('k', 1); }
+  const FILM = Q.has('film2');                                   // the film: the shoal swims, writes 3.1, changes to 3.2, then rushes the eye and the lesson comes out of its light
+  idea = (t, dt) => {
+    if (FILM) { if (t > 1 && cur === 0 && next < 0 && target === 0) target = 1; if (t > 5.2 && cur === 0 && next < 0) { next = 1; target = 0; } if (t > 9 && open < 0) open = t; }
+    k += Math.sign(target - k) * Math.min(Math.abs(target - k), dt / (target ? 2.2 : .7));
+    if (next >= 0 && k <= 0) { set(next); next = -1; target = 1; }
+    const [cx, cy] = P(SX, SY); cap.style.transform = `translate(${(cx + (LESSONS[cur].xy.w * FH + .035) * innerHeight).toFixed(1)}px,${cy.toFixed(1)}px) translate(0,-54%)`;          // the name stands to the right of the figure, on its middle line
+    let ca = ss(.75, 1, k);
+    if (open >= 0) { const u = t - open, e = clamp(u / .95), e3 = e * e * e;       // the rush: the figure comes apart toward the eye
+      api.shoal.write(LESSONS[cur].xy, { sx: SX + (.5 - SX) * e3, sy: SY + (.5 - SY) * e3, h: FH * (1 + 1.6 * e3), depth: DEPTH + (3 - DEPTH) * e3, small: SMALL * (1 - e3) });
+      ca *= 1 - ss(0, .25, u); $('hud').style.opacity = (1 - ss(0, .3, u)).toFixed(3);
+      show('flash', ss(.62, .95, e) * (1 - ss(1.25, 1.75, u))); show('lesson', u > 1.1 ? 1 : 0); }
+    api.shoal.k = k; cap.style.opacity = ca.toFixed(3);
+  };
+}
+// ---------------------------------------------------------------- idea 4: the city is the course (each lesson a window of the right near building: done ones lit cold, yours the one warm lamp, a fine marker of light on the one you are looking at)
+if (IDEA === '4') {
+  await document.fonts.load('300 30px Inter');
+  // read off the picture at t=33: x, y, width, height in its 1920x1080 pixels, in course order (the lessons climb the building floor by floor, turning at each end)
+  const WIN = [[1707, 947, 50, 25], [1797, 948, 35, 23], [1845, 948, 50, 32], [1907, 950, 25, 30], [1892, 887, 45, 20], [1826, 888, 28, 32], [1742, 888, 35, 32], [1686, 883, 48, 23], [1662, 823, 45, 23], [1716, 825, 32, 20], [1801, 830, 28, 30], [1865, 828, 50, 23]];
+  const YOU = 7, TAGS = { 7: ['Comparing values', '3.1 · Decisions · checkpoint 2/4 · resume · 12 min'], 8: ['if, elseif, else', '3.2 · Decisions · begin · 15 min'] };
+  const marks = $('marks'), mk = (cls, html = '') => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html; marks.append(e); return e; };
+  const wins = WIN.map((w, i) => i <= YOU ? mk(i === YOU ? 'win you' : 'win done') : null);
+  const br = mk('br', '<i></i><i></i><i></i><i></i>'), tag = mk('tag', '<div class="t"></div><div class="m"></div>'), lead = mk('lead');
+  $('flash').style.background = 'radial-gradient(80% 80% at 50% 50%,#fff6e6,#ffc88f 45%,#ffb46b)';
+  const EX0 = Math.sin(33 * .13) * .3, EY0 = Math.sin(33 * .1 + 1) * .2;
+  let at = YOU, from = YOU, hopT = -9, shown = Q.has('k') ? 1 : 0, open = -1; const FILM = Q.has('film4');
+  const setTag = i => { tag.querySelector('.t').textContent = TAGS[i][0]; tag.querySelector('.m').textContent = TAGS[i][1]; }; setTag(at);
+  const hop = (i, t) => { from = at; at = i; hopT = t; };
+  idea = (t, dt) => {
+    const tn = api.t + dt; api.ptr.x = api.ptr.sx = (EX0 - Math.sin(tn * .13) * .3) / 1.1; api.ptr.y = api.ptr.sy = -(EY0 - Math.sin(tn * .1 + 1) * .2) / .7;      // the rough holds the view still so the marks stay on their windows; the real one draws them inside the scene
+    if (FILM) { if (t > 1) shown = Math.min(1, shown + dt / .6); if (t > 4.2 && t < 6 && at === YOU) hop(8, t); if (t > 6.4 && at === 8) hop(YOU, t); if (t > 8.2 && open < 0) open = t; }
+    const s = S(), px = w => P(w[0] / 1920, w[1] / 1080);
+    wins.forEach((e, i) => { if (!e) return; const w = WIN[i], [x, y] = px(w); e.style.cssText = `width:${w[2] * s}px;height:${w[3] * s}px;transform:translate(${x}px,${y}px) translate(-50%,-50%) skewX(20deg);opacity:${shown}`; });
+    const h = clamp((t - hopT) / .38), e = 1 - Math.pow(1 - h, 3), A = WIN[from], B = WIN[at], w = A.map((v, i) => v + (B[i] - v) * e), [x, y] = px(w), bw = (w[2] + 16) * s, bh = (w[3] + 14) * s;
+    br.style.cssText = `width:${bw}px;height:${bh}px;transform:translate(${x}px,${y}px) translate(-50%,-50%) skewX(20deg);opacity:${shown}`;
+    if (h > .5 && tag.dataset.i !== String(at)) { tag.dataset.i = at; setTag(at); }
+    const [tx, ty] = P(num('tx', .7), num('ty', .872)), ta = shown * Math.abs(2 * h - 1);          // the name stands on a fine line of light that runs to the window
+    tag.style.cssText = `transform:translate(${tx}px,${ty}px) translate(-100%,-100%);opacity:${ta}`;
+    const lx = x - bw / 2 - 2 * s, ly = y + bh / 2, len = Math.hypot(lx - tx, ly - ty), ang = Math.atan2(ly - ty, lx - tx);
+    lead.style.cssText = `width:${len}px;transform:translate(${tx}px,${ty}px) rotate(${ang}rad);opacity:${ta * .8}`;
+    if (open >= 0) { const u = t - open, k = clamp(u / 1.05), e3 = k * k * k, [ox, oy] = px(WIN[at]);     // opening: the view flies to that window until its lamp fills the screen
+      stage.style.transformOrigin = `${ox}px ${oy}px`; stage.style.transform = `translate(${((innerWidth / 2 - ox) * e3).toFixed(1)}px,${((innerHeight / 2 - oy) * e3).toFixed(1)}px) scale(${(1 + 11 * e3).toFixed(4)})`;
+      tag.style.opacity = lead.style.opacity = br.style.opacity = (ta * (1 - ss(0, .25, u))).toFixed(3); $('hud').style.opacity = (1 - ss(0, .3, u)).toFixed(3);
+      show('flash', ss(.5, .92, k) * (1 - ss(1.3, 1.8, u))); show('lesson', u > 1.15 ? 1 : 0); }
+  };
+}
 let T = 0, L0 = num('at', .5);
 function tick(dt, raw) {
-  T += dt; api.step(dt, raw); sign.update(1 + T); paintSign(); place(T);
+  T += dt; idea(T, dt); api.step(dt, raw); sign.update(1 + T); paintSign(); place(T);
   if (LEAP === 'a') leapA(T - L0); if (LEAP === 'b') leapB(T - L0);
 }
 addEventListener('resize', () => { api.resize(); place(T); });

@@ -265,7 +265,7 @@ const koi2 = Q.get('k2') === '0' ? null : new Koi({ len: num('k2len', 66), th0: 
 window.KOI = koi;
 // ---------------------------------------------------------------- V9: a dancer thrown on a veil of mist, and a shoal of small fish of light (they replace the jellyfish of V8)
 // On unless the page is opened without v9=1 / window.V9, so the earlier versions look as they did. The frame that carries the mist, the projector and the willow of light are in the plates (cyb6.py).
-let v9step = null;
+let v9step = null, FORM = null;          // FORM (hosted only, set through EMB.api.shoal): the places the shoal's fish take when the host asks them to write something; null leaves the shoal exactly as it was
 if (V9 && !V10) {
   // what hides a point in the air: the test the koi uses (the far city and the three nearer layers, each where it is opaque and nearer than the point)
   const OCC = `uniform sampler2D tG1,tG2,tG3,tC1,tC2,tC3;
@@ -559,8 +559,13 @@ void main(){vec2 d=(vUv-vec2(.5,.6))*vec2(2.,2.3);float g=exp(-dot(d,d)*2.6),n=.
     const f = T * RATE + D0, i0 = ((Math.floor(f) % ND) + ND) % ND, w = f - Math.floor(f), ws = w * w * (3 - 2 * w); dU.uPicL.value = DL[i0] * (1 - ws) + DL[(i0 + 1) % ND] * ws;
     const p = aP.array, t = aT.array, dt = .3;
     for (let i = 0; i < SN; i++) { const F = fish[i]; fplace(F, T, q0); fplace(F, T + dt, q1); fplace(F, T + 2 * dt, q2); q2.sub(q1).normalize(); q1.sub(q0).normalize();
-      p[i * 3] = q0.x; p[i * 3 + 1] = q0.y; p[i * 3 + 2] = q0.z; t[i * 4] = q1.x; t[i * 4 + 1] = q1.y; t[i * 4 + 2] = q1.z; t[i * 4 + 3] = Math.max(-.7, Math.min(.7, -(q1.x * q2.y - q1.y * q2.x) / dt * 1.6)); }
-    aP.needsUpdate = true; aT.needsUpdate = true;
+      let roll = Math.max(-.7, Math.min(.7, -(q1.x * q2.y - q1.y * q2.x) / dt * 1.6));
+      if (FORM && i < FORM.n) { let e = Math.min(1, Math.max(0, FORM.k * 1.7 - .7 * rnd(i, 21))); e = e * e * (3 - 2 * e);          // each fish leaves the ribbon in its own time, takes its place in the figure and idles there, looking at you
+        q2.set(FORM.p[i * 3], FORM.p[i * 3 + 1], FORM.p[i * 3 + 2]).addScaledVector(RIGHT, .3 * Math.sin(T * (.8 + F.w) + F.ph)).addScaledVector(UP, .2 * Math.sin(T * (.6 + F.w2) + F.ph * 2));
+        q0.lerp(q2, e); q1.lerp(sc.copy(RIGHT).multiplyScalar(rnd(i, 22) < .5 ? -.55 : .55).addScaledVector(UP, .1).addScaledVector(FWD, -.8), e).normalize(); roll *= 1 - e;
+        const D = aD.array, D0 = FORM.d0 || (FORM.d0 = D.slice()); D[i * 4] = D0[i * 4] * (1 - FORM.small * e); D[i * 4 + 2] = D0[i * 4 + 2] + (FORM.bright - D0[i * 4 + 2]) * e; }          // in the figure a fish is smaller and burns evenly, so the strokes are fine and steady          // (turned most of the way to the eye, so a fish is no longer than a stroke is wide)
+      p[i * 3] = q0.x; p[i * 3 + 1] = q0.y; p[i * 3 + 2] = q0.z; t[i * 4] = q1.x; t[i * 4 + 1] = q1.y; t[i * 4 + 2] = q1.z; t[i * 4 + 3] = roll; }
+    aP.needsUpdate = true; aT.needsUpdate = true; if (FORM) aD.needsUpdate = true;
     for (let k = 0; k < 8; k++) { place(SLT[k] * SLEN, 0, 0, T, q0).applyMatrix4(VIEW0); U.uSL.value[k].set(q0.x, q0.y, q0.z, dens(SLT[k]) * koi.uOp.value); }          // the shoal's light, for the layers
   };
 }
@@ -617,7 +622,13 @@ if (FILM) { window.STEP = d => { step(d); draw(); }; window.SEEK = t => { T = t 
 else if (EMB) {
   // hosted: no fade-in and no loop of its own; the host steps it (raw = the real frame time, for the pacing) and leans the camera through ptr
   T = num('t', 17); LIVE = 9;
-  EMB.api = { canvas: renderer.domElement, ptr, step(dt, raw = dt) { step(dt); draw(); pace(raw); }, seek(t) { T = t - .001; step(.001); draw(); }, draw, resize, get t() { return T; }, get dpr() { return DPR; } };
+  // shoal.write(xy, { sx, sy, h, depth }): xy = points of a figure in units of its height (x right, y up, centred); it is set up facing the eye, centred at the screen point (sx, sy), h of the screen high, depth metres away. shoal.k: 0 = the ribbon, 1 = the figure.
+  const shoal = { write(xy, { sx = .5, sy = .8, h = .24, depth = 58, small = .55, bright = 1.15 } = {}) { const n = xy.length >> 1; if (!FORM || FORM.p.length < n * 3) FORM = { p: new Float32Array(n * 3), n: 0, k: FORM ? FORM.k : 0, d0: FORM ? FORM.d0 : null };
+      FORM.small = small; FORM.bright = bright;
+      const Hm = 2 * tanV * depth * h, ox = (sx - .5) * 2 * tanH * depth, oy = -(sy - .5) * 2 * tanV * depth;
+      for (let i = 0; i < n; i++) { tmp.copy(CAM0).addScaledVector(FWD, depth).addScaledVector(RIGHT, ox + xy[i * 2] * Hm).addScaledVector(UP, oy + xy[i * 2 + 1] * Hm); FORM.p[i * 3] = tmp.x; FORM.p[i * 3 + 1] = tmp.y; FORM.p[i * 3 + 2] = tmp.z; } FORM.n = n; },
+    get k() { return FORM ? FORM.k : 0; }, set k(v) { if (FORM) FORM.k = v; } };
+  EMB.api = { canvas: renderer.domElement, ptr, shoal, step(dt, raw = dt) { step(dt); draw(); pace(raw); }, seek(t) { T = t - .001; step(.001); draw(); }, draw, resize, get t() { return T; }, get dpr() { return DPR; } };
 }
 else {
   // live: start with the koi already on its way in
