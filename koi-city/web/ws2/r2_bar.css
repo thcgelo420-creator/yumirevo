@@ -1,30 +1,35 @@
 /* ROUGH 2b, the top bar (on top of r2.css). The user's answers of 29 Nov: separate floating blocks; the window in focus in the middle; no website icons. Nothing else is added.
    The bar's own strip is gone. Each block is made like a window: see-through, blurred, a thin line, 10px gaps, lined up with the windows' left and right edges. */
-body[data-ws='2'] #bar { box-sizing: border-box; height: 32px; padding: 8px 14px 0; gap: 10px; align-items: start; border: 0; background: none; font: 500 12.5px/22px var(--tt); }
-body[data-ws='2'] #bar .bar-l, body[data-ws='2'] #bar .bar-r { gap: 10px; align-items: start; }
-body[data-ws='2'] #bar .brand, body[data-ws='2'] #workspaces, body[data-ws='2'] #bar .bar-mods, body[data-ws='2'] #bar .mod.launch, body[data-ws='2'] #bar .mod.apps, body[data-ws='2'] #bar .r2-win {
-  box-sizing: border-box; height: 24px; margin: 0; border: 1px solid var(--ln); border-radius: 0; background: var(--win2); backdrop-filter: blur(18px) saturate(1.15); -webkit-backdrop-filter: blur(18px) saturate(1.15);
+body:not([data-ws='1']) #bar { box-sizing: border-box; height: 32px; padding: 8px 14px 0; gap: 10px; align-items: start; border: 0; background: none; font: 500 12.5px/22px var(--tt); }
+body:not([data-ws='1']) #bar .bar-l, body:not([data-ws='1']) #bar .bar-r { gap: 10px; align-items: start; }
+body:not([data-ws='1']) #bar .brand, body:not([data-ws='1']) #workspaces, body:not([data-ws='1']) #bar .bar-mods, body:not([data-ws='1']) #bar .mod.launch, body:not([data-ws='1']) #bar .mod.apps, body:not([data-ws='1']) #bar .r2-win {
+  box-sizing: border-box; height: 24px; margin: 0; border: 1px solid var(--ln); border-radius: 0; background: var(--blk); backdrop-filter: blur(18px) saturate(1.15); -webkit-backdrop-filter: blur(18px) saturate(1.15);
   color: var(--fg-2); font: 500 12.5px/22px var(--tt); letter-spacing: 0; }
-body[data-ws='2'] #bar .brand { width: auto; padding: 0 12px; }
-body[data-ws='2'] #bar .brand .brand-name { font: 700 12.5px/22px var(--tt); color: var(--fg); }
-body[data-ws='2'] #workspaces { display: flex; padding: 0; }
-body[data-ws='2'] #bar .ws { height: 22px; min-width: 30px; padding: 0 10px; background: none; }
-body[data-ws='2'] #bar .ws .num { font: 500 12.5px/22px var(--tt); color: var(--fg-3); }
-body[data-ws='2'] #bar .ws:hover { background: rgba(159, 188, 171, .16); }
-body[data-ws='2'] #bar .ws[aria-current="page"] { background: var(--hot); box-shadow: 0 0 22px -2px rgba(255, 63, 143, .6); }
-body[data-ws='2'] #bar .ws[aria-current="page"] .num { color: var(--ink); font-weight: 700; }
+body:not([data-ws='1']) #bar .brand { width: auto; padding: 0 12px; }
+body:not([data-ws='1']) #bar .brand .brand-name { font: 700 12.5px/22px var(--tt); color: var(--fg); }
+body:not([data-ws='1']) #workspaces { display: flex; padding: 0; }
+body:not([data-ws='1']) #bar .ws { height: 22px; min-width: 30px; padding: 0 10px; background: none; }
+body:not([data-ws='1']) #bar .ws .num { font: 500 12.5px/22px var(--tt); color: var(--fg-3); }
+body:not([data-ws='1']) #bar .ws:hover { background: rgba(159, 188, 171, .16); }
+body:not([data-ws='1']) #bar .ws[aria-current="page"] { background: var(--hot); box-shadow: 0 0 22px -2px rgba(255, 63, 143, .6); }
+body:not([data-ws='1']) #bar .ws[aria-current="page"] .num { color: var(--ink); font-weight: 700; }
 /* the window in focus, in the middle */
-body[data-ws='2'] #bar .r2-win { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); max-width: 42vw; padding: 0 14px 0 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--fg); }
-body[data-ws='2'] #bar .r2-win::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 10px; background: var(--hot); box-shadow: 0 0 10px rgba(255, 63, 143, .7); }
-body[data-ws='2'] #bar .r2-win .k { margin-right: 10px; color: var(--sage); }
+body:not([data-ws='1']) #bar .r2-win { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); max-width: 42vw; padding: 0 14px 0 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--fg); }
+body:not([data-ws='1']) #bar .r2-win::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 10px; background: var(--hot); box-shadow: 0 0 10px rgba(255, 63, 143, .7); }
+body:not([data-ws='1']) #bar .r2-win .k { margin-right: 10px; color: var(--sage); }
 /* the two controls are words in the machine's type, with the real key beside the first */
-body[data-ws='2'] #bar .mod.launch, body[data-ws='2'] #bar .mod.apps { display: inline-flex; align-items: center; gap: 9px; width: auto; padding: 0 12px; }
-body[data-ws='2'] #bar .mod.launch svg, body[data-ws='2'] #bar .mod.apps svg { display: none; }
-body[data-ws='2'] #bar .mod.launch::before { content: 'search'; }
-body[data-ws='2'] #bar .mod.launch::after { content: 'alt+enter'; color: var(--faint); font-weight: 400; }
-body[data-ws='2'] #bar .mod.apps::before { content: 'windows'; }
-body[data-ws='2'] #bar .mod.launch:hover, body[data-ws='2'] #bar .mod.apps:hover, body[data-ws='2'] #bar .brand:hover { border-color: var(--sage); background: var(--win2); color: var(--fg); }
+body:not([data-ws='1']) #bar .mod.launch, body:not([data-ws='1']) #bar .mod.apps { display: inline-flex; align-items: center; gap: 9px; width: auto; padding: 0 12px; }
+body:not([data-ws='1']) #bar .mod.launch svg, body:not([data-ws='1']) #bar .mod.apps svg { display: none; }
+body:not([data-ws='1']) #bar .mod.launch::before { content: 'search'; }
+body:not([data-ws='1']) #bar .mod.launch::after { content: 'alt+enter'; color: var(--faint); font-weight: 400; }
+body:not([data-ws='1']) #bar .mod.apps::before { content: 'windows'; }
+body:not([data-ws='1']) #bar .mod.launch:hover, body:not([data-ws='1']) #bar .mod.apps:hover, body:not([data-ws='1']) #bar .brand:hover { border-color: var(--sage); background: var(--blk); color: var(--fg); }
 /* the clock, last */
-body[data-ws='2'] #bar .bar-mods { order: 3; padding: 0; }
-body[data-ws='2'] #bar .bar-mods > * { padding: 0 12px; border: 0; }
-body[data-ws='2'] #bar .bar-clock { font: 500 12.5px/22px var(--tt); color: var(--fg); }
+body:not([data-ws='1']) #bar .bar-mods { order: 3; padding: 0; }
+body:not([data-ws='1']) #bar .bar-mods > * { padding: 0 12px; border: 0; }
+body:not([data-ws='1']) #bar .bar-clock { font: 500 12.5px/22px var(--tt); color: var(--fg); }
+/* 2c: the bar carries its own colours, so it is the same on workspaces 2, 3 and 4; one darker ground for every block */
+body:not([data-ws='1']) #bar { --ink: #0a1211; --blk: rgba(8, 15, 14, .8); --fg: #f1f5f1; --fg-2: #d7e0da; --fg-3: #a9bab1; --faint: #7f9189; --sage: #9fbcab; --hot: #ff3f8f; --ln: rgba(159, 188, 171, .3); --tt: 'MP1', 'IBM Plex Mono', ui-monospace, Menlo, monospace; }
+body:not([data-ws='1']) #bar .mod.apps::after { content: 'alt+enter tab'; color: var(--faint); font-weight: 400; }
+body:not([data-ws='1']) #bar .r2-win .k { margin-right: 0; }
+body:not([data-ws='1']) #bar .r2-win .k + span:not([hidden]) { margin-left: 10px; }
