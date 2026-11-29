@@ -129,8 +129,8 @@ body:not([data-ws='1']) #bar .bar-win .k + span:not([hidden]) { margin-left: 10p
 /* ── workspaces 3 and 4, the panel, the launcher ── */
 body:not([data-ws='1']) .wall-drift { display: none; }
 /* ── workspace 2: the windows fit what they hold; the map is a tile of its own; all gaps 14px ── */
-body[data-ws='2'] #study { --ow: clamp(260px, 17.5vw, 340px) !important; --mapw: clamp(150px, 11.5vw, 220px); --mw: calc(var(--mapw) + 14px); --lw: var(--pw); --lx: calc(var(--g, 14px) + (var(--pw) - var(--lw)) / 2); --sl: calc(var(--lx) - var(--g, 14px)); --sr: calc(var(--pw) - var(--lw) - var(--sl)); }
-body[data-ws='2'] #study.bench-out:not(.bench-over) { --lw: var(--pw-open); --lx: var(--g, 14px); }
+body[data-ws='2'] #study { --ow: clamp(260px, 17.5vw, 340px) !important; --mapw: clamp(150px, 11.5vw, 220px); --mw: calc(var(--mapw) + 14px); --lw: var(--pw, 100%); --lx: calc(var(--g, 14px) + (var(--pw, 100%) - var(--lw)) / 2); --sl: calc(var(--lx) - var(--g, 14px)); --sr: calc(var(--pw, 100%) - var(--lw) - var(--sl)); }
+body[data-ws='2'] #study.bench-out:not(.bench-over) { --lw: var(--pw-open, 960px); --lx: var(--g, 14px); }
 body[data-ws='2'] #study.bench-over, body[data-ws='2'] #study.no-outline { --mw: 0px; }
 body[data-ws='2'] #study .rd-read { width: var(--lw) !important; transform: translateX(var(--lx)) !important; bottom: 8px; }
 body[data-ws='2'] #study.bench-out:not(.bench-over) .rd-bench { transform: translateX(calc(var(--lx) + var(--lw) + 14px)); bottom: 46px; }
