@@ -3,8 +3,8 @@
    see-through and blurred over the wallpaper, a bar on top); the character comes from the colour scheme and the wallpaper, from text art, and from Lain's screens.
    One fixed-width face everywhere. No paper, no tape, no handwriting, no big lettering: nothing from rough 1. Put into the real page by site_shot.mjs; no site file is touched. */
 @font-face { font-family: 'MP1'; src: url(/koi-city/web/ws2/fonts/mplus1code-100-700.woff2) format('woff2'); font-weight: 100 700; font-display: block; }
-body:not([data-ws='1']) { --ink: #0a1211; --win: rgba(8, 15, 14, .7); --win2: rgba(8, 15, 14, .56); --blk: rgba(8, 15, 14, .8); --box: var(--box); --tint: var(--tint); --tint2: var(--tint2); --lab: var(--lab); --dim: var(--dim);
-  --fg: #f1f5f1; --fg-2: #d7e0da; --fg-3: #a9bab1; --fg-4: #8a9c94; --faint: #7f9189; --sage: #9fbcab; --sage-f: #9fbcab; --on-sage: #0a1211; --steel: #8fa8b8; --cyan: #8ec3c4; --hot: #ff3f8f; --hot-t: #ff3f8f; --glow: var(--glow); --ln: rgba(159, 188, 171, .3);
+body:not([data-ws='1']) { --ink: #0a1211; --win: rgba(8, 15, 14, .7); --win2: rgba(8, 15, 14, .56); --blk: rgba(8, 15, 14, .8); --box: rgba(3, 8, 7, .45); --tint: rgba(159, 188, 171, .15); --tint2: rgba(159, 188, 171, .08); --lab: #0a1413; --dim: #5f746b;
+  --fg: #f1f5f1; --fg-2: #d7e0da; --fg-3: #a9bab1; --fg-4: #8a9c94; --faint: #7f9189; --sage: #9fbcab; --sage-f: #9fbcab; --on-sage: #0a1211; --steel: #8fa8b8; --cyan: #8ec3c4; --hot: #ff3f8f; --hot-t: #ff3f8f; --glow: rgba(255, 63, 143, .5); --ln: rgba(159, 188, 171, .3);
   --tt: 'MP1', 'IBM Plex Mono', ui-monospace, Menlo, monospace; --c-mono: var(--tt); --c-ui: var(--tt); --text: var(--fg-2); }
 ::selection { background: #ff3f8f; color: #0a1211; }
 /* the wallpaper */
@@ -276,3 +276,13 @@ body:not([data-ws='1']) .lrow[aria-selected="true"], body:not([data-ws='1']) .lr
 :root[data-scene='ice'] body:not([data-ws='1']) #wall { background-color: #dfe6e2; background-image: url(/koi-city/web/ws2/wall2_ice.jpg); }
 :root[data-scene='ice'] body:not([data-ws='1']) { --win: rgba(240, 244, 241, .74); --win2: rgba(240, 244, 241, .6); --blk: rgba(240, 244, 241, .84); --box: rgba(255, 255, 255, .5); --tint: rgba(40, 70, 56, .13); --tint2: rgba(40, 70, 56, .06); --lab: #e9efeb; --dim: #8a9c94;
   --fg: #0b1412; --fg-2: #1b2925; --fg-3: #3a4c45; --fg-4: #46584f; --faint: #4d6058; --sage: #2c5140; --sage-f: #2c5140; --on-sage: #f1f5f1; --steel: #2b5270; --cyan: #1c6567; --hot-t: #bd1558; --glow: rgba(255, 63, 143, .38); --ln: rgba(40, 70, 56, .36); }
+/* fixes after the first look at rough 3 */
+body[data-ws='3'] .win-bar .dot { border: 1px solid var(--dim) !important; }
+body[data-ws='3'] .win.focus .win-bar .dot { border-color: rgba(10, 18, 17, .8) !important; }
+body[data-ws='3'] .win-bar .dot svg { display: none; }
+body[data-ws='3'] .man-doc th, body[data-ws='3'] .man-doc td { padding-left: 14px; border-color: var(--tint); }
+body[data-ws='3'] .man-doc th { border-bottom-color: var(--ln); }
+body[data-ws='4'] #win-settings, body[data-ws='4'] #win-settings:focus-visible { outline: none !important; }
+body[data-ws='4'] #settings-body .pane > section:nth-of-type(2) .srow { flex: 1 1 0; max-height: 96px; }
+body[data-ws='4'] #settings-body .kbdlist { flex: 1; align-content: space-between; }
+body[data-ws='3'] .man-doc th, body[data-ws='3'] .man-doc td { padding-left: 14px !important; }
