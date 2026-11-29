@@ -4,14 +4,16 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
-const Q = new URLSearchParams(location.search), FILM = Q.has('film');
-let W = FILM ? +(Q.get('w') || 1920) : innerWidth, H = FILM ? +(Q.get('h') || 1080) : innerHeight;
+const EMB = window.KOI_EMBED || null;              // set by a page that hosts the scene ({ el, query }) before it imports this file: the scene then draws into el, takes no keys or pointer of its own, and runs on the host's clock through EMB.api
+const Q = new URLSearchParams(EMB ? EMB.query || '' : location.search), FILM = Q.has('film');
+const hostW = () => EMB && EMB.el.clientWidth || innerWidth, hostH = () => EMB && EMB.el.clientHeight || innerHeight;
+let W = FILM ? +(Q.get('w') || 1920) : hostW(), H = FILM ? +(Q.get('h') || 1080) : hostH();
 const num = (k, d) => Q.has(k) ? +Q.get(k) : d;
 const ZREF = 6, TPX = 1.2, TPY = 0.675;            // plate half-extent in tan units (15 mm lens on 36x20.25)
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: FILM });
 let DPR = FILM ? 1 : Math.min(devicePixelRatio, 1.5);
 renderer.setPixelRatio(DPR); renderer.setSize(W, H); renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-document.body.appendChild(renderer.domElement);
+(EMB ? EMB.el : document.body).appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(60, W / H, 1, 4000);
 const CAM0 = new THREE.Vector3(0, 0, 2.2);
@@ -581,9 +583,10 @@ comp.addPass(grade);
 let T = 0, LIVE = 0, tanH = 1, tanV = .5625; const ptr = { x: 0, y: 0, sx: 0, sy: 0 }; window.PTR = ptr; const DRIFT = Q.has('drift');
 function frame(w, h) { const asp = w / h; tanV = .5625; tanH = tanV * asp; if (tanH > 1.02) { tanH = 1.02; tanV = tanH / asp; } U.uCov.value.set(tanH / TPX, tanV / TPY); cam.aspect = asp; cam.fov = 2 * Math.atan(tanV) * 180 / Math.PI; cam.updateProjectionMatrix(); grade.uniforms.uAsp.value = asp; }
 frame(W, H);
-addEventListener('pointermove', e => { ptr.x = e.clientX / innerWidth * 2 - 1; ptr.y = e.clientY / innerHeight * 2 - 1; });
-addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); });
-if (!FILM) addEventListener('resize', () => { W = innerWidth; H = innerHeight; renderer.setSize(W, H); comp.setSize(W, H); U.uRes.value.set(W * DPR, H * DPR); frame(W, H); });
+if (!EMB) addEventListener('pointermove', e => { ptr.x = e.clientX / innerWidth * 2 - 1; ptr.y = e.clientY / innerHeight * 2 - 1; });
+if (!EMB) addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); });
+const resize = () => { W = hostW(); H = hostH(); renderer.setSize(W, H); comp.setSize(W, H); U.uRes.value.set(W * DPR, H * DPR); frame(W, H); };
+if (!FILM) addEventListener('resize', resize);
 const RDT = .7, TOWERS = [[16, 132, 33], [-95, 235, 27], [118, 250, 24], [-250, 420, 36], [250, 430, 32]];
 const tmp = new THREE.Vector3(), KT = [.04, .2, .38, .56, .76, 1], KWt = [1, 1, .9, .8, .6, .5];
 function step(dt) {
@@ -604,15 +607,21 @@ function step(dt) {
   for (let i = 0; i < 6; i++) { koi.at(KT[i], tmp).applyMatrix4(VIEW0); U.uKL.value[i].set(tmp.x, tmp.y, tmp.z, KWt[i] * koi.uOp.value); }
 }
 const draw = () => comp.render();
+// if this machine can't hold ~30 fps, render fewer pixels rather than stutter
+let pN = 0, pAcc = 0;
+const pace = raw => {
+  if (document.visibilityState === 'visible' && raw < 1) { pN++; pAcc += raw; }
+  if (pN >= 30) { if (pAcc / pN > 1 / 28 && DPR > .45) { DPR = Math.max(.45, DPR * (pAcc / pN > .1 ? .6 : .8)); renderer.setPixelRatio(DPR); comp.setPixelRatio(DPR); U.uRes.value.set(W * DPR, H * DPR); } pN = 0; pAcc = 0; }
+};
 if (FILM) { window.STEP = d => { step(d); draw(); }; window.SEEK = t => { T = t - .001; step(.001); draw(); }; window.SEEK(num('t', 0)); window.READY = true; }
+else if (EMB) {
+  // hosted: no fade-in and no loop of its own; the host steps it (raw = the real frame time, for the pacing) and leans the camera through ptr
+  T = num('t', 17); LIVE = 9;
+  EMB.api = { canvas: renderer.domElement, ptr, step(dt, raw = dt) { step(dt); draw(); pace(raw); }, seek(t) { T = t - .001; step(.001); draw(); }, draw, resize, get t() { return T; }, get dpr() { return DPR; } };
+}
 else {
-  // live: start with the koi already on its way in; if this machine can't hold ~30 fps, render fewer pixels rather than stutter
-  T = num('t', 17); let last = performance.now(), n = 0, acc = 0;
-  const loop = now => {
-    const raw = (now - last) / 1e3, d = Math.min(.25, raw); last = now; step(d); draw();
-    if (document.visibilityState === 'visible' && raw < 1) { n++; acc += raw; }
-    if (n >= 30) { if (acc / n > 1 / 28 && DPR > .45) { DPR = Math.max(.45, DPR * (acc / n > .1 ? .6 : .8)); renderer.setPixelRatio(DPR); comp.setPixelRatio(DPR); U.uRes.value.set(W * DPR, H * DPR); } n = 0; acc = 0; }
-    requestAnimationFrame(loop);
-  };
+  // live: start with the koi already on its way in
+  T = num('t', 17); let last = performance.now();
+  const loop = now => { const raw = (now - last) / 1e3, d = Math.min(.25, raw); last = now; step(d); draw(); pace(raw); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 }
