@@ -40,6 +40,7 @@ const V10 = num('v10', +window.V10 || 0);       // V10: the same three things re
 const [cols, geos, nrms, koiTex, moonTex, danTex, danA, danB, WL] = await Promise.all([Promise.all(LAYERS.map(l => colTex(l + '.webp'))), Promise.all(LAYERS.map(l => geoTex(l + '_g.png'))), Promise.all(['far', 'mid', 'near'].map(l => colTex(l + '_n.webp'))), colTex('koi.webp'), TONE > 1.5 && TONE < 2.5 ? colTex('moon.webp') : null, V9 && !V10 ? colTex('dancer.webp') : null, V10 ? lumTex('dancer_a.webp') : null, V10 ? lumTex('dancer_b.webp') : null, V10 ? fetch(url('willow.json')).then(r => r.json()) : null]);
 // ---------------------------------------------------------------- shared shader code
 const U = {
+  uWin: { value: Array.from({ length: 12 }, () => new THREE.Vector4()) }, uWinC: { value: Array.from({ length: 12 }, () => new THREE.Vector4()) }, uWinP: { value: new THREE.Vector3(0, .2025, .053) },          // hosted only: windows of the near layer that the host lights (see WINDOWS)
   uPar: { value: new THREE.Vector2() }, uCov: { value: new THREE.Vector2(1, 1) }, uRes: { value: new THREE.Vector2(W * DPR, H * DPR) }, uT: { value: 0 },
   uKL: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, uKoiCol: { value: new THREE.Vector3(1, .42, .26) },
   uRip: { value: Array.from({ length: 16 }, () => new THREE.Vector4(0, 0, -9999, -99)) }, uRipA: { value: new Float32Array(16) },
@@ -99,7 +100,7 @@ void main(){vec3 pa=plateAt(tGeo,vUv);vec2 s=pa.xy;float d=pa.z;vec4 t=texture2D
   const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); q.frustumCulled = false; q.renderOrder = order; scene.add(q); return q;
 }
 // every screen in this city shows water. It moves on its own, and the koi leaves rings in it as it swims past.
-const WATER = `uniform vec4 uRip[16];uniform float uRipA[16];
+const WATER = `uniform vec4 uRip[16];uniform float uRipA[16];uniform vec4 uWin[12],uWinC[12];uniform vec3 uWinP;
 vec4 rings(vec3 w){vec4 o=vec4(0.);float jit=1.+.3*(n3(w*.045)-.5);for(int i=0;i<16;i++){vec3 dv=w-uRip[i].xyz;float r=length(dv)*jit,age=uT-uRip[i].w,x=r-age*8.;
     float a=uRipA[i]*exp(-age*.28)*smoothstep(0.,.7,age)*smoothstep(5.6,4.2,age)/(1.+r*.025);float wv=sin(x*.6)*exp(-x*x*.02)*a;o+=vec4(dv/max(r,.01)*wv,wv);}return o;}`;
 const WBODY = `
@@ -151,6 +152,14 @@ c=mix(c,mix(vec3(dot(sc,vec3(.333))),sc,uTone>1.5?1.:.78),sk*uSky)*(1.-gm*(uTone
       gl_FragColor=vec4((hz*.8+.01)*a,a);}` });
   const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); q.frustumCulled = false; q.renderOrder = 20; scene.add(q);
 }
+// Hosted only (uWinP.x is 0 on the standalone page, so nothing here runs there): the host lights windows of the near building. A window is a rectangle in the plate's own
+// coordinates (uWin: centre, half size; the wall leans, so the rectangle is sheared by uWinP.yz), which keeps the light on the wall when the view leans. Inside it the plate's
+// own pixels are relit: glass (the dark or the bright pixels) takes the lamp's colour, frames and bars (the middle greys) stay as dark shapes against it; a little of the light falls on the wall around.
+const WINDOWS = `
+  if(uWinP.x>.5){for(int i=0;i<12;i++){if(uWinC[i].a<=0.)continue;vec2 q=s-uWin[i].xy;q=vec2(q.x+uWinP.y*q.y,q.y+uWinP.z*q.x);vec2 e=q/uWin[i].zw;float mx=max(abs(e.x),abs(e.y));if(mx>4.)continue;
+      float m=smoothstep(1.,.84,mx)*uWinC[i].a,L=dot(c,vec3(.333)),fr=smoothstep(.1,.2,L)*(1.-smoothstep(.36,.52,L));vec2 lp=e-vec2(.15,-.35);
+      vec3 room=uWinC[i].rgb*(.74+.42*exp(-dot(lp,lp)*1.6));
+      c=mix(c,mix(room,c*uWinC[i].rgb*.45,fr*.8),m);c+=uWinC[i].rgb*uWinC[i].a*.045*exp(-max(mx-1.,0.)*2.4)*step(.84,mx);}}`;
 const NEARBODY = k => `
   float t3=0.;if(uV9>.5){vec2 gs3=vec2(textureSize(tGeo,0)),f3q=s*gs3-.5,i3=floor(f3q),w3=f3q-i3;ivec2 m3=ivec2(gs3)-1;                 // V9: how much of this pixel is the willow (material id 3), read texel by texel: ids must not be blended at edges
     for(int q=0;q<4;q++){ivec2 o=ivec2(q&1,q>>1);float g=texelFetch(tGeo,clamp(ivec2(i3)+o,ivec2(0),m3),0).g;t3+=(o.x==1?w3.x:1.-w3.x)*(o.y==1?w3.y:1.-w3.y)*step(2.5,g)*step(g,3.5);}}
@@ -165,7 +174,7 @@ ${WBODY.replace('if(sw>0.){', 'if(t3>0.)sw=0.;          // (at the edge of a thi
   float tk=smoothstep(2.5,2.9,id)*smoothstep(3.5,3.1,id);
   if(uV9>.5){vec3 ww=(uCamW*vec4(P,1.)).xyz;c*=1.+t3*(.5*n3(vec3(ww.xy*1.1,ww.z*.45+uT*.55))-.27);}else c*=1.+tk*.12*sin(uT*6.+s.x*300.);     // V9: the strings of the willow shimmer: soft waves of brighter and dimmer run slowly down them (material id 3 on the sides)
   c+=(koiLight(P,N,c)+shoalLight(P,N,c))*.8*al;`;
-layerQuad(1, 30, NEARBODY('.0022')); layerQuad(2, 40, NEARBODY('.0014')); layerQuad(3, 50, `c=mix(c,air(texture2D(uFar,s,6.).rgb)*.5,.04);`);
+layerQuad(1, 30, NEARBODY('.0022')); layerQuad(2, 40, NEARBODY('.0014') + WINDOWS); layerQuad(3, 50, `c=mix(c,air(texture2D(uFar,s,6.).rgb)*.5,.04);`);
 // ---------------------------------------------------------------- rain (falls from the zenith, lit by whatever is behind it)
 {
   const m = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VS, depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
@@ -628,7 +637,15 @@ else if (EMB) {
       const Hm = 2 * tanV * depth * h, ox = (sx - .5) * 2 * tanH * depth, oy = -(sy - .5) * 2 * tanV * depth;
       for (let i = 0; i < n; i++) { tmp.copy(CAM0).addScaledVector(FWD, depth).addScaledVector(RIGHT, ox + xy[i * 2] * Hm).addScaledVector(UP, oy + xy[i * 2 + 1] * Hm); FORM.p[i * 3] = tmp.x; FORM.p[i * 3 + 1] = tmp.y; FORM.p[i * 3 + 2] = tmp.z; } FORM.n = n; },
     get k() { return FORM ? FORM.k : 0; }, set k(v) { if (FORM) FORM.k = v; } };
-  EMB.api = { canvas: renderer.domElement, ptr, shoal, step(dt, raw = dt) { step(dt); draw(); pace(raw); }, seek(t) { T = t - .001; step(.001); draw(); }, draw, resize, get t() { return T; }, get dpr() { return DPR; } };
+  // win.rect(i, cx, cy, w, h): window i as a rectangle in the near plate's pixels (as in near.webp, y down). win.light(i, r, g, b, a): its lamp (a = 0 leaves the plate as it is).
+  // win.at(i): where its centre is on the screen now, in css px of the canvas (the plate point moves against the view by its own depth, as plateAt() has it).
+  const NG = geos[2].image, wd = [];
+  const win = { rect(i, cx, cy, w, h) { const pw = NG.width, ph = NG.height; U.uWin.value[i].set(cx / pw, 1 - cy / ph, w / 2 / pw, h / 2 / ph); U.uWinP.value.x = 1;
+      wd[i] = THREE.DataUtils.fromHalfFloat(NG.data[((ph - 1 - Math.round(cy)) * pw + Math.round(cx)) * 2]); },
+    light(i, r, g, b, a) { U.uWinC.value[i].set(r, g, b, a); },
+    at(i) { const w = U.uWin.value[i], d = wd[i] || 0, c = U.uCov.value, p = U.uPar.value; return [(.5 + (w.x - p.x * d - .5) / c.x) * W, (.5 - (w.y - p.y * d - .5) / c.y) * H, w.z * 2 / c.x * W, w.w * 2 / c.y * H]; },
+    shear(kx, ky) { U.uWinP.value.y = kx; U.uWinP.value.z = ky; } };
+  EMB.api = { canvas: renderer.domElement, ptr, shoal, win, step(dt, raw = dt) { step(dt); draw(); pace(raw); }, seek(t) { T = t - .001; step(.001); draw(); }, draw, resize, get t() { return T; }, get dpr() { return DPR; } };
 }
 else {
   // live: start with the koi already on its way in

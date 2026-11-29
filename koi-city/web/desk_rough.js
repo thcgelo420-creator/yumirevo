@@ -100,36 +100,36 @@ if (IDEA === '2') {
     api.shoal.k = k; cap.style.opacity = ca.toFixed(3);
   };
 }
-// ---------------------------------------------------------------- idea 4: the city is the course (each lesson a window of the right near building: done ones lit cold, yours the one warm lamp, a fine marker of light on the one you are looking at)
+// ---------------------------------------------------------------- idea 4: the city is the course. One window per unit on the right near building, lit by the scene itself (api.win):
+// finished units burn cold, yours is the one warm lamp, the rest stay dark. A fine bracket of light sits on the unit of the lesson you are looking at, with its name beside it.
 if (IDEA === '4') {
   await document.fonts.load('300 30px Inter');
-  // read off the picture at t=33: x, y, width, height in its 1920x1080 pixels, in course order (the lessons climb the building floor by floor, turning at each end)
-  const WIN = [[1707, 947, 50, 25], [1797, 948, 35, 23], [1845, 948, 50, 32], [1907, 950, 25, 30], [1892, 887, 45, 20], [1826, 888, 28, 32], [1742, 888, 35, 32], [1686, 883, 48, 23], [1662, 823, 45, 23], [1716, 825, 32, 20], [1801, 830, 28, 30], [1865, 828, 50, 23]];
-  const YOU = 7, TAGS = { 7: ['Comparing values', '3.1 · Decisions · checkpoint 2/4 · resume · 12 min'], 8: ['if, elseif, else', '3.2 · Decisions · begin · 15 min'] };
+  // centre x, y, width, height in the near plate's pixels (near.webp), unit I lowest, climbing two to a floor
+  const WINP = [[1897, 1060, 55, 28], [1984, 1060, 36, 28], [1873, 996, 50, 26], [1931, 996, 31, 26], [1849, 935, 50, 25], [1900, 935, 36, 25], [1829, 881, 52, 23], [1906, 881, 31, 22], [1806, 828, 50, 22], [1869, 829, 47, 22], [1788, 778, 47, 19], [1971, 781, 50, 19]];
+  const YOU = 2, COLD = [.62, .86, 1], WARM = [1, .706, .42], MARK = Q.has('mark');
+  const LES = [{ u: 2, t: 'Comparing values', m: 'III · Decisions · 3.1 · checkpoint 2/4 · resume · 12 min' }, { u: 2, t: 'if, elseif, else', m: 'III · Decisions · 3.2 · begin · 15 min' }, { u: 3, t: 'While loops', m: 'IV · Loops · 4.1 · begin · 15 min' }];
+  api.win.shear(num('kx', .2025), num('ky', .03));
+  WINP.forEach((w, i) => { api.win.rect(i, ...w); const c = MARK ? [1, .2, .9] : i < YOU ? COLD : WARM; api.win.light(i, ...c, MARK ? 1 : i < YOU ? .8 : i === YOU ? 1 : 0); });
   const marks = $('marks'), mk = (cls, html = '') => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html; marks.append(e); return e; };
-  const wins = WIN.map((w, i) => i <= YOU ? mk(i === YOU ? 'win you' : 'win done') : null);
   const br = mk('br', '<i></i><i></i><i></i><i></i>'), tag = mk('tag', '<div class="t"></div><div class="m"></div>'), lead = mk('lead');
   $('flash').style.background = 'radial-gradient(80% 80% at 50% 50%,#fff6e6,#ffc88f 45%,#ffb46b)';
-  const EX0 = Math.sin(33 * .13) * .3, EY0 = Math.sin(33 * .1 + 1) * .2;
-  let at = YOU, from = YOU, hopT = -9, shown = Q.has('k') ? 1 : 0, open = -1; const FILM = Q.has('film4');
-  const setTag = i => { tag.querySelector('.t').textContent = TAGS[i][0]; tag.querySelector('.m').textContent = TAGS[i][1]; }; setTag(at);
+  let at = 0, from = 0, hopT = -9, shown = Q.has('k') ? 1 : 0, open = -1; const FILM = Q.has('film4');
+  const setTag = i => { tag.querySelector('.t').textContent = LES[i].t; tag.querySelector('.m').textContent = LES[i].m; tag.dataset.i = i; }; setTag(0);
   const hop = (i, t) => { from = at; at = i; hopT = t; };
   idea = (t, dt) => {
-    const tn = api.t + dt; api.ptr.x = api.ptr.sx = (EX0 - Math.sin(tn * .13) * .3) / 1.1; api.ptr.y = api.ptr.sy = -(EY0 - Math.sin(tn * .1 + 1) * .2) / .7;      // the rough holds the view still so the marks stay on their windows; the real one draws them inside the scene
-    if (FILM) { if (t > 1) shown = Math.min(1, shown + dt / .6); if (t > 4.2 && t < 6 && at === YOU) hop(8, t); if (t > 6.4 && at === 8) hop(YOU, t); if (t > 8.2 && open < 0) open = t; }
-    const s = S(), px = w => P(w[0] / 1920, w[1] / 1080);
-    wins.forEach((e, i) => { if (!e) return; const w = WIN[i], [x, y] = px(w); e.style.cssText = `width:${w[2] * s}px;height:${w[3] * s}px;transform:translate(${x}px,${y}px) translate(-50%,-50%) skewX(20deg);opacity:${shown}`; });
-    const h = clamp((t - hopT) / .38), e = 1 - Math.pow(1 - h, 3), A = WIN[from], B = WIN[at], w = A.map((v, i) => v + (B[i] - v) * e), [x, y] = px(w), bw = (w[2] + 16) * s, bh = (w[3] + 14) * s;
-    br.style.cssText = `width:${bw}px;height:${bh}px;transform:translate(${x}px,${y}px) translate(-50%,-50%) skewX(20deg);opacity:${shown}`;
-    if (h > .5 && tag.dataset.i !== String(at)) { tag.dataset.i = at; setTag(at); }
-    const [tx, ty] = P(num('tx', .7), num('ty', .872)), ta = shown * Math.abs(2 * h - 1);          // the name stands on a fine line of light that runs to the window
+    if (FILM) { if (t > 1) shown = Math.min(1, shown + dt / .6); if (t > 3.6 && t < 5 && at === 0) hop(1, t); if (t > 5.2 && t < 6.6 && at === 1) hop(2, t); if (t > 7 && at === 2) hop(0, t); if (t > 8.8 && open < 0) open = t; }
+    const h = clamp((t - hopT) / .38), e = 1 - Math.pow(1 - h, 3), A = api.win.at(LES[from].u), B = api.win.at(LES[at].u), w = A.map((v, i) => v + (B[i] - v) * e), bw = w[2] + 16 * S(), bh = w[3] + 14 * S();
+    br.style.cssText = `width:${bw}px;height:${bh}px;transform:translate(${w[0]}px,${w[1]}px) translate(-50%,-50%) skewX(20deg);opacity:${MARK ? 0 : shown}`;
+    if (h > .5 && tag.dataset.i !== String(at)) setTag(at);
+    const tx = w[0] - bw / 2 - 150 * S(), ty = w[1] + 62 * S(), ta = MARK ? 0 : shown * Math.abs(2 * h - 1);          // the name stands on a fine line of light that runs up to the window
     tag.style.cssText = `transform:translate(${tx}px,${ty}px) translate(-100%,-100%);opacity:${ta}`;
-    const lx = x - bw / 2 - 2 * s, ly = y + bh / 2, len = Math.hypot(lx - tx, ly - ty), ang = Math.atan2(ly - ty, lx - tx);
+    const lx = w[0] - bw / 2 - 2 * S(), ly = w[1] + bh / 2, len = Math.hypot(lx - tx, ly - ty), ang = Math.atan2(ly - ty, lx - tx);
     lead.style.cssText = `width:${len}px;transform:translate(${tx}px,${ty}px) rotate(${ang}rad);opacity:${ta * .8}`;
-    if (open >= 0) { const u = t - open, k = clamp(u / 1.05), e3 = k * k * k, [ox, oy] = px(WIN[at]);     // opening: the view flies to that window until its lamp fills the screen
-      stage.style.transformOrigin = `${ox}px ${oy}px`; stage.style.transform = `translate(${((innerWidth / 2 - ox) * e3).toFixed(1)}px,${((innerHeight / 2 - oy) * e3).toFixed(1)}px) scale(${(1 + 11 * e3).toFixed(4)})`;
+    if (open >= 0) { const u = t - open, k = clamp(u / 1.05), e3 = k * k * k, [ox, oy] = api.win.at(LES[at].u);     // opening: the view leans in toward that window while its lamp grows to fill the screen
+      stage.style.transformOrigin = `${ox}px ${oy}px`; stage.style.transform = `scale(${(1 + .9 * e3).toFixed(4)})`;
       tag.style.opacity = lead.style.opacity = br.style.opacity = (ta * (1 - ss(0, .25, u))).toFixed(3); $('hud').style.opacity = (1 - ss(0, .3, u)).toFixed(3);
-      show('flash', ss(.5, .92, k) * (1 - ss(1.3, 1.8, u))); show('lesson', u > 1.15 ? 1 : 0); }
+      const fl = $('flash'); fl.style.background = `radial-gradient(circle at ${ox}px ${oy}px,#fff6e6 0,#ffc88f ${(8 + 60 * k).toFixed(1)}%,rgba(255,180,107,${(.25 + .75 * k).toFixed(3)}) ${(20 + 110 * k).toFixed(1)}%,rgba(255,180,107,0) ${(34 + 190 * k).toFixed(1)}%)`;
+      show('flash', ss(.08, .5, k) * (1 - ss(1.3, 1.8, u))); show('lesson', u > 1.15 ? 1 : 0); }
   };
 }
 let T = 0, L0 = num('at', .5);
