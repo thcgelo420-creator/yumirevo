@@ -1,0 +1,3 @@
+/* variant of rough 2: the paragraphs in ordinary letters (the site's Inter); everything else stays fixed-width */
+body[data-ws='2'] #study .doc p, body[data-ws='2'] #study .doc li, body[data-ws='2'] #study .doc :is(p, li) :not(code):not(kbd) { font-family: Inter, system-ui, sans-serif !important; }
+body[data-ws='2'] #study .doc p, body[data-ws='2'] #study .doc li, body[data-ws='2'] #study .doc .step-intro > p:first-of-type { font-size: 16.5px; line-height: 1.7; }
