@@ -1,30 +1,28 @@
 # koi-city: where it stands (one page, read this first)
 
-Updated 29 Nov 2026, after the V10 rough was re-shot and the working method was set up.
+Updated 29 Nov 2026, after the full-quality V10 was made and checked.
 
 **What this is.** A standalone 3D scene for the first screen of the MIMEI site: a giant koi swimming through a cyberpunk city. Everything lives in `koi-city/`; the site itself is not touched. `NOTES.md` is the long reference (search it by heading, do not read it whole) and `HISTORY.md` is the working log.
 
 ## Where it stands
 - **V9, full quality** (`out/mimei-koi-city-v9-*`): its rough was rated 98%. On the full render the user said the city has "the wow effect" but "the holograms are kind of low quality compared to the rest of the city".
 - **V10 = V9's city with the three pieces of light rebuilt** (interview 9): the dancer on mist (a 3D figure in simulated silk, thrown on deep mist, shafts of light from the lamp), the shoal (720 tiny koi of light, no red), the willow (lamps as points of light on swaying strings, a visible trunk).
-- **V10 rough: rated 98-100% on 29 Nov ("98-100%, make the full one"); the full version is being made.** `out/v10_rough.jpg`, `out/v10_rough.mp4`, `out/v10_before_after.jpg`; live at `http://localhost:8941/index.html?assets=assets_t6&deep=1&tone=3&v10=1`.
-- **`_undone_v10final/` (1.2 GB, ignored by git).** On 24 Nov, in another chat, another model (SWE-2 Flash) showed an earlier state of this rough, the user rated it 98-100% ("everything is fine") and that model made the full-quality V10. On 29 Nov the user had all of it set aside: "i just wanted to make sure it was you that handled the unfinished work from last time nothing serious". The page code has changed since (ghost copies of the dancer's head; black frames: multisampling off, a not-a-number guard), so its still, clip and page are out of date. **Its full-quality near layer is still good:** no scene file has changed since it was rendered (24 Nov 18:47).
+- **V10 rough: rated 98-100%** on 29 Nov ("98-100%, make the full one").
+- **V10, full quality: made on 29 Nov, waiting for the user's rating.** `out/mimei-koi-city-v10-1920x1080.png`, `out/mimei-koi-city-v10.mp4` (22 s), `out/mimei-koi-city-v10.html`; live at `http://localhost:8941/index.html?assets=assets_v10&deep=1&tone=3&v10=1`. Made by the runner in about 5 minutes without a Blender render (the near layer rendered on 24 Nov was moved back from `_undone_v10final/`; `FROM=pack`). `verify.sh`: all PASS. Looked at by the lead agent at full size and in 8 frames of the clip: the dancer reads as a figure, the willow's lamps are clean points, the fish are solid, the words on the round towers are readable. Still weak: the pleat patches at the dancer's shoulder show when enlarged.
+- **`_undone_v10final/` (about 0.75 GB, ignored by git)** now holds only the out-of-date still, clip and page that another model made on 24 Nov in another chat and that the user had set aside on 29 Nov ("i just wanted to make sure it was you that handled the unfinished work"). Nothing in it is needed any more; delete it only at the user's word.
 
 ## Next step
-1. Done: the user rated the V10 rough 98-100% and asked for the full version.
-2. No Blender render is needed. Move the good layers back (move, not copy: the disk had 8.8 GB free on 29 Nov) and make everything else again (about 6-9 minutes, ends with `./verify.sh`):
-   ```
-   mv _undone_v10final/layers_v10 _undone_v10final/layers_v10_data .
-   BLENDER=<see Traps> PY=<see Traps> FROM=pack V10=1 TONE=3 TAG=v10 BASE=layers_v9 LAYERS=near ./final6.sh
-   ```
-   If one of `build.py near.py lib.py cyber.py cyb6.py layout6.py sides6.py back6.py fronts8.py poles8.py screens8.py willow10.py pack.py` is newer than 24 Nov 18:47, render the near layer instead: the same line without `FROM=pack` (about 5 minutes more).
-3. The lead agent looks at the still at full size and at the clip in motion (the three pieces, the words on the round towers), then shows the user and asks for a rating.
-4. Then `NOTES.md` ("V10 as built"), `HISTORY.md` and this page are brought up to date.
+1. The user's rating of the full-quality V10, 0-100%. Write it into `HISTORY.md` and this page in the user's words; when it is rated, `git tag koi-v10`.
+2. If the user wants changes:
+   - Page only (`web/app.js`: brightness, size, colour, speed of the three pieces, fog): edit, build the bundle, look at a still (`web/shot10.sh name "" "" assets_v10`), then the runner runs `FROM=out V10=1 TONE=3 TAG=v10 ./final6.sh` (about 3 minutes: still, clip, page, checks).
+   - Scene (Blender scripts): rough first (`V10=1 TONE=3 LAYERS=near ./t6.sh name`, about 2 minutes), the user's rating, then the runner runs `V10=1 TONE=3 TAG=v10 BASE=layers_v9 LAYERS=near ./final6.sh` (about 10 minutes).
+   - Both lines need `BLENDER=` and `PY=` in front (see Traps).
+3. Open points the user has not asked for: the cut-out letters on the left are hard to read behind the wires; the scene is not yet built into the site (workspace 1); the site's `DESIGN.md` is untouched.
 
 ## Checks: `./verify.sh`
 `TAG=v10 ./verify.sh` for a full version, `ROUGH=1 TAG=v10 ./verify.sh` for a rough in `web/assets_t6`. It prints one PASS/FAIL line per check and `RESULT` last; the exit code is 0 only if all passed. `final6.sh` ends with it.
 - Limits: pictures within 0.05/255 of each other (usual values 0.003-0.02); 660 clip frames, none broken; the clip file newer than its frames; the koi at least 12 m from every piece of light; `app.bundle.js` a fresh build of `app.js`.
-- First runs, 29 Nov, through the runner: V9 all PASS; the V10 rough all PASS (V6b/V7/V8/V9 give their own stills, koi 19.6 m from the mist and 24.7 m from the willow).
+- Runs on 29 Nov, through the runner: V9 all PASS; the V10 rough all PASS; the full V10 all PASS (still 0.003, self-contained page 0.007, V6b/V7/V8/V9 0.014/0.014/0.006/0.006 of 255, 660 frames none broken, koi 19.6 m from the mist and 24.7 m from the willow).
 - Not a number, so not checked: the look, and the words on the round towers. That stays with the lead agent.
 
 ## Who does what
