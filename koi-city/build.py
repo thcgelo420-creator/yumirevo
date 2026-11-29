@@ -72,6 +72,8 @@ def build_hero():
     parent(box('hero_cornerlight',(.9,.9,318),(-W/2-.6,-D/2-.6,20),0,emissive('cornerlight',(.85,.95,1),30),1,C_H),root)
     return root
 def build_towers():
+    if arg('v6'):       # V6: the square office towers and flat screens are gone; the round towers stay, quiet shapes in fog stand behind them
+        cyber.others(C_T); import back6; importlib.reload(back6); back6.build(arg,C_T); return
     T=[ # name x y w d h rz fac emit tint setbacks edge
       ('t_l1',-95,235,58,44,270,-12,'Facade008',4,(1,.95,.85),1,(1,.15,.5)),
       ('t_l2',-175,190,50,50,210,8,'Facade013',3,(1,.85,.7),0,None),
@@ -144,8 +146,20 @@ def build_camera():
     cam.lens=18; cam.sensor_width=36; cam.clip_start=.3; cam.clip_end=3000
     o.location=(0,0,2.2); o.rotation_euler=(math.radians(90+33),0,math.radians(-3))
     return o
+def device():
+    """dev=gpu: render on the graphics card if Cycles finds one (Metal on a Mac, OptiX/CUDA/HIP/oneAPI elsewhere); default stays CPU"""
+    if arg('dev','cpu')!='gpu': return 'CPU'
+    p=bpy.context.preferences.addons['cycles'].preferences
+    for t in ('METAL','OPTIX','CUDA','HIP','ONEAPI'):
+        try: p.compute_device_type=t
+        except TypeError: continue
+        p.get_devices()
+        if any(d.type==t for d in p.devices):
+            for d in p.devices: d.use=(d.type==t)
+            print('GPU',t,[d.name for d in p.devices if d.use],flush=True); return 'GPU'
+    print('GPU not found, using CPU',flush=True); return 'CPU'
 def setup_render():
-    sc.render.engine='CYCLES'; c=sc.cycles; c.device='CPU'; c.samples=SPP; c.use_adaptive_sampling=True; c.adaptive_threshold=.02
+    sc.render.engine='CYCLES'; c=sc.cycles; c.device=device(); c.samples=SPP; c.use_adaptive_sampling=True; c.adaptive_threshold=.02
     c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.denoising_input_passes='RGB_ALBEDO_NORMAL'
     c.max_bounces=5; c.diffuse_bounces=2; c.glossy_bounces=3; c.transmission_bounces=4; c.volume_bounces=1; c.transparent_max_bounces=8
     c.volume_step_rate=1.0; c.caustics_reflective=False; c.caustics_refractive=False; c.sample_clamp_indirect=6; c.sample_clamp_direct=0
@@ -164,11 +178,23 @@ if os.path.exists(ROOT+'/near.py') and PARTS in('all','near'):
         screen('s_R2b',5.5,15,42-1.7,80,24,-90,'bb_red',24,frame=.3,depth=.4,pitch=.12)
         screen('s_L1',4.2,12,-20+3.9,37.5,27,90,'bb_blu',20,frame=.2,depth=.3,pitch=.08)
         screen('s_R1',4.5,13,24-1.9,20.5,20,-90,'bb_pink',20,frame=.2,depth=.3,pitch=.08)
+if arg('v6')=='1' and arg('v8','1')=='1':
+    # V8: the centre's pink and blue light stays off the side buildings and the wires (the user: pink only on the centre; warm windows are wanted on the sides now, so the page
+    # can no longer simply take the red out of them). The centre itself and the fog still receive it.
+    def _root(o):
+        while o.parent: o=o.parent
+        return o.name
+    _far=[o for o in bpy.data.objects if o.type in('MESH','CURVE') and not _root(o).startswith(('L1','R1','L2','R2','s_L','s_R','viaduct','ground'))]          # (the wires and poles do take it: a little light catching them)
+    _rc=bpy.data.collections.new('centre_receivers')
+    for o in _far: _rc.objects.link(o)
+    try:
+        for o in _far: o.light_linking.receiver_collection=_rc
+    except Exception as ex: print('light linking',ex)
 if arg('border'):
     x0,x1,y0,y1=map(float,arg('border').split(','))
     sc.render.use_border=True; sc.render.use_crop_to_border=True; sc.render.border_min_x=x0; sc.render.border_max_x=x1; sc.render.border_min_y=y0; sc.render.border_max_y=y1
 for m in bpy.data.materials:
-    n=m.name; m.pass_index=1 if n=='led_hero' else 2 if n=='led_heroside' else 3 if n=='ticker' else 7 if n.startswith('led_ring') else 4 if n.startswith('led_') else 5 if n.startswith('m_lb_') else 6 if n.startswith('room') else 0
+    n=m.name; m.pass_index=1 if n=='led_hero' else 2 if n in('led_heroside','bg6_body') else 3 if (n=='ticker' or n.startswith('wl9_')) else 7 if n.startswith('led_ring') else 4 if n.startswith('led_') else 5 if n.startswith('m_lb_') else 6 if n.startswith('room') else 0
 for m in bpy.data.materials:        # flat boards and shop lightboxes clip to white at full strength; pull them down so their colour and type survive
     k=float(arg('bscale','.5')) if (m.pass_index==4 and not m.name.startswith(('led_rt','led_hero'))) else float(arg('lbscale','.55')) if m.pass_index==5 else 1
     if k!=1 and m.use_nodes and 'Principled BSDF' in m.node_tree.nodes: m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value*=k
@@ -196,6 +222,9 @@ if arg('layers'):
     sc.render.image_settings.color_mode='RGBA'
     DATA=arg('dataonly')=='1'   # geometry passes must be rendered without the fog volume (volume scatter leaves holes in Z/normal/index)
     if DATA: bpy.data.objects['fog'].hide_render=True; sc.cycles.samples=1; sc.cycles.use_adaptive_sampling=False; sc.cycles.use_denoising=False
+    if DATA:
+        for o in bpy.data.objects:
+            if o.get('haze'): o.hide_render=True                 # V7: the mist round signs and screens is a volume too
     objs=[o for o in bpy.data.objects if o.type in('MESH','CURVE')]
     for L in arg('layers').split(','):
         for o in objs: o.visible_camera=(layer_of(o)==L)

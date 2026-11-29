@@ -54,9 +54,9 @@ def pick(r,L):
 def lightbox_mat(n,strength=9): return emissive('m_'+n,(1,1,1),strength,tex=f'{GEN}/{n}.png',base=(.02,.02,.02))
 def led(n,tex,w,h,st=22,pitch=.1): return emissive('led_'+n,(1,1,1),st*.4,tex=f'{GEN}/{tex}.png',pixel=(w/pitch,h/pitch))
 # ------------------------------------------------------------------ a block is a row of SEGMENTS: each its own height, setback, bay rhythm and character
-def segment(mb,r,M,x0,nb,nf,dy=0.,bay=3.2,fl=3.0,depth=14,style='t',lit=.55,wall=None,conc=None,props=None,ac=False,bands=.7,k0=1):
+def segment(mb,r,M,x0,nb,nf,dy=0.,bay=3.2,fl=3.0,depth=14,style='t',lit=.55,wall=None,conc=None,props=None,ac=False,bands=.7,k0=1,zbase=0.):
     """style 't': tenement (balconies, laundry, curtains). style 's': zakkyo - glazed tenant floors, one loud colour each, sign band on every slab"""
-    mb.t=(x0,dy,0); T=mb.t; L=nb*bay; H=nf*fl; RD=3.2; D=depth-dy
+    mb.t=(x0,dy,zbase); T=mb.t; L=nb*bay; H=nf*fl; RD=3.2; D=depth-dy      # zbase: stand this segment on top of another (terraces)
     conc=conc or r.choice(M['conc']); wall=wall or r.choice(M['wallc'])
     mb.box(0,L,RD,D,0,H,conc,6)
     mb.box(-.25,0,-.3,D,0,H+.9,conc,6); mb.box(L,L+.25,-.3,D,0,H+.9,conc,6)
@@ -92,10 +92,10 @@ def segment(mb,r,M,x0,nb,nf,dy=0.,bay=3.2,fl=3.0,depth=14,style='t',lit=.55,wall
                     while xx<x1b-.5:
                         w=r.uniform(.35,.6); h=r.uniform(.5,.9); cm=r.choice(M['cloth'])
                         mb.quad([(xx,-.95,zz-h),(xx+w,-.95,zz-h),(xx+w,-.95,zz),(xx,-.95,zz)],cm); xx+=w+r.uniform(.05,.3)
-                if ac and props is not None and r.random()<.45: props.append((r.uniform(x0b+.5,x1b-.5)+T[0],-.8+T[1],z0-.26))
+                if ac and props is not None and r.random()<.45: props.append((r.uniform(x0b+.5,x1b-.5)+T[0],-.8+T[1],z0-.26+zbase))
             else:
                 mb.box(x0b,x1b,-.12,.22,z0,sill,wall,3)
-                if ac and props is not None and r.random()<.3: props.append((r.uniform(x0b+.5,x1b-.5)+T[0],-.42+T[1],sill-.95)); mb.box(x0b+.2,x1b-.2,-.75,-.12,sill-1.0,sill-.95,M['dark'],1)
+                if ac and props is not None and r.random()<.3: props.append((r.uniform(x0b+.5,x1b-.5)+T[0],-.42+T[1],sill-.95+zbase)); mb.box(x0b+.2,x1b-.2,-.75,-.12,sill-1.0,sill-.95,M['dark'],1)
             gy=.12; mb.quad([(x0b,gy,sill),(x1b,gy,sill),(x1b,gy,z1),(x0b,gy,z1)],M['glass'])
             nm=r.choice([1,2,2,3])
             for j in range(nm+1): xm=x0b+j*(x1b-x0b)/nm; mb.box(xm-.03,xm+.03,gy-.06,gy+.02,sill,z1,M['dark'],1)
@@ -134,16 +134,18 @@ def totem(mb,r,M,xs,z,n,w=1.25):
 def oriel(mb,r,M,xa,xb,za,zb,proj):
     """room pushed out over the street in tin and glass, the way people add space where there is none"""
     clad=r.choice(M['clad']); y1=-.36; y0=y1-proj; h=zb-za; d=M['dark']; wa=za+h*.44; wb=za+h*.82
-    lit=r.random()<.75; win=r.choice(M['owin']) if lit else M['roomdark']
+    rm=M.get('rm') if M.get('v8on') else None; lit=r.random()<(.36 if rm else .75); win=r.choice(M['owin']) if lit else M['roomdark']
+    if rm and lit: ti=r.choice([0,1,1,2,3,4,5,6]); bi=r.randint(2,5); win=rm[r.choice(['curt','curt','frost','blind'])]; wuv=[(.02+2*ti,.02+2*bi),(.98+2*ti,.02+2*bi),(.98+2*ti,.98+2*bi),(.02+2*ti,.98+2*bi)]     # V8: a drawn curtain, a blind or frosted glass with the room's own lamp behind it (fronts8.room_mat)
+    else: wuv=((0,0),(1,0),(1,1),(0,1))
     mb.box(xa,xb,y0,y1,za-.1,za,d,1); mb.box(xa-.1,xb+.1,y0-.15,y1,zb,zb+.08,clad,2)
     mb.box(xa,xb,y0,y0+.05,za,wa,clad,2); mb.box(xa,xb,y0,y0+.05,wb,zb,clad,2)
-    mb.quad([(xa,y0+.03,wa),(xb,y0+.03,wa),(xb,y0+.03,wb),(xa,y0+.03,wb)],win)
+    mb.quad([(xa,y0+.03,wa),(xb,y0+.03,wa),(xb,y0+.03,wb),(xa,y0+.03,wb)],win,wuv)
     n=max(2,int((xb-xa)/.95))
     for j in range(n+1): xm=xa+j*(xb-xa)/n; mb.box(xm-.03,xm+.03,y0-.02,y0+.03,wa,wb,d,1)
     for xs,sg in ((xa,-1),(xb,1)):
         X0,X1=(xs,xs+.05) if sg<0 else (xs-.05,xs)
         mb.box(X0,X1,y0,y1,za,wa,clad,2); mb.box(X0,X1,y0,y1,wb,zb,clad,2)
-        mb.quad([(xs,y0+.1,wa),(xs,y1-.1,wa),(xs,y1-.1,wb),(xs,y0+.1,wb)],win)
+        mb.quad([(xs,y0+.1,wa),(xs,y1-.1,wa),(xs,y1-.1,wb),(xs,y0+.1,wb)],win,wuv)
         mb.bar((xs-sg*.1,y0+.1,za-.1),(xs-sg*.1,y1,za-1.1),.07,d)
     if r.random()<.6: mb.box(xa+.1,xb-.1,y0-.55,y0,zb+.08,zb+.12,clad,2)
 def fire_escape(mb,M,xa,nf,fl,w=3.0,proj=1.35,k0=1):
@@ -340,7 +342,7 @@ def build(sc,arg):
     except Exception as e: print('AC fail',e)
     V4=arg('sides','4')=='4'
     if V4:
-        import sides, importlib; importlib.reload(sides); sides.build(sc,arg,M,C)
+        import importlib; S=importlib.import_module('sides6' if arg('v6') else 'sides5' if arg('sk') else 'sides'); importlib.reload(S); S.build(sc,arg,M,C)      # v6=1: V6 lived-in sides; sk=a|b|c: V5 sketches
     else:
         UP=float(arg('up','1500')); rad=math.radians; T=M['tube']
         # ---- L1, left: a low tenant building with a lived-on roof, then a tall tenement (未明荘) stepping out, its end wall turned to us
@@ -417,6 +419,9 @@ def build(sc,arg):
     g=box('ground',(900,900,.5),(0,250,-.5),0,pbr('Asphalt033',wet=.9,color_mul=.5,rough_mul=.5),8,C)
     cab=M['rubber']
     # utility poles down the street, lines strung between them and off to the buildings
+    if arg('v6')=='1' and arg('v8','1')=='1':
+        import poles8, importlib; importlib.reload(poles8); poles8.build(M,C,R)          # V8: poles and wires built as they are (poles8.py)
+        return
     P=[(-8.5,15),(-10.5,41),(15,27),(-9,-12)]; arms={}
     for i,(x,y) in enumerate(P): o,a=pole(f'pole{i}',x,y,M,C,h=[11.5,12.5,10.5,11.5][i],rz=90+R.uniform(-6,6),seed=i,transformers=[2,1,0,2][i],lamp=i!=3); arms[i]=([11.5,12.5,10.5,11.5][i],a)
     def run(i,j,sag=.5):

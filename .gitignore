@@ -9,3 +9,67 @@ proto/
 # python caches
 __pycache__/
 *.pyc
+
+# koi-city: large local-only files (see koi-city/NOTES.md, "Not included")
+koi-city/models/jacaranda_tree/
+koi-city/layers_s5*/
+koi-city/layers_v5a*/
+koi-city/*.log
+# reference pictures collected for the V6 board: other artists' work, kept local only
+koi-city/refs/v6/thumbs/
+koi-city/refs/v6/full/
+koi-city/refs/v6/sheets/
+koi-city/out/v6_board.jpg
+koi-city/layers_t6*/
+koi-city/layers_v6*/
+koi-city/out/clip_v6*/
+koi-city/web/assets_t6/
+koi-city/refs/v6/picked/
+# second reference board (after V6c): other artists' work, kept local only
+koi-city/refs/v7/thumbs/
+koi-city/refs/v7/full/
+koi-city/refs/v7/sheets/
+koi-city/refs/v7/picked/
+koi-city/out/v7_board.jpg
+koi-city/layers_v7*/
+koi-city/out/clip_v7*/
+# sky reference board (after V7): other people's pictures, kept local only
+koi-city/refs/v8/thumbs/
+koi-city/refs/v8/full/
+koi-city/refs/v8/sheets/
+koi-city/refs/v8/picked/
+koi-city/out/v8_sky_board.jpg
+koi-city/refs/v8/pano/
+koi-city/refs/v8/view/
+koi-city/layers_v8*/
+koi-city/out/clip_v8*/
+# hologram reference board (after V8): other people's pictures, kept local only
+koi-city/refs/v9/thumbs/
+koi-city/refs/v9/full/
+koi-city/refs/v9/sheets/
+koi-city/refs/v9/picked/
+koi-city/refs/v9/*.log
+koi-city/out/v9_holo_board.jpg
+koi-city/out/v9_duel_*.jpg
+# 1890s dance films for the picture on mist (public domain, Wikimedia Commons; large): fetched by koi-city/dance9.py
+koi-city/tex/dance/*.webm
+koi-city/tex/dance/peek/
+koi-city/tex/dance/frames/
+koi-city/tex/dance/frames_full/
+koi-city/tex/dance/*.npy
+koi-city/tex/dance/ann/
+koi-city/tex/dance/frames_ann/
+koi-city/layers_v9*/
+koi-city/out/clip_v9*/
+# Blender Studio human base meshes (CC0, 49 MB): fetched for the dancer by koi-city/dance10.py
+koi-city/models/human/
+koi-city/tex/dance/sim_*.npz
+koi-city/tex/dance/r_*/
+# V10 full render made in another chat on 24 Nov and set aside on 29 Nov (1.2 GB): see koi-city/STATE.md
+koi-city/_undone_v10final/
+# raw layers and raw clip frames of every later version (they can be rendered again)
+koi-city/layers_v*/
+koi-city/out/clip_v*/
+# full-quality clips (39-62 MB each; GitHub warns above 50 MB) and rough clips: kept local, `FROM=out ./final6.sh` makes a clip again. The V2 and V3 clips were committed earlier and stay.
+koi-city/out/mimei-koi-city-v*.mp4
+koi-city/out/v*_rough.mp4

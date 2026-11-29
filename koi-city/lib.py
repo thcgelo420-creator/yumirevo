@@ -11,13 +11,13 @@ def img(path,cs='sRGB'):
     i=bpy.data.images.load(path,check_existing=True); i.colorspace_settings.name=cs; return i
 def tex_node(nt,path,cs='sRGB',interp='Linear'):
     n=nt.nodes.new('ShaderNodeTexImage'); n.image=img(path,cs); n.interpolation=interp; return n
-def pbr(aid,name=None,emit=0.0,emit_tint=(1,1,1),rough_mul=1.0,color_mul=1.0,normal=1.0,uvmap=None,wet=0.0):
-    """ambientCG set -> Principled material driven by mesh UVs (UVs are authored in tile units)."""
+def pbr(aid,name=None,emit=0.0,emit_tint=(1,1,1),rough_mul=1.0,color_mul=1.0,normal=1.0,uvmap=None,wet=0.0,res='2K'):
+    """ambientCG set -> Principled material driven by mesh UVs (UVs are authored in tile units). res='4K' for sets that also have the 4K maps (things seen from close by)."""
     name=name or f'{aid}_e{emit}_{rough_mul}_{color_mul}_{wet}'
     m=bpy.data.materials.get(name)
     if m: return m
     m=bpy.data.materials.new(name); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']
-    p=lambda k:f'{TEX}/{aid}/{aid}_2K-JPG_{k}.jpg'
+    p=lambda k:f'{TEX}/{aid}/{aid}_{res}-JPG_{k}.jpg'
     def T(k,cs):
         if not os.path.exists(p(k)): return None
         return tex_node(nt,p(k),cs)
