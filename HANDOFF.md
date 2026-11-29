@@ -1,7 +1,20 @@
 # Handoff — MIMEI
 
-**Updated:** 2026-11-05
+**Updated:** 29 November (the rice round)
 **Status:**
+- **Workspaces 2, 3 and 4 are a riced tiling desktop over the koi city**
+  (`styles/45-rice.css`, loaded after `44-mist.css`; DESIGN.md §5, first
+  block). See-through square tiles with 14px gaps, a title strip on each, the
+  one in focus in tower pink; a bar of floating blocks with the window in
+  focus in the middle; one fixed-width face (M PLUS 1 Code); the walls are the
+  koi city out of focus (`tools/koiwall.py`). Workspace 3 kept its layout;
+  workspace 4 became four tiles; the lesson page draws its number as cells,
+  its facts, step rules and a map tile. The older entries below describe the
+  layers underneath, which still load.
+- **Not done yet:** the desk (workspace 1) is still the crane city. The koi
+  city desk with one lit window per unit is the next build
+  (`koi-city/STATE.md`), and its opening transition is still to be found with
+  the owner.
 - Workspaces 3 and 4 are **the cab** (`moodboard/v9-cab/BUILD.md`): the
   manual, the terminal, the files and settings on panes of glass over the
   desk's city, out of focus, in tonight's scene. Night and Late are dark,
@@ -263,6 +276,8 @@ styles/
                            settings, the launcher
   38-study.css             workspace 2, the study (Inter + IBM Plex Mono, #study)
   43-glass.css             the glass of every pane: edge, sheen, grain, deep blur
+  44-mist.css              the mist round (workspaces 2 and 3 as a shell)
+  45-rice.css              workspaces 2 to 4 as a riced tiling desktop over the koi city (loads after 44)
   37-lesson.css 39-strangers.css   the page's parts; small shell fixes
   20-bar, 21-rail, 30-deck, 34-noctalia         legacy, NOT linked — ignore
 
@@ -324,6 +339,34 @@ Read `DESIGN.md` for anything visual; this summary is not enough.
 ---
 
 ## 6. What just shipped: the study (and the cab and the crane desk before it)
+
+### The rice round (workspaces 2, 3 and 4)
+
+- **One stylesheet on top.** `styles/45-rice.css` comes after `44-mist.css`
+  and is scoped to `body:not([data-ws='1'])` (shared parts) and
+  `body[data-ws='2'|'3'|'4']`. It defines its own scheme as variables; Ice
+  only swaps their values, Late only changes the wall.
+- **What the page makes for it** (all decoration, `aria-hidden`, hidden
+  everywhere by one base rule at the top of the sheet and shown by scoped
+  rules): `.qh-num`, `.qh-info`, `.qh-sw` and `.st-rule` in
+  `src/ui/session.js` (`numArt`, `factsFor`, `stepHeads`); `.rd-map` and
+  `.wb-strip` in `src/ui/study.js` (`paintMap`, `fitMap`, `placeMap`; the
+  count in `.qh-have` is kept in `paintOutline`); `#bar-win`, `.mod-word`
+  and `.mod-key` in `index.html` + `src/ui/bar.js` (`paintWin`);
+  `.set-meter` in `src/ui/settings.js` (`meter`).
+- **Walls.** `tools/assets.py` picks are flagged `koi=<recipe>` and made by
+  `tools/koiwall.py` from `assets/koi/city-v10.webp` (the koi city still).
+  Run `python3 tools/assets.py --force` after changing a recipe; each wall
+  must stay under 64 KB (`tests/perf.spec.js`). `tools/mist.py` is no longer
+  called by any pick.
+- **Face.** `assets/fonts/mplus-1-code.woff2` (variable, 100–700), declared
+  in `styles/05-fonts.css`, licence in `assets/fonts/LICENSE-MPLUS1Code.txt`.
+- **Widths.** `src/ui/study.js` still computes `--pw`, `--pw-open`,
+  `--bench-w`; the sheet overrides `--ow` (tree) and adds `--mapw` (map),
+  `--lw` / `--lx` (the pane's width and place).
+- **How it was found.** The roughs and the owner's words for each are in
+  `koi-city/STATE.md` and `koi-city/HISTORY.md`; the rough files are
+  `koi-city/web/ws2/r2*.{css,js}` and `r3.{css,js}` (not loaded by the site).
 
 ### The mist round (workspaces 2 and 3), on `hoplite/mist-glass`
 

@@ -38,6 +38,10 @@ snow), not a forecast, and the ambience is made in the browser.
 
 ## 2. The one look
 
+> **Workspaces 2, 3 and 4 now have a look of their own, the rice round
+> (`styles/45-rice.css`, described at the top of §5).** What this section says
+> still holds for the desk and as the layer underneath.
+
 One voice everywhere you look: the desk (§4), the study (§5) and **the cab**,
 the windows on workspaces 3 and 4 (§3; the decisions are in
 `moodboard/v9-cab/BUILD.md`). Inter for words, IBM Plex Mono for code and the
@@ -259,6 +263,54 @@ build plan and the agreed decisions are in `moodboard/v7-crane/BUILD.md`.
 
 ## 5. Lessons, manual, goals, settings
 
+> **The rice round (v12, `styles/45-rice.css`) restyles workspaces 2, 3 and 4 on
+> top of everything below, including the mist round.** The owner's words: a
+> riced Linux desktop; Gen X soft club, punk and cyberpunk in the colour scheme,
+> the wallpaper and the text art, never in paper, tape, handwriting or big
+> lettering. What it sets:
+>
+> - **Tiles.** Every window is a see-through, blurred, square tile with a 24px
+>   title strip, and all gaps are 14px. Tiles reach the screen edges; nothing is
+>   centred as a group. The tile in focus has a tower-pink strip, a 2px pink
+>   border and a glow; the others have a thin sage line.
+> - **Wall.** The koi city out of focus, one wall per scene
+>   (`tools/koiwall.py` through `tools/assets.py`; plate `assets/koi/city-v10.webp`;
+>   the slugs are still `city-night`, `city-late`, `city-ice`). Ice is the city
+>   as a snow day.
+> - **One face.** M PLUS 1 Code (`assets/fonts/mplus-1-code.woff2`, weights
+>   100–700) on everything, reading text included (the owner's choice).
+> - **Scheme.** Variables on `body:not([data-ws='1'])`: `--fg` … `--faint` (text),
+>   `--sage` (labels), `--sage-f` / `--on-sage` (fills and the text on them),
+>   `--hot` (pink fills), `--hot-t` (pink as text), `--ink` (text on pink),
+>   `--win` / `--win2` (tile grounds, focused and not), `--blk` (bar blocks),
+>   `--box`, `--tint`, `--tint2`, `--ln`, `--glow`. Ice swaps the values only.
+> - **Pink is for focus and for where you are** (the focused tile, the current
+>   workspace, the row you are on, the number art). **What is merely chosen**
+>   (an option, a switch, a selected file in an unfocused tile) **is sage, in
+>   reverse video.**
+> - **The bar** is a row of floating blocks lined up with the tiles: `mimei`,
+>   the four workspaces, the window in focus in the middle (`#bar-win`,
+>   `paintWin()` in `src/ui/bar.js`), then `search alt+enter`,
+>   `windows alt+enter tab` and the clock. The foot lines (`.rd-session`,
+>   `#panel`) are strips of the same make.
+> - **Workspace 2.** Tree, lesson and map are three tiles across the whole
+>   screen; the scripts drawer is the fourth. The lesson opens like a
+>   system-info screen: its number as cells (`numArt()` in `src/ui/session.js`),
+>   its facts and the scheme's swatches (`factsFor()`); a rule of characters
+>   sits over each step (`.st-rule`). The map (`.rd-map`, `paintMap()` in
+>   `src/ui/study.js`) is the lesson's own source file, small, with a thin
+>   frame on the part on screen. All of this is decoration and `aria-hidden`;
+>   the `h1`, the kicker's hidden text and `.qh-meta` still say the lesson.
+> - **Workspace 3** keeps its layout exactly (manual left, terminal top right,
+>   files bottom right, the panel along the foot). Only the look changed.
+> - **Workspace 4** is four tiles: `the machine` and `what you have done` on the
+>   left, `keyboard` and `about` on the right. The settings window's own frame
+>   is hidden while it is tiled; the tile holding the keyboard focus is the
+>   pink one. Under 1100px wide or 720px high the tiles stack and the pane
+>   scrolls as a whole.
+> - **Measured contrast** (worst quarter of each ground): reading text about
+>   13:1 in all three scenes; the faintest text 4.8:1 or better.
+
 > **The mist round (v11, `styles/44-mist.css`) restyles workspaces 2 and 3 on
 > top of what follows.** The city sits behind fogged glass and everything on
 > the glass speaks like a shell. The lesson pane spans the screen and reads as
@@ -463,7 +515,7 @@ index.html            shell markup only; every window is built by js
 styles/*.css          fonts → tokens → chrome → content → effects
 assets/fonts/         self-hosted WOFF2 faces + OFL licences
 assets/walls/         city-night / city-late / city-ice.webp + @320 thumbs: the desk's
-                      plates, soft (made by tools/assets.py from assets/crane/)
+                      koi city, out of focus (made by tools/assets.py + tools/koiwall.py from assets/koi/)
 assets/crane/         the desk: city plates, hook, glass and sky masks per scene,
                       the 未 mark (snow / slate) and the 256px icon
 src/data/course.js    GROUPS LESSONS GOALS TASKS PREDICTS (+ /*@@*/ markers)

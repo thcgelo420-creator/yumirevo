@@ -10,7 +10,8 @@
    Scenes: Night is the scheme below; Late only changes the wall; Ice swaps the scheme's values.
    ══════════════════════════════════════════════════════════════ */
 /* what this sheet's text art and extra tiles are made of exists in the page everywhere, and shows only where a rule below asks */
-.qh-num, .qh-info, .st-rule, .rd-map, .wb-strip, .bar-win, .mod-word, .mod-key, .set-meter { display: none; }
+.qh-num, .qh-info, .st-rule, .rd-map, .wb-strip, .bar-win, .mod-key, .set-meter { display: none; }
+.mod-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* the button's name: kept for screen readers wherever the icon shows instead */
 body:not([data-ws='1']) { --ink: #0a1211; --win: rgba(8, 15, 14, .7); --win2: rgba(8, 15, 14, .66); --blk: rgba(8, 15, 14, .8); --box: rgba(3, 8, 7, .45); --tint: rgba(159, 188, 171, .15); --tint2: rgba(159, 188, 171, .08); --lab: #0a1413; --dim: #5f746b;
   --fg: #f1f5f1; --fg-2: #d7e0da; --fg-3: #a9bab1; --fg-4: #9aaca3; --faint: #93a69d; --sage: #9fbcab; --sage-f: #9fbcab; --on-sage: #0a1211; --steel: #8fa8b8; --cyan: #8ec3c4; --hot: #ff3f8f; --hot-t: #ff3f8f; --glow: rgba(255, 63, 143, .5); --ln: rgba(159, 188, 171, .3);
   --tt: 'M PLUS 1 Code', 'IBM Plex Mono', ui-monospace, Menlo, monospace; --c-mono: var(--tt); --c-ui: var(--tt); --text: var(--fg-2); }
@@ -287,7 +288,8 @@ body:not([data-ws='1']) { --lamp-rgb: 241, 245, 241; }
 body[data-ws='2'] #study .qh-sw i:nth-child(1) { background: var(--lab); } body[data-ws='2'] #study .qh-sw i:nth-child(2) { background: var(--dim); } body[data-ws='2'] #study .qh-sw i:nth-child(3) { background: var(--sage-f); } body[data-ws='2'] #study .qh-sw i:nth-child(4) { background: var(--steel); }
 body[data-ws='2'] #study .qh-sw i:nth-child(5) { background: var(--cyan); } body[data-ws='2'] #study .qh-sw i:nth-child(6) { background: var(--fg-2); } body[data-ws='2'] #study .qh-sw i:nth-child(7) { background: var(--fg); } body[data-ws='2'] #study .qh-sw i:nth-child(8) { background: var(--hot); }
 body:not([data-ws='1']) #bar .bar-win[hidden] { display: none; }
-body:not([data-ws='1']) #bar .mod-word, body:not([data-ws='1']) #bar .mod-key { display: inline; }
+body:not([data-ws='1']) #bar .mod-word { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+body:not([data-ws='1']) #bar .mod-key { display: inline; }
 body:not([data-ws='1']) #bar .mod-key { color: var(--faint); font-weight: 400; }
 /* workspace 4 when there is no room for two columns of tiles (a small screen, or the window floated or sharing the seat): one column, and the whole pane scrolls */
 body[data-ws='4'] #settings-body { container-type: inline-size; }
@@ -306,7 +308,10 @@ body[data-ws='4'] #settings-body { container-type: inline-size; }
 @media (max-width: 1100px) { body:not([data-ws='1']) #bar .bar-win { display: none; } body:not([data-ws='1']) #bar .mod-key { display: none; } }
 @media (max-width: 620px) {
   body[data-ws='3'], body[data-ws='4'] { --panel-h: 0px; }
-  body:not([data-ws='1']) #bar .mod-word { display: none; }
+  body:not([data-ws='1']) #bar .mod-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   body:not([data-ws='1']) #bar .mod.launch svg, body:not([data-ws='1']) #bar .mod.apps svg { display: block; }
 }
 @media print { .qh-num, .qh-info, .st-rule, .rd-map, .wb-strip, .bar-win, .set-meter { display: none !important; } }
+body[data-ws='4'] #settings-body .kbdlist:focus-visible { outline: 1px solid var(--fg); outline-offset: -3px; }
+/* tiles snap: the lesson tile does not glide to its new width, so the page can keep its place in one step (study.js keepPlace) */
+body[data-ws='2'] #study .rd-read { transition: none; }

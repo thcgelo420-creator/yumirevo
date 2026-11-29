@@ -162,13 +162,37 @@ function wireFold({ root: b, task, out, tabs, code }) {
   sum.onclick = () => { open = !open; fit(); };
 }
 
-/** Out or away. The pane glides aside as the drawer slides in (both on transforms, so nothing reflows on the way). */
+/* The lesson tile is narrower while the drawer is out, so its text wraps again and everything below moves. The block
+   at the reading line (a third of the way down) is found before the change and put back where it was after it. */
+function placeNow() {
+  const sc = els.scroll;
+  if (!sc || !els.doc || sc.scrollTop < 2) return null;
+  const top = sc.getBoundingClientRect().top, y = top + sc.clientHeight * .34;
+  let at = null;
+  for (const b of els.doc.querySelectorAll('.quest-head, .step > *')) {
+    const r = b.getBoundingClientRect();
+    if (!r.height) continue;
+    if (r.top > y) break;
+    at = b;
+  }
+  return at ? { el: at, dy: at.getBoundingClientRect().top - top } : null;
+}
+function keepPlace(at) {
+  if (!at || !at.el.isConnected) return;
+  const sc = els.scroll;
+  sc.scrollTop += at.el.getBoundingClientRect().top - sc.getBoundingClientRect().top - at.dy;
+}
+
+/** Out or away. The drawer slides in beside the page; the page keeps its place (placeNow, keepPlace). */
 function setDrawer(on, { save: keep = true, focus = false } = {}) {
   on = !!on;
   const was = drawer;
   drawer = on;
   if (keep && state.scripts !== on) { state.scripts = on; save(); }
+  const at = was !== on ? placeNow() : null;
   root.classList.toggle('bench-out', on);
+  keepPlace(at);
+  fitMap();
   els.bench.inert = !on;
   els.sbtn.setAttribute('aria-expanded', String(on));
   els.sbtn.classList.toggle('on', on);

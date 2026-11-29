@@ -219,7 +219,7 @@ function paint() {
 
       <section class="rowset">
         <h3>keyboard</h3>
-        <div class="kbdlist">
+        <div class="kbdlist" tabindex="0" role="group" aria-label="Keyboard shortcuts">
           ${KEYMAP.map(({ k, d }) => `<span class="ks">${k.map(x => `<kbd>${x}</kbd>`).join('')}</span><span class="d">${d}</span>`).join('')}
         </div>
       </section>
