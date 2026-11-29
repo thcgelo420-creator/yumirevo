@@ -34,7 +34,7 @@ import { escAttr as esc, onPaint } from './window.js';
 import { currentLessonId, openLesson } from './session.js';
 import { openMan } from './man.js';
 import { clock, clamp, ease, onFrame, startClock, stopClock, tween, wait } from '../desk/clock.js';
-import { completePage, finishedUnits, lessonPage } from '../desk/pages.js';
+import { completePage, finishedUnits, lessonPage, unitIndex } from '../desk/pages.js';
 import { SCENES, sceneFor } from '../desk/scenes.js';
 import { leap } from '../desk/leap.js';
 
@@ -246,7 +246,8 @@ function theme(k) {
   const ice = k === 'ice';
   desk.classList.toggle('ice', ice);
   desk.classList.toggle('dark', !ice);
-  els.mark.src = `assets/crane/mark-${ice ? 'slate' : 'snow'}.webp`;
+  /* the koi city is dark in every scene for now, so the desk keeps its light ink in Ice too; the snowy city sets .snow (35-desk.css) */
+  els.mark.src = 'assets/crane/mark-snow.webp';
   paintHud();
 }
 
@@ -255,7 +256,7 @@ function setPage(page, kind = 'auto', { say = false } = {}) {
   shown = page;
   if (!page) return;
   els.say.textContent = page.say;
-  if (world && !leaping) world.show(page.lines, kind);        // still: the sign dissolves in place instead (led.js)
+  if (world && !leaping) world.show(page, kind);              // the bracket hops to the lesson's unit and the name changes (desk/koi.js)
   if (say) announce(page.say);
 }
 
@@ -298,7 +299,8 @@ async function openShown() {
   sound.event({ type: 'leap' });
   try {
     await leap({
-      world, worldEl: q('.cr-world'), curtain: els.curtain, motion: motionNow(),
+      /* the opening is a plain short fade for now: the way into the city is still to be found with the owner */
+      world, worldEl: q('.cr-world'), curtain: els.curtain, motion: 'still',
       dip: a => { ui.dip = a; },
       open: () => openLesson(id),
     });
@@ -329,20 +331,12 @@ const clearOfMenu = () => { const b = q('.m.tl'); return b ? b.getBoundingClient
 
 function ensureWorld() {
   if (worldP) return worldP;
-  worldP = import('../desk/world.js').then(async ({ World, FACE, SIGN_BOX }) => {
-    const w = new World(q('.cr-world'), { motion: motionNow(), onEvent: e => sound.event(e), ledJS: qs.get('led') === 'js' });
-    w.keepClear = clearOfMenu();
-    /* the button and its ring sit on the sign's own canvas and sway with it */
-    const c = FACE.reduce((a, [x, y]) => [a[0] + x / 4, a[1] + y / 4], [0, 0]);
-    const out = k => FACE.map(([x, y]) => [c[0] + (x - c[0]) * k, c[1] + (y - c[1]) * k]);
-    els.sign.style.width = `${SIGN_BOX.w}px`;
-    els.sign.style.height = `${SIGN_BOX.h}px`;
-    els.sign.style.clipPath = `polygon(${out(1.03).map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(', ')})`;
-    els.ring.querySelector('polygon').setAttribute('points', out(1.07).map(p => p.map(v => v.toFixed(1)).join(',')).join(' '));
-    w.attach(els.sign);
-    w.attach(els.ring);
+  worldP = import('../desk/koi.js').then(async ({ World }) => {
+    /* the button and its ring lie over the bracket and the name, wherever the view puts them */
+    const w = new World(q('.cr-world'), { motion: motionNow(), onEvent: e => sound.event(e), sign: els.sign, ring: els.ring });
     await w.start(sceneNow());
     world = w;
+    paintUnits();
     desk.classList.add('up');
     if (w.missing.length) log('warn', `[ ! ] the desk is missing ${w.missing.join(', ')} — it still works without`);
     return w;
@@ -386,10 +380,10 @@ async function enter(first) {
   if (first || w.blank) {
     await wait(first ? .9 : .25);
     if (!entered || leaping) return;
-    w.show(shown.lines, 'power');
+    w.show(shown, 'power');
     sound.event({ type: 'hum', level: 1 });
   } else {
-    w.show(shown.lines, 'auto');
+    w.show(shown, 'auto');
   }
 }
 
@@ -543,7 +537,15 @@ function paintAll() {
   paintTonight();
   paintNotes();
   paintControls();
+  paintUnits();
   if (entered) refreshSign();
+}
+
+/** The city's windows: one per unit. Finished units burn cold, the one you are in is the warm lamp (desk/koi.js). */
+function paintUnits() {
+  if (!world) return;
+  const l = hereStop();
+  world.units(finishedUnits().map(unitIndex), l ? unitIndex(l.g) : -1);
 }
 
 /* ── mount ────────────────────────────────────────────────────────────────── */

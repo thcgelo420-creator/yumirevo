@@ -59,7 +59,9 @@ export function lessonPage(l) {
     : kind === 'resume' ? (cps ? `checkpoint ${at} of ${cps} next` : 'in progress')
       : `not started, ${cps} ${cps === 1 ? 'checkpoint' : 'checkpoints'}`;
   const say = `${ACT[kind][0]}${ACT[kind].slice(1).toLowerCase()} ${l.n}, ${l.title}. Unit ${ROMAN[i]}, ${u.label}: ${where}${l.mins ? `, about ${l.mins} minutes` : ''}.`;
-  return { kind, id: l.id, lines, say };
+  /* the koi desk (desk/koi.js): which unit's window, the title, and the facts on one line */
+  const tag = { unit: i, t: l.title, m: `${ROMAN[i]} · ${u.label} · ${l.n} · ${third.toLowerCase()} · ${ACT[kind].toLowerCase()}${l.mins ? ` · ${l.mins} min` : ''}` };
+  return { kind, id: l.id, lines, say, tag };
 }
 
 /** The page for a finished unit: `UNIT III / COMPLETE / NEXT · IV LOOPS`, or COURSE COMPLETE after the last. */
@@ -70,6 +72,7 @@ export function completePage(g) {
   const tail = last ? 'COURSE COMPLETE' : `NEXT · ${ROMAN[i + 1]} ${next.label.toUpperCase()}`;
   return {
     kind: 'complete', unit: g, id: last ? null : nextLesson.id,
+    tag: { unit: i, t: `Unit ${ROMAN[i]} complete`, m: last ? 'course complete' : `next · ${ROMAN[i + 1]} · ${next.label} · ${nextLesson.n}` },
     lines: [
       { text: `UNIT ${ROMAN[i]}`, lv: .42, row: 5 },
       { text: 'COMPLETE', lv: 1, row: 15 },
