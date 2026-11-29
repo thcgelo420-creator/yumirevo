@@ -130,18 +130,17 @@ body:not([data-ws='1']) #bar .r2-win .k + span:not([hidden]) { margin-left: 10px
 /* ════ ROUGH 3 (added to rough 2 + its bar): the same riced desktop on workspaces 3 and 4, and every weak point of rough 2. ════ */
 body:not([data-ws='1']) .wall-drift { display: none; }
 /* ── workspace 2: the windows fit what they hold; the map is a tile of its own; all gaps 14px ── */
-body[data-ws='2'] #study { --ow: 300px !important; --mw: 184px; --lw: min(var(--pw), 1258px); --lx: calc(var(--g, 14px) + (var(--pw) - var(--lw)) / 2); --sl: calc(var(--lx) - var(--g, 14px)); --sr: calc(var(--pw) - var(--lw) - var(--sl)); }
-body[data-ws='2'] #study.bench-out:not(.bench-over) { --lw: min(var(--pw-open), 1258px); --lx: calc(var(--g, 14px) + (var(--pw) - var(--lw) - 14px - var(--bench-w)) / 2); }
+body[data-ws='2'] #study { --ow: clamp(260px, 17.5vw, 340px) !important; --mapw: clamp(150px, 11.5vw, 220px); --mw: calc(var(--mapw) + 14px); --lw: var(--pw); --lx: calc(var(--g, 14px) + (var(--pw) - var(--lw)) / 2); --sl: calc(var(--lx) - var(--g, 14px)); --sr: calc(var(--pw) - var(--lw) - var(--sl)); }
+body[data-ws='2'] #study.bench-out:not(.bench-over) { --lw: var(--pw-open); --lx: var(--g, 14px); }
 body[data-ws='2'] #study.bench-over, body[data-ws='2'] #study.no-outline { --mw: 0px; }
 body[data-ws='2'] #study .rd-read { width: var(--lw) !important; transform: translateX(var(--lx)) !important; bottom: 8px; }
 body[data-ws='2'] #study.bench-out:not(.bench-over) .rd-bench { transform: translateX(calc(var(--lx) + var(--lw) + 14px)); bottom: 46px; }
-body[data-ws='2'] #study .rd-body { grid-template-columns: var(--ow) minmax(0, 1fr) 170px; }
+body[data-ws='2'] #study .rd-body { grid-template-columns: var(--ow) minmax(0, 1fr) var(--mapw); }
 body[data-ws='2'] #study.bench-over .rd-body, body[data-ws='2'] #study.no-outline .rd-body { grid-template-columns: var(--ow) minmax(0, 1fr); }
 body[data-ws='2'] #study.bench-over .r3-map, body[data-ws='2'] #study.no-outline .r3-map { display: none; }
 @media (max-width: 1700px) { body[data-ws='2'] #study.bench-out { --mw: 0px; } body[data-ws='2'] #study.bench-out .rd-body { grid-template-columns: var(--ow) minmax(0, 1fr); } body[data-ws='2'] #study.bench-out .r3-map { display: none; } }
-@media (max-width: 1340px) { body[data-ws='2'] #study { --ow: 260px !important; } }
-body[data-ws='2'] #study .doc { max-width: none; padding-left: 48px; padding-right: 48px; }
-body[data-ws='2'] #study .doc p, body[data-ws='2'] #study .doc li { max-width: 80ch; }
+body[data-ws='2'] #study .doc { max-width: 960px; padding-left: 56px; padding-right: 56px; font-size: clamp(15.5px, .9vw, 17px); }
+body[data-ws='2'] #study .doc p, body[data-ws='2'] #study .doc li, body[data-ws='2'] #study .doc .step-intro > p:first-of-type, body[data-ws='2'] #study .doc .probe .q { max-width: 88ch; font-size: clamp(15.5px, .9vw, 17px); }
 /* the foot line: a strip like the bar's blocks, as wide as the screen */
 body[data-ws='2'] #study .rd-session { box-sizing: border-box; height: 24px; margin: 0 calc(-1 * var(--sr)) 0 calc(-1 * var(--sl)); border: 1px solid var(--ln); background: var(--blk); backdrop-filter: blur(18px) saturate(1.15); -webkit-backdrop-filter: blur(18px) saturate(1.15); font: 500 12.5px/22px var(--tt); color: var(--fg-3); }
 /* the lesson's number: cells drawn by the page, solid and dithered (no typeface needed) */
