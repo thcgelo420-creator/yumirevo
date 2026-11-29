@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>MIMEI desk rough</title>
+<!-- A scratch page for the user's roughs, NOT the site: the koi city hosted behind the site's own LED sign. Open it through a server on the site's folder:
+     http://localhost:8926/koi-city/web/desk_rough.html?sign=A|B|0&leap=a|b&manual   (see koi-city/STATE.md, "Building it into the site") -->
+<link rel="stylesheet" href="/styles/05-fonts.css">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#stage{position:fixed;inset:0;overflow:hidden;will-change:transform}
+#host{position:absolute;inset:0}
+#rig,#board{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+#rig img{position:absolute;left:0;top:0;width:800px;height:1067px}
+#rig canvas{position:absolute;left:151px;top:593px;width:530px;height:400px;mix-blend-mode:screen}
+#rig i{position:absolute;bottom:1066px;height:3000px;background:linear-gradient(90deg,#05080d,#1a222e 45%,#070a10)}
+#fogc,#lesson,#curtain{position:fixed;inset:0;opacity:0;pointer-events:none}
+#fogc{background:radial-gradient(70% 70% at 50% 58%,#b9d3d6,#7fa0a6 55%,#4b6a72)}
+#lesson{background:#05070c url(/moodboard/v7-crane/lesson.jpg) center/cover no-repeat}
+#curtain{background:#000}
+#hud{position:fixed;right:2.4vw;top:3.4vh;text-align:right;color:#f2f5fa;font-family:Inter,system-ui,sans-serif;text-shadow:0 0 18px rgba(2,6,12,.9),0 0 4px rgba(2,6,12,.8)}
+#hud .m{font:500 11px/1 'IBM Plex Mono',monospace;letter-spacing:.24em;text-transform:uppercase;color:#c8ccd5}
+#hud .c{font-size:clamp(40px,5.6vh,62px);font-weight:300;letter-spacing:.02em;line-height:1.25;font-variant-numeric:tabular-nums}
+</style></head><body>
+<div id="stage"><div id="host"></div><div id="board"></div><div id="rig"></div></div>
+<div id="hud"><div class="m">drizzle</div><div class="c">23:47</div><div class="m">thu · 05 · nov</div></div>
+<div id="fogc"></div><div id="lesson"></div><div id="curtain"></div>
+<script type="module" src="desk_rough.js"></script></body></html>
