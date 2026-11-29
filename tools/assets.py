@@ -61,12 +61,13 @@ SOFT_W = 768            # a soft wall is out of focus anyway: small, blurred, a 
 #   anim/fps  keep the motion, thinned to at most fps (writes a still too)
 #   soft  out of focus: SOFT_W wide, Gaussian blur of this radius (px at SOFT_W)
 #   mist  the view, sharp: tools/mist.py grades the plate and lays fog through it (recipe name)
+#   koi   the koi city out of focus: tools/koiwall.py grades the desk's still for a scene (recipe name)
 PICKS = [
-    # Workspaces 2–4 look out over the desk's city in mist: one wall per scene (src/ui/cab.js picks it).
-    # Night and Late are the Late plate, the city in low cloud; Ice is the snow plate as a fog day.
-    ("city-night", "assets/crane/city-late.webp", "the city in mist at night", dict(mist="night")),
-    ("city-late", "assets/crane/city-late.webp", "the city in mist, late", dict(mist="late")),
-    ("city-ice", "assets/crane/city-ice.webp", "the city on a day of fog", dict(mist="ice")),
+    # Workspaces 2–4 look out over the desk's koi city, out of focus: one wall per scene (src/ui/cab.js picks it).
+    # All three are the koi city still; Ice is graded as a snow day.
+    ("city-night", "assets/koi/city-v10.webp", "the koi city at night, out of focus", dict(koi="night")),
+    ("city-late", "assets/koi/city-v10.webp", "the koi city, late", dict(koi="late")),
+    ("city-ice", "assets/koi/city-v10.webp", "the koi city on a snow day", dict(koi="ice")),
 ]
 
 
@@ -164,6 +165,10 @@ def build(force: bool) -> int:
                     from mist import mist, RECIPES
                     anim = False
                     mist(raw, flags["mist"]).save(out, "WEBP", quality=RECIPES[flags["mist"]]["q"], method=6)
+                elif flags.get("koi"):
+                    from koiwall import koiwall, RECIPES as KOI
+                    anim = False
+                    koiwall(raw, flags["koi"]).save(out, "WEBP", quality=KOI[flags["koi"]]["q"], method=6)
                 elif flags.get("soft"):
                     anim = False
                     still = raw.convert("RGB")
