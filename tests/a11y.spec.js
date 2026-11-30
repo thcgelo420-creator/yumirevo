@@ -41,6 +41,7 @@ test.describe('axe', () => {
 
   test('the study passes: reading, with the scripts out, and with the course open', async ({ page }) => {
     await boot(page, { hash: '#/2.1' });
+    await page.waitForTimeout(500);                     // the focused tile's strip fades to pink (about 0.2 s): measure it at rest
     expect(await axe(page)).toEqual([]);
     await scriptsOut(page);
     await page.waitForTimeout(500);                     // the drawer slides out: measure it at rest
@@ -99,7 +100,7 @@ test.describe('axe', () => {
   test('the one look passes on the session workspace', async ({ page }) => {
     await boot(page, { hash: '#/2.1' });
     expect(await page.evaluate(() => window.ossuary.rice.current())).toBe('ossuary');
-    await page.waitForTimeout(120);
+    await page.waitForTimeout(500);                     // the same fade: 120 ms could land in the middle of it
     expect(await axe(page)).toEqual([]);
   });
 });
