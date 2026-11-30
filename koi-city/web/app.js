@@ -9,7 +9,8 @@ const Q = new URLSearchParams(EMB ? EMB.query || '' : location.search), FILM = Q
 const hostW = () => EMB && EMB.el.clientWidth || innerWidth, hostH = () => EMB && EMB.el.clientHeight || innerHeight;
 let W = FILM ? +(Q.get('w') || 1920) : hostW(), H = FILM ? +(Q.get('h') || 1080) : hostH();
 const num = (k, d) => Q.has(k) ? +Q.get(k) : d;
-const ZREF = 6, TPX = 1.2, TPY = 0.675;            // plate half-extent in tan units (15 mm lens on 36x20.25)
+const CAMQ = (Q.get('cam') || '0,0,2.2,33,-3,18').split(',').map(Number), LK = 18 / CAMQ[5];          // V11: cam=x,y,z,pitch,yaw,lens in the address (the same six numbers as build.py's cam=). The default is the camera of V1-V10
+const ZREF = 6, TPX = 1.2 * LK, TPY = 0.675 * LK;            // plate half-extent in tan units (15 mm lens on 36x20.25)
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: FILM });
 // hosted, EMB.full: the host wants full HD. The picture is then never drawn with fewer than 1920 x 1080 pixels (or the screen's own, where it has fewer): a slow machine loses frames, not sharpness. 0 = no floor (the page on its own).
 const minDPR = () => EMB && EMB.full ? Math.min(devicePixelRatio, Math.max(1920 / W, 1080 / H)) : 0;
@@ -18,8 +19,8 @@ renderer.setPixelRatio(DPR); renderer.setSize(W, H); renderer.outputColorSpace =
 (EMB ? EMB.el : document.body).appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(60, W / H, 1, 4000);
-const CAM0 = new THREE.Vector3(0, 0, 2.2);
-cam.rotation.set(123 * Math.PI / 180, 0, -3 * Math.PI / 180, 'ZYX'); cam.position.copy(CAM0); cam.updateMatrixWorld();
+const CAM0 = new THREE.Vector3(CAMQ[0], CAMQ[1], CAMQ[2]);
+cam.rotation.set((90 + CAMQ[3]) * Math.PI / 180, 0, CAMQ[4] * Math.PI / 180, 'ZYX'); cam.position.copy(CAM0); cam.updateMatrixWorld();
 const RIGHT = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), UP = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion), FWD = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
 const VIEW0 = cam.matrixWorld.clone().invert();
 // ---------------------------------------------------------------- assets
@@ -771,8 +772,8 @@ if (V11) {
 }
 comp.addPass(grade);
 // ---------------------------------------------------------------- framing, input, loop
-let T = 0, LIVE = 0, tanH = 1, tanV = .5625; const ptr = { x: 0, y: 0, sx: 0, sy: 0 }; window.PTR = ptr; const DRIFT = Q.has('drift');
-function frame(w, h) { const asp = w / h; tanV = .5625; tanH = tanV * asp; if (tanH > 1.02) { tanH = 1.02; tanV = tanH / asp; } U.uCov.value.set(tanH / TPX, tanV / TPY); cam.aspect = asp; cam.fov = 2 * Math.atan(tanV) * 180 / Math.PI; cam.updateProjectionMatrix(); grade.uniforms.uAsp.value = asp; }
+let T = 0, LIVE = 0, tanH = 1, tanV = .5625 * LK; const ptr = { x: 0, y: 0, sx: 0, sy: 0 }; window.PTR = ptr; const DRIFT = Q.has('drift');
+function frame(w, h) { const asp = w / h; tanV = .5625 * LK; tanH = tanV * asp; if (tanH > 1.02 * LK) { tanH = 1.02 * LK; tanV = tanH / asp; } U.uCov.value.set(tanH / TPX, tanV / TPY); cam.aspect = asp; cam.fov = 2 * Math.atan(tanV) * 180 / Math.PI; cam.updateProjectionMatrix(); grade.uniforms.uAsp.value = asp; }
 frame(W, H);
 if (!EMB) addEventListener('pointermove', e => { ptr.x = e.clientX / innerWidth * 2 - 1; ptr.y = e.clientY / innerHeight * 2 - 1; });
 if (!EMB) addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); });
