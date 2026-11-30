@@ -141,10 +141,11 @@ def build_comp():
     ld=nt.nodes.new('CompositorNodeLensdist'); ld.inputs[1].default_value=.012; ld.inputs[2].default_value=.012; ld.use_fit=True
     co=nt.nodes.new('CompositorNodeComposite')
     nt.links.new(rl.outputs['Image'],gl.inputs[0]); nt.links.new(gl.outputs[0],ld.inputs[0]); nt.links.new(ld.outputs[0],co.inputs[0])
+CAM=[float(v) for v in arg('cam','0,0,2.2,33,-3,18').split(',')]       # cam=x,y,z,pitch (degrees above level),yaw,lens mm. V11 camera tests; the default is the camera of V1-V10
 def build_camera():
     cam=bpy.data.cameras.new('cam'); o=bpy.data.objects.new('cam',cam); sc.collection.objects.link(o); sc.camera=o
-    cam.lens=18; cam.sensor_width=36; cam.clip_start=.3; cam.clip_end=3000
-    o.location=(0,0,2.2); o.rotation_euler=(math.radians(90+33),0,math.radians(-3))
+    cam.lens=CAM[5]; cam.sensor_width=36; cam.clip_start=.3; cam.clip_end=3000
+    o.location=CAM[:3]; o.rotation_euler=(math.radians(90+CAM[3]),0,math.radians(CAM[4]))
     return o
 def device():
     """dev=gpu: render on the graphics card if Cycles finds one (Metal on a Mac, OptiX/CUDA/HIP/oneAPI elsewhere); default stays CPU"""
@@ -211,7 +212,7 @@ def layer_of(o):
 if arg('layers'):
     # separate depth layers for the live page: each rendered with the others invisible to the camera but still lighting/shadowing
     OUT=arg('outdir',ROOT+'/layers'); os.makedirs(OUT,exist_ok=True)
-    over=float(arg('over','1.2')); sc.camera.data.lens=18/over
+    over=float(arg('over','1.2')); sc.camera.data.lens=CAM[5]/over
     vl=sc.view_layers[0]; vl.use_pass_z=True; vl.use_pass_normal=True; vl.use_pass_material_index=True; vl.use_pass_uv=True
     sc.use_nodes=True; nt=sc.node_tree; nt.nodes.clear()
     rl=nt.nodes.new('CompositorNodeRLayers'); co=nt.nodes.new('CompositorNodeComposite'); nt.links.new(rl.outputs['Image'],co.inputs[0]); nt.links.new(rl.outputs['Alpha'],co.inputs[1])

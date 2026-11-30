@@ -76,3 +76,7 @@ koi-city/out/v*_rough.mp4
 # rough films of the site work (10 MB each): kept local, made again by koi-city/web/desk_shot.mjs
 koi-city/out/site_rough_idea*.mp4
 koi-city/out/site_rough_windows*.mp4
+koi-city/refs/v11/thumbs/
+koi-city/refs/v11/full/
+koi-city/refs/v11/sheets/
+koi-city/refs/v11/picked/
