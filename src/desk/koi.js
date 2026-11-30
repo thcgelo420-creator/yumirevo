@@ -15,7 +15,7 @@
        (one frame, drawn again only when a lamp changes)
      · Night and Late show this one city
 
-   It keeps the interface ui/desktop.js used of the crane view (desk/world.js).
+   It keeps the interface ui/desktop.js used of the crane view (desk/world.js, removed 30 Nov).
    ════════════════════════════════════════════════════════════════════════════ */
 
 import { clamp, clock, onFrame } from './clock.js';

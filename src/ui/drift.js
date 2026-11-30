@@ -17,7 +17,7 @@ const DS = .5;          // the backing store, of the CSS size
 const SPEED = .42;      // of the desk's speeds
 const GAP = 2.1;        // of the desk's spawn gaps: a modest stream
 const PER_LANE = 7;
-/* the desk's lanes (desk/life.js): road, lane offset (plate px), direction, speed range, spawn gap range */
+/* the lanes of the old crane desk (its life.js, removed 30 Nov): road, lane offset (plate px), direction, speed range, spawn gap range */
 const LANES = [
   ['R1', -4, 1, [110, 160], [.9, 2.2]], ['R1', 4, -1, [100, 150], [1.2, 2.8]],
   ['R2', -4, 1, [120, 170], [.8, 2]], ['R2', 4, -1, [110, 160], [1.1, 2.6]],

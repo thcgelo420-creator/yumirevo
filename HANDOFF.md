@@ -32,12 +32,17 @@
 - **No light scene (30 Nov):** Ice is removed site-wide. `sceneFor()` gives
   only `night` or `late`, `state.scene` is always normalised to `night`,
   Settings has no scene control, and every `:root[data-scene='ice']` rule is
-  deleted. Still in the repo, unreachable: the `ice` rows in
-  `src/desk/scenes.js`, `src/ui/margins.js`, `src/core/ambience.js`, the
-  wall `assets/walls/city-ice*.webp` and `assets/crane/mark-slate.webp`.
+  deleted, and so are the wall `assets/walls/city-ice*.webp` and
+  `assets/crane/mark-slate.webp`. Still in the code, unreachable: the `ice`
+  rows in `src/ui/margins.js`, `src/ui/drift.js` and `src/core/ambience.js`.
 - **Not done yet:** the way into a lesson is a plain short fade; the real
-  opening transition is still to be found with the owner. The old crane
-  desk's code and pictures are still in the repo but nothing loads them.
+  opening transition is still to be found with the owner.
+- **The old crane desk is deleted (30 Nov, the owner's yes):**
+  `src/desk/world.js`, `stage.js`, `atmos.js`, `weather.js`, `life.js`,
+  `led.js` and its pictures in `assets/crane/` (the three city plates, hook,
+  glass and the masks). They are in git history. Kept because something
+  still imports them: `roads.js` (the traffic of workspaces 2 to 4,
+  `src/ui/drift.js`) and `ledfont.js` (`pages.js`).
 - Workspaces 3 and 4 are **the cab** (`moodboard/v9-cab/BUILD.md`): the
   manual, the terminal, the files and settings on panes of glass over the
   desk's city, out of focus, in tonight's scene (Night or Late, both
@@ -97,7 +102,7 @@ agreed on 5 Nov 2026, and `moodboard/v10-study/BUILD.md` has the lessons'
   - the scene and the wall: `src/ui/cab.js` (`paintCab()`: `data-scene` on
     `<html>` and `<body>`, the 未 mark, the soft city through
     `core/walls.js`). The walls are `assets/walls/city-{night,late}.webp`,
-    made by `tools/assets.py` (its `soft` picks) from `assets/crane/`.
+    made by `tools/assets.py` (its `koi` picks) from `assets/koi/city-v10.webp`.
   - the bar: `src/ui/bar.js` (workspaces `01`–`04`, this workspace's windows
     as words in `#bar-task`, the readouts). There is no rail.
   - settings has no scene control (Ice is gone); it has the `to revisit` row.
@@ -270,12 +275,9 @@ src/core/
   effects.js, keys.js, journal.js, rice.js, walls.js, md.js, find.js
 src/desk/                  the desk's picture
   koi.js                   the koi city, live: the unit windows, the bracket and the name
-                           (the files below it marked 'crane' are the old desk, not loaded)
-  world.js                 stacks the layers; loads one scene's WebP
-  scenes.js                Night / Late / Ice, the weather words, the grade
-  stage.js                 the plate's cover-fit, the camera, the hook's sway
-  atmos.js weather.js life.js roads.js   cloud/fog, rain/snow, traffic + windows
-  led.js ledfont.js pages.js             the LED sign and what it says
+  scenes.js                Night or Late (by the hour)
+  roads.js                 the road lines the traffic of workspaces 2 to 4 follows (ui/drift.js)
+  ledfont.js pages.js      what the lesson's name says (pages.js measures with ledfont.js)
   leap.js                  Enter: the view tips down and falls into the city
   clock.js                 one clock for every animation (STEP under ?manual)
 src/ui/
@@ -308,9 +310,9 @@ styles/
   37-lesson.css 39-strangers.css   the page's parts; small shell fixes
   20-bar, 21-rail, 30-deck, 34-noctalia         legacy, NOT linked — ignore
 
-assets/crane/              the desk's pictures: 3 city plates (3840×2160 WebP),
-                           hook, glass and sky masks per scene, the 未 mark, icon
-assets/walls/              the cab's wall: city-night/-late/-ice.webp (+ @320),
+assets/crane/              the 未 mark (mark-snow.webp) and the icon; the crane desk's
+                           pictures were deleted on 30 Nov
+assets/walls/              the cab's wall: city-night/-late.webp (+ @320),
                            soft, about 6 KB each
 assets/fonts/              self-hosted WOFF2 + licences (Inter is new)
 content/*.md               lesson truth (lessons.md + unit-3..12.md)
@@ -331,9 +333,9 @@ moodboard/v10-study/       BUILD.md: why the lessons look like this now, the gla
 `_old/`, `vibe/`, `style-tiles/` and `moodboard/` are reference material: do
 not delete them or treat them as production.
 
-`assets/crane/` was converted once from the prototype's sources
-(`proto/crane/img`: 4K JPEG plates and PNG layers). There is no pipeline for
-it; if you replace a picture, keep the file name and the pixel size.
+`assets/crane/` now holds only the 未 mark and the icon (converted once from
+the prototype's sources). If you replace one, keep the file name and the
+pixel size.
 
 ---
 
@@ -508,8 +510,8 @@ What it looks like is in DESIGN.md §2–§3 and §5; why, in
 - **The manual** keeps `man.js`'s markup; the lesson look is all CSS, with a
   container query (`.man`, under 560px) for the narrow pane beside the
   terminal and the files: there a line's note drops under its code.
-- **The terminal** opens on the 未 mark (`tty.js` `markImg()`, the snow or
-  slate picture from `assets/crane/`), the same mark as the bar's.
+- **The terminal** opens on the 未 mark (`tty.js` `markImg()`, the snow
+  picture from `assets/crane/`), the same mark as the bar's.
 - **The wall** is made, not drawn: `tools/assets.py` blurs the desk's plates
   (`soft` picks: 768px wide, radius 5, q62) into `assets/walls/`, and
   regenerates `src/data/walls.js`. Only tonight's city loads (~6KB).
@@ -557,9 +559,10 @@ What it does is in DESIGN.md §4. How it hangs together:
 
 ### The crane desk (workspace 1, replaced by the koi desk on 30 Nov)
 
-The crane view's files are still here and nothing loads them
-(`src/desk/world.js`, `stage.js`, `atmos.js`, `weather.js`, `life.js`,
-`roads.js`, `led.js`, `ledfont.js`, the plates in `assets/crane/`). The
+The crane view's files were deleted on 30 Nov (`src/desk/world.js`,
+`stage.js`, `atmos.js`, `weather.js`, `life.js`, `led.js`, the plates in
+`assets/crane/`); `roads.js` and `ledfont.js` stay because they are still
+imported. The
 start-up, the clock and the sound described below are still true; the menu
 is only the workspace switch now, and tonight is no longer shown on the desk.
 

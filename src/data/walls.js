@@ -4,7 +4,6 @@
 export const WALLS = [
   { id: "city-night", label: "the koi city at night, out of focus", src: "assets/walls/city-night.webp", thumb: "assets/walls/city-night@320.webp", w: 1600, h: 900, avg: "#3c4a5e", lqip: "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAACQBACdASoYAA4APwlurk+rpiQiMAgBcCEJYgCdMoCGACPPnt/3pU++7uWw9gAA/uk9EY4Zyik09ySP4COWczNogQ/8qYDWL3yt9xLtdGfspQroM2rtzUyd4Nvhzm7C0uL+MmycWx7W5vpi+Dm3vBBZDLqYivxtAajtfo7oa5BUQgAA", px: false, anim: false, fit: "cover" },
   { id: "city-late", label: "the koi city, late", src: "assets/walls/city-late.webp", thumb: "assets/walls/city-late@320.webp", w: 1600, h: 900, avg: "#28354a", lqip: "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAACQAwCdASoYAA4APwlur0+rpiQiMAgBcCEJQBOgBCnfcNKV36rQAP7sPDgId2LMRYRuNMKLsIbVejJUXdhOu40Rubl99fQSjNX/Wa5CDt0vVUCqi5ygTfIIiHljr98OjJDNQP2BAAA=", px: false, anim: false, fit: "cover" },
-  { id: "city-ice", label: "the koi city on a snow day", src: "assets/walls/city-ice.webp", thumb: "assets/walls/city-ice@320.webp", w: 1600, h: 900, avg: "#ccd3d2", lqip: "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAQBACdASoYAA4APwlysVArpqSisAgBcCEJZwDImCHeFQrlYKUzq8DCSAD+w1xJMo6hOnPHYgegU4oAwXeI7O29Ac7g+9gVq9ujwAAA", px: false, anim: false, fit: "cover" },
 ];
 
 export const WALL_BY_ID = Object.fromEntries(WALLS.map(w => [w.id, w]));

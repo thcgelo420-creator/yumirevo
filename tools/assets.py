@@ -64,10 +64,9 @@ SOFT_W = 768            # a soft wall is out of focus anyway: small, blurred, a 
 #   koi   the koi city out of focus: tools/koiwall.py grades the desk's still for a scene (recipe name)
 PICKS = [
     # Workspaces 2–4 look out over the desk's koi city, out of focus: one wall per scene (src/ui/cab.js picks it).
-    # All three are the koi city still; Ice is graded as a snow day.
+    # Both are the koi city still. (The snow-day wall city-ice went with the light scene on 30 Nov.)
     ("city-night", "assets/koi/city-v10.webp", "the koi city at night, out of focus", dict(koi="night")),
     ("city-late", "assets/koi/city-v10.webp", "the koi city, late", dict(koi="late")),
-    ("city-ice", "assets/koi/city-v10.webp", "the koi city on a snow day", dict(koi="ice")),
 ]
 
 
