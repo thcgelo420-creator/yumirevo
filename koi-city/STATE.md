@@ -4,7 +4,22 @@ Updated 30 Nov 2026 (afternoon): the koi city is the site's desk, and the desk i
 
 **What this is.** A standalone 3D scene for the first screen of the MIMEI site: a giant koi swimming through a cyberpunk city. Everything lives in `koi-city/`; the site itself is not touched. `NOTES.md` is the long reference (search it by heading, do not read it whole) and `HISTORY.md` is the working log.
 
-## THE CURRENT TASK (30 Nov, about 14:15): V11, the maximalist koi city. Read this block first.
+## THE CURRENT TASK (30 Nov, about 16:15): V11 REDESIGN of the koi city, from references. Read this block first.
+- **V11 rough 1 (page-drawn trains, lanes, searchlights, airship, 28 neon signs, lens rain) was REJECTED on 30 Nov:** "everything looks terrible", the neon signs were "the exact ones i told you i didnt like". Its code stays in `web/app.js` behind `v11=1` (off by default) and is NOT the direction, except possibly the lens rain (the user decides on the next rough, with and without) and the idea of rails of light.
+- **The brief (interview 14, eleven questions, one at a time):**
+  - Goal: DENSITY. Buildings packed tight (little empty sky) + many levels crossing between them.
+  - Worlds: Ghost in the Shell (1995) + Night City (Cyberpunk 2077 / Edgerunners).
+  - View: a NEW CAMERA at mid-height (about 15 floors up), looking across: city below, beside and above, overpasses at eye level. Every layer is rendered again.
+  - Must stay: the big koi as hero + the pink round screen towers. Dancer, willow, shoal, lived-in flats: keep what fits.
+  - Levels: concrete highways and viaducts + skybridges and lit glass tubes + rails of light + decks carrying buildings.
+  - Colour: many colours, from holograms in the air + from what moves + light built into the buildings. NEVER boards.
+  - NEVER AGAIN: neon boards / sign panels on walls, gasworks structure (bracing, cable bundles, steel platforms), street-block clutter, dark glass monoliths.
+  - **"everything must match the photorealism of the koi city"**: new structure is built in Blender and rendered with Cycles like the layers, not drawn in the page shader.
+  - Later: the desk's unit windows (after the city is rated); lens rain (decided on the rough).
+- **Method:** references first (the user's word), then a camera test, then roughs, rating, full version. No design skills. No tests until a rough is rated. Runners / helpers do the command work; I look at every picture. Previews are 1920x1080.
+- **Where it stands:** see the last lines of `HISTORY.md`.
+
+## EARLIER (30 Nov, about 14:15): the first V11 order and interview 13 (superseded by the block above).
 - **The user's order, word for word:** "its nice, ill give a rating later. i want to go back to the koi city, i feel like we can make it better. more maximalist cyberpunk aesthetic we can get more of that wow effect. a few ideas but you can also add your own: Floating cyberpunk train lines / Make it feel like the rain is actually dropping on a camera glass ref / feel free to interview me". (The clean desk below is built and "nice"; its rating comes later.)
 - **Answers (interview 13):** trains = maglev on rails of light, no pillars, two or three heights; rain on the camera glass = medium, all over (drops bend the city's lights, gather and run; the koi stays readable); colour = FULL NEON MIX (pink, violet, green, amber anywhere: the rule "pink only on the centre towers" is lifted for V11); also wanted: flying traffic lanes, searchlights in the fog, denser signs, an airship with a screen hull. The "ref" picture never arrived.
 - **No design skills** (standing rule). Roughs first, rating, then the full version; every preview a 1920x1080 picture.
