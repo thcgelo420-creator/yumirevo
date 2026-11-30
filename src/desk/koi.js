@@ -40,7 +40,7 @@ export class World {
    */
   constructor(root, { motion = 'full', onEvent = null, sign = null, ring = null } = {}) {
     this.host = make('koi-host');
-    this.marks = make('koi-marks', '<div class="koi-br"><i></i><i></i><i></i><i></i></div><div class="koi-lead"></div><div class="koi-tag"><div class="t"></div><div class="m"></div></div>');
+    this.marks = make('koi-marks', '<div class="koi-br"><i></i><i></i><i></i><i></i></div><div class="koi-lead"></div><div class="koi-tag"><div class="koi-t"></div><div class="koi-f"></div></div>');
     this.root = root; this.x0 = 0; this.clear = 0; this.brBox = [0, 0, 0, 0]; this.tagBox = [0, 0, 0, 0];
     root.querySelector('.cr-backs').append(this.host);
     root.querySelector('.cr-fronts').append(this.marks);
@@ -131,8 +131,8 @@ export class World {
   write() {
     if (!this.next) return;
     this.page = this.next; this.next = null;
-    this.tag.querySelector('.t').textContent = this.page.tag.t;
-    this.tag.querySelector('.m').textContent = this.page.tag.m;
+    this.tag.querySelector('.koi-t').textContent = this.page.tag.t;
+    this.tag.querySelector('.koi-f').textContent = this.page.tag.m;
     this.room();
   }
 

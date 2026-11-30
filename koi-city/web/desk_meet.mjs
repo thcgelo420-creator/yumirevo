@@ -14,7 +14,7 @@ for (const [w, h] of sizes) {
   const all = await p.evaluate(async () => (await import('/src/data/course.js')).writtenLessons().map(l => l.title));
   const longest = all.reduce((a, t, i) => t.length > all[a].length ? i : a, 0);
   const look = async () => p.evaluate(() => { const r = s => { const q = document.querySelector(s).getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom].map(Math.round); };
-    const d = window.ossuary.desk().world; return { br: d.br, tag: d.tag, face: [d.face[0][0], d.face[0][1], d.face[2][0], d.face[2][1]], blocks: { tl: r('#desk .m.tl'), bl: r('#desk .m.bl'), br: r('#desk .m.br'), hud: r('#desk .cr-hud') }, title: document.querySelector('#desk .koi-tag .t').textContent }; });
+    const d = window.ossuary.desk().world; return { br: d.br, tag: d.tag, face: [d.face[0][0], d.face[0][1], d.face[2][0], d.face[2][1]], blocks: { tl: r('#desk .m.tl'), bl: r('#desk .m.bl'), br: r('#desk .m.br'), hud: r('#desk .cr-hud') }, title: document.querySelector('#desk .koi-t').textContent }; });
   const meet = (a, c) => a[0] < c[2] && c[0] < a[2] && a[1] < c[3] && c[1] < a[3];
   const notes = []; let gap = 1e9;
   const visit = async name => { for (const [fx, fy] of [[.5, .5], [.02, .02], [.98, .02], [.02, .98], [.98, .98]]) { await p.mouse.move(fx * w, fy * h); await p.waitForTimeout(fx === .5 ? 700 : 2600); const g = await look();
