@@ -151,8 +151,8 @@ export class World {
   /** The name stays right of this x (the menu's bottom-left block), in the desk's css px. */
   set keepClear(px) { if (px !== this.clear) { this.clear = px; this.room(); } }
 
-  /** The box the button covers (the bracket and the name), four corners on screen, css px. */
-  face() { const [l, t, r, b] = this.box; return [[l, t], [r, t], [r, b], [l, b]]; }
+  /** The name's box, four corners on screen, css px (the bracket's box is `brBox`; the button covers both and the wedge between). */
+  face() { const [l, t, r, b] = this.tagBox; return [[l, t], [r, t], [r, b], [l, b]]; }
 
   /* ── the frame ──────────────────────────────────────────────────────────── */
   frame(t, dt) {
@@ -202,13 +202,17 @@ export class World {
     const p = 8 * S, lean = bh * .19, x0 = this.x0;
     this.brBox = [w[0] - bw / 2 - lean + x0, w[1] - bh / 2, w[0] + bw / 2 + lean + x0, w[1] + bh / 2].map(Math.round);
     this.tagBox = [tx - this.tagW + x0, ty - this.tagH, tx + x0, ty].map(Math.round);
-    this.box = [this.tagBox[0] - p, Math.min(this.tagBox[1], this.brBox[1]) - p, this.brBox[2] + p, Math.max(this.tagBox[3], this.brBox[3]) + p].map(Math.round);
-    const key = this.box.join(',');
+    /* the button's shape: the name, the bracket and the wedge between them along the fine line (never the empty corner under the bracket) */
+    const [tl, tt, tr, tb] = this.tagBox, [bl, bt, br, bb] = this.brBox;
+    const pts = [[tl - p, tt - p], [tr, tt - p], [bl - p, bt - p], [br + p, bt - p], [br + p, bb + p], [bl - p, bb + p], [tr + p, tb + p], [tl - p, tb + p]].map(q => q.map(Math.round));
+    this.box = [tl - p, Math.min(tt, bt) - p, br + p, Math.max(tb, bb) + p].map(Math.round);
+    const key = pts.join(';');
     if (key === this.last) return;
     this.last = key;
     const [l, tp, r, b] = this.box;
-    if (this.sign) Object.assign(this.sign.style, { left: `${l}px`, top: `${tp}px`, width: `${r - l}px`, height: `${b - tp}px` });
-    if (this.ring) this.ring.querySelector('polygon').setAttribute('points', `${l},${tp} ${r},${tp} ${r},${b} ${l},${b}`);
+    if (this.sign) Object.assign(this.sign.style, { left: `${l}px`, top: `${tp}px`, width: `${r - l}px`, height: `${b - tp}px`,
+      clipPath: `polygon(${pts.map(([x, y]) => `${x - l}px ${y - tp}px`).join(', ')})` });
+    if (this.ring) this.ring.querySelector('polygon').setAttribute('points', pts.map(q => q.join(',')).join(' '));
   }
 
   report() {

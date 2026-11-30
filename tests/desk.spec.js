@@ -405,8 +405,9 @@ test.describe('the desk', () => {
         const r = s => { const b = document.querySelector(s).getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; };
         return { tl: r('#desk .m.tl'), bl: r('#desk .m.bl'), br: r('#desk .m.br'), hud: r('#desk .cr-hud'), vw: innerWidth, vh: innerHeight };
       });
-      const f = (await desk(page)).world.face;
+      const wd = (await desk(page)).world, f = wd.face;
       const face = { l: Math.min(...f.map(p => p[0])), r: Math.max(...f.map(p => p[0])), t: Math.min(...f.map(p => p[1])), b: Math.max(...f.map(p => p[1])) };
+      const bracket = { l: wd.br[0], t: wd.br[1], r: wd.br[2], b: wd.br[3] };
       const meet = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
       const blocks = { tl: g.tl, bl: g.bl, br: g.br, hud: g.hud };
       for (const [k, b] of Object.entries(blocks)) {
@@ -419,12 +420,14 @@ test.describe('the desk', () => {
       for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
         expect(meet(blocks[names[i]], blocks[names[j]]), `${names[i]} meets ${names[j]}`).toBe(false);
       }
-      /* the lesson's button (the bracket on the unit's window and the name beside it) is clear of every corner, and whole */
-      for (const k of names) expect(meet(face, blocks[k]), `the lesson's button meets ${k}`).toBe(false);
-      expect(face.l).toBeGreaterThanOrEqual(0);
-      expect(face.t).toBeGreaterThanOrEqual(0);
-      expect(face.r).toBeLessThanOrEqual(g.vw);
-      expect(face.b).toBeLessThanOrEqual(g.vh);
+      /* the lesson's button is the name and the bracket on the unit's window: each is clear of every corner, and whole */
+      for (const [what, box] of [['name', face], ['bracket', bracket]]) {
+        for (const k of names) expect(meet(box, blocks[k]), `the lesson's ${what} meets ${k}`).toBe(false);
+        expect(box.l, `${what} left`).toBeGreaterThanOrEqual(0);
+        expect(box.t, `${what} top`).toBeGreaterThanOrEqual(0);
+        expect(box.r, `${what} right`).toBeLessThanOrEqual(g.vw);
+        expect(box.b, `${what} bottom`).toBeLessThanOrEqual(g.vh);
+      }
       expect(errors).toEqual([]);
     });
   }
