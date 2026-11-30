@@ -24,8 +24,8 @@ test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-10-21T14:32:00'));
 });
 
-/** Pixels that are random by design: the desk's rain and snow, and the study's margin weather and frost. */
-const MOVING = ['#desk canvas.cr-wx', '#study canvas.cl-wx', '#study canvas.cl-frost'];
+/** Pixels that are random by design: the study's margin weather and frost. (The desk under Still is one fixed frame.) */
+const MOVING = ['#study canvas.cl-wx', '#study canvas.cl-frost'];
 
 const shot = (page, name) => expect(page).toHaveScreenshot(name, {
   animations: 'disabled',
@@ -82,21 +82,22 @@ async function quiet(page, { hash = '', time = '23:47' } = {}) {
 }
 
 test.describe('the look', () => {
-  test('ws1 — the desk at night', async ({ page, errors }) => {
+  test('ws1 — the desk at rest: the city and the clock', async ({ page, errors }) => {
     await quiet(page);
     await expect(page.locator('#cr-sign')).toContainText('Begin 1.0');
     expect((await page.evaluate(() => window.ossuary.desk())).motion).toBe('still');
+    /* arriving shows the lesson's name once; the picture at rest is without it */
+    await expect.poll(async () => (await page.evaluate(() => window.ossuary.desk())).name, { timeout: 15000 }).toBe(0);
     await shot(page, 'ws1-desk.png');
     expect(errors).toEqual([]);
   });
 
-  test('ws1 — the desk in Ice, menu up', async ({ page, errors }) => {
+  test('ws1 — the desk late, with the switch and the lesson up', async ({ page, errors }) => {
     await quiet(page, { time: '02:40' });
-    await key(page, 'Escape');
-    await page.locator('#desk .tog [data-t="ice"]').click();
-    await expect(page.locator('#desk')).toHaveClass(/\bice\b/);
+    await key(page, 'Escape');                                             // pins the workspace switch and the lesson's name
+    await expect.poll(async () => { const d = await page.evaluate(() => window.ossuary.desk()); return Math.min(d.name, d.menu.k); }, { timeout: 8000 }).toBe(1);
     await still(page);
-    await shot(page, 'ws1-desk-ice-menu.png');
+    await shot(page, 'ws1-desk-menu.png');
     expect(errors).toEqual([]);
   });
 

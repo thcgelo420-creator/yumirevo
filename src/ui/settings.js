@@ -7,13 +7,14 @@
    ════════════════════════════════════════════════════════════════════════════ */
 
 import { defineWindow, openWindow, activeWs, isOpen, onWM } from '../core/wm.js';
-import { state, save, clearProgress, progressSummary, dayKey, progressFile, readProgressFile, applyProgress, storageTrouble, clearTrouble, hasBackup, seeBackup, BAK_KEY } from '../core/state.js';
+import { state, save, clearProgress, progressSummary, missList, dayKey, progressFile, readProgressFile, applyProgress, storageTrouble, clearTrouble, hasBackup, seeBackup, BAK_KEY } from '../core/state.js';
 import { fxPreference, fxLevel, setFxPreference, setRain, rainWanted, setPeek, onFx, FX_PREFS } from '../core/effects.js';
 import { sound } from '../core/sound.js';
 import { log, announce } from '../core/journal.js';
 import { KEYMAP } from '../core/keys.js';
 import { escAttr as esc, icon, onPaint, repaint } from './window.js';
-import { paintSessions } from './session.js';
+import { lessonById } from '../data/course.js';
+import { paintSessions, openLesson } from './session.js';
 import { showGoals, showJournal } from './goals.js';
 
 let api = null, bodyEl = null, fileEl = null;
@@ -152,6 +153,15 @@ function clearHtml(sum) {
     </div>`;
 }
 
+/* questions missed before, the oldest first; the button opens the oldest at its question (it was on the desk until the desk went clean) */
+function revisitRow() {
+  const misses = missList(), n = misses.length;
+  if (!n) return '';
+  const m = misses[0], l = lessonById(m.lessonId), where = l ? `${l.n} ${l.title}` : m.lessonId;
+  return row('to revisit', `${n === 1 ? 'a question' : 'questions'} you missed · the oldest is in ${esc(where)}`,
+    `<button class="btn ghost" id="oss-revisit" data-lesson="${esc(m.lessonId)}" data-probe="${esc(m.probeId)}">${n} to revisit</button>`);
+}
+
 function row(label, sub, control) {
   return `<div class="srow"><span class="d">${label}${sub ? ` <span class="sub">${sub}</span>` : ''}</span>${control}</div>`;
 }
@@ -194,6 +204,7 @@ function paint() {
         ${row('sessions finished', `${sum.done} of ${sum.total} on the line`, `${meter(sum.done, sum.total)}<b>${sum.done}/${sum.total}</b>`)}
         ${row('checkpoints', 'ticked in lessons, runbooks and the goals window', `${meter(sum.cps, sum.totalCps)}<b>${sum.cps}/${sum.totalCps}</b>`)}
         ${row('streak', 'days in a row with MIMEI open', `<b>${sum.streak} ${sum.streak === 1 ? 'day' : 'days'}</b>`)}
+        ${revisitRow()}
         <div class="srow">
           <span class="d">look at it <span class="sub">tick checkpoints, read the log</span></span>
           <span class="row" style="display:flex;gap:6px">
@@ -257,6 +268,8 @@ function paint() {
     repaint();
   };
   bodyEl.querySelector('#set-peek').onclick = () => setPeek(true, { focusBack: true });
+  const rv = bodyEl.querySelector('#oss-revisit');
+  if (rv) rv.onclick = () => openLesson(rv.dataset.lesson, { probe: rv.dataset.probe });
   bodyEl.querySelector('#set-goals').onclick = () => showGoals();
   bodyEl.querySelector('#set-journal').onclick = () => showJournal();
   const on = (id, fn) => { const el = bodyEl.querySelector(`#${id}`); if (el) el.onclick = fn; };

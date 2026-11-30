@@ -207,7 +207,7 @@ test.describe('the desk after a lesson-first load (#5)', () => {
     await expect(page.locator('.cr-clock')).toHaveText(/^\d\d:\d\d$/);
     expect(r.page.kind).toBe('begin');
     await page.keyboard.press('Escape');
-    await expect(page.locator('#cr-goal-n')).toHaveText('0:00 / 1:00');
+    await expect.poll(() => page.locator('#cr-menu').evaluate(el => +getComputedStyle(el).opacity), { timeout: 6000 }).toBeGreaterThan(.9);   // the workspace switch comes up
     await page.keyboard.press('Escape');
     await page.keyboard.press('Enter');
     await expect.poll(() => activeWs(page), { timeout: 9000 }).toBe(2);   // the leap runs on the desk's clock, which slows with the frames on a loaded machine
@@ -263,12 +263,7 @@ test.describe('the desk says what its keys do (quick wins 1 and 2)', () => {
 
   test('the desk\'s key list and the keys list name the real keys', async ({ page, errors }) => {
     await boot(page);
-    await page.keyboard.press('Escape');
-    await page.locator('#cr-gear').click();
-    const keys = page.locator('#cr-pop .keys');
-    for (const k of ['← →', 'enter', 'm', 'esc']) await expect(keys.locator('b', { hasText: k })).toHaveCount(1);
-    await expect(keys).not.toContainText('super');
-    await page.keyboard.press('Escape');
+    await expect(page.locator('#cr-pop')).toHaveCount(0);                 // the desk's own key list went with its gear (30 Nov); Settings has the list
     await page.keyboard.press('?');
     await expect(page.locator('#launcher')).toBeVisible();
     const row = page.locator('#launch-list .lrow').filter({ hasText: 'Open the manual for the lesson on the sign' });
@@ -341,7 +336,6 @@ for (const [zone, instant, today, before] of [
       const got = await page.evaluate(() => ({ days: window.ossuary.state.days, streak: window.ossuary.progress().streak }));
       expect(got.days).toEqual([...before, today].sort());
       expect(got.streak).toBe(3);
-      await expect(page.locator('#cr-week i.now')).toHaveCount(1);
       await key(page, 'Alt+Digit4');
       await expect(page.locator('#win-settings .srow', { hasText: 'streak' })).toContainText('3 days');
       expect(errors).toEqual([]);

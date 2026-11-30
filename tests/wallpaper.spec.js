@@ -1,7 +1,7 @@
 /* Workspace 4: the one look, the one wall, and the switches that govern the
    machine. MIMEI has no theme picker and no wall picker: the look is still
    called ossuary inside, and the wall is the desk's city, out of focus, in
-   tonight's scene (city-night, city-late or city-ice). */
+   tonight's scene (city-night or city-late; the light scene Ice went on 30 Nov). */
 import { test, expect, boot, key, expectTiled, study } from './helpers.js';
 
 const settings = '#win-settings';
@@ -56,28 +56,18 @@ test.describe('the wall', () => {
     expect(errors).toEqual([]);
   });
 
-  test('the wall follows the scene: Ice in settings turns the cab light, and Night brings it back', async ({ page, errors }) => {
-    await boot(page);
+  test('there is one light: no scene control in settings, and a link that asks for Ice gets the night', async ({ page, errors }) => {
+    await boot(page, { query: '?noboot&scene=ice&time=23:30' });
     await key(page, 'Alt+Digit4');
-    const night = page.locator(`${settings} #set-scene-night`), ice = page.locator(`${settings} #set-scene-ice`);
-    await expect(night).toHaveAttribute('aria-pressed', 'true');
-    await ice.click();
-    await expect(ice).toHaveAttribute('aria-pressed', 'true');
-    await expect(night).toHaveAttribute('aria-pressed', 'false');
-    expect(await page.evaluate(() => [document.documentElement.dataset.scene, document.body.dataset.scene])).toEqual(['ice', 'ice']);
-    expect((await shell(page)).wall).toBe('city-ice');
-    await expect(page.locator('#wall-img')).toHaveAttribute('src', /city-ice\.webp$/);
-    await expect(page.locator('#brand .ob-mark')).toHaveAttribute('src', /mark-slate\.webp$/);
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--fg').trim())).toBe('#18202b');
-    /* it is the one scene: the study is light too, and says so */
+    await expect(page.locator(`${settings} [data-scene]`)).toHaveCount(0);
+    expect(await page.evaluate(() => [document.documentElement.dataset.scene, document.body.dataset.scene])).toEqual(['night', 'night']);
+    expect((await shell(page)).wall).toBe('city-night');
+    await expect(page.locator('#wall-img')).toHaveAttribute('src', /city-night\.webp$/);
+    await expect(page.locator('#brand .ob-mark')).toHaveAttribute('src', /mark-snow\.webp$/);
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--fg').trim())).not.toBe('#18202b');
     await key(page, 'Alt+Digit2');
     await expect(page.locator('#study')).toBeVisible();
-    await expect.poll(async () => (await study(page)).scene).toBe('ice');
-    await key(page, 'Alt+Digit4');
-    await night.click();
-    await expect(night).toHaveAttribute('aria-pressed', 'true');
-    expect((await shell(page)).wall).toMatch(/^city-(night|late)$/);
-    await expect(page.locator('#brand .ob-mark')).toHaveAttribute('src', /mark-snow\.webp$/);
+    await expect.poll(async () => (await study(page)).scene).toBe('night');
     expect(errors).toEqual([]);
   });
 
