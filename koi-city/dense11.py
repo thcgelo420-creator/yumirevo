@@ -117,7 +117,7 @@ def haze(arg,C,r):
 def build(arg,K,C,r,UP,cluster,street):
     global EYE; EYE=Vector([float(v) for v in arg('cam','0,0,2.2,33,-3,18').split(',')][:3]); r=random.Random(int(arg('seed11','11')))
     E=dict(lamp=emissive('v11_lamp',(1.,.86,.62),float(arg('d11lamp','45'))),trw=emissive('v11_trw',(1.,.9,.75),float(arg('d11tr','14'))),trr=emissive('v11_trr',(1.,.07,.03),float(arg('d11tr','14'))*.8),
-           win=emissive('v11_win',(1.,.9,.72),9.),stripe=emissive('v11_stripe',(.06,.8,1.),7.),rail=emissive('v11_rail',(1.,.5,.08),6.),tun=emissive('v11_tun',(1.,.62,.28),5.),
+           win=emissive('v11_win',(1.,.66,.26),12.),stripe=emissive('v11_stripe',(.06,.8,1.),7.),rail=emissive('v11_rail',(1.,.5,.08),5.),tun=emissive('v11_tun',(1.,.62,.28),5.),
            uc=emissive('v11_uc',(.06,.8,1.),7.),uv=emissive('v11_uv',(.45,.4,1.),7.),ua=emissive('v11_ua',(1.,.5,.08),4.),gate=emissive('v11_gate',(1.,.55,.15),30.))
     D=[dict(name='L2_d1',side='L',xf=-46,y0=160,fl=3.1,bay=3.2,shafts=[S(14,24,0.,22,wall=1,conc='c1',stacks=2),S(12,34,1.,24,wall=0,conc='c3',stacks=3,lit=.3),S(15,20,0.,20,wall=2,conc='brown',stacks=1),S(13,40,2.,26,wall=4,conc='c0',stacks=3,lit=.3)]),
        dict(name='R2_d1',side='R',xf=72,y0=172,fl=3.1,bay=3.2,shafts=[S(13,28,0.,22,wall=2,conc='c0',stacks=2),S(14,38,1.5,26,wall=1,conc='c2',stacks=3,lit=.3),S(12,22,0.,20,wall=3,conc='pale',stacks=1),S(15,32,1.,24,wall=0,conc='c1',stacks=3)]),
@@ -150,4 +150,4 @@ def build(arg,K,C,r,UP,cluster,street):
     _,P2=viaduct('L1_road',[(-120,-140,26),(-70,-70,24),(-36,-10,22),(-20,35,20),(-8,70,17),(2,88,15),(8,96,14),(12,110,14)],16.,K,C,r,E,edge='uc',deep=8.,gates=False)          # along the view, over the street, into the main tower's glass base (ref 6). NEAR layer (it passes in front of L1_a)
     gate('L1_gate',P2,16.,K,C,E)
     haze(arg,C,r)
-    print('DENSE11 built',len(D),'clusters, 3 viaducts, 1 train (rough 9)')
+    print('DENSE11 built',len(D),'clusters, 3 viaducts, 1 train (rough 10)')
