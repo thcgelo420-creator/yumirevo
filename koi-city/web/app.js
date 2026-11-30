@@ -277,7 +277,7 @@ const koi2 = Q.get('k2') === '0' ? null : new Koi({ len: num('k2len', 66), th0: 
 window.KOI = koi;
 // ---------------------------------------------------------------- V9: a dancer thrown on a veil of mist, and a shoal of small fish of light (they replace the jellyfish of V8)
 // On unless the page is opened without v9=1 / window.V9, so the earlier versions look as they did. The frame that carries the mist, the projector and the willow of light are in the plates (cyb6.py).
-let v9step = null, FORM = null;          // FORM (hosted only, set through EMB.api.shoal): the places the shoal's fish take when the host asks them to write something; null leaves the shoal exactly as it was
+let v9step = null, v11step = null, FORM = null;          // FORM (hosted only, set through EMB.api.shoal): the places the shoal's fish take when the host asks them to write something; null leaves the shoal exactly as it was
 if (V9 && !V10) {
   // what hides a point in the air: the test the koi uses (the far city and the three nearer layers, each where it is opaque and nearer than the point)
   const OCC = `uniform sampler2D tG1,tG2,tG3,tC1,tC2,tC3;
@@ -580,6 +580,143 @@ void main(){vec2 d=(vUv-vec2(.5,.6))*vec2(2.,2.3);float g=exp(-dot(d,d)*2.6),n=.
     aP.needsUpdate = true; aT.needsUpdate = true; if (FORM) aD.needsUpdate = true;
     for (let k = 0; k < 8; k++) { place(SLT[k] * SLEN, 0, 0, T, q0).applyMatrix4(VIEW0); U.uSL.value[k].set(q0.x, q0.y, q0.z, dens(SLT[k]) * koi.uOp.value); }          // the shoal's light, for the layers
   };
+  // ================================================================ V11: maglev lines (rails of light with no pillars, and the trains that ride them)
+  // A line is given as it should lie in the picture (across -1..1, up -.56..+.56, metres from the eye) and turned into a path in the city. The far one runs high
+  // behind every tower, the middle one behind the main tower and in front of the left one, the near one low across the foot of the main tower's screen.
+  if (V11) {
+    const scr = (sx, sy, Z) => CAM0.clone().addScaledVector(RIGHT, sx * Z).addScaledVector(UP, sy * Z).addScaledVector(FWD, Z);
+    const mkLine = (pts, col) => { const c = new THREE.CatmullRomCurve3(pts.map(q => scr(...q)), false, 'centripetal'), len = c.getLength(), n = Math.ceil(len / 2); return { P: c.getSpacedPoints(n), len, d: len / n, col: new THREE.Vector3(...col) }; };
+    const lat = (L, s, q, t) => { const f = Math.min(L.P.length - 1.001, Math.max(0, s / L.d)), i = Math.floor(f); q.copy(L.P[i]).lerp(L.P[i + 1], f - i); if (t) t.copy(L.P[i + 1]).sub(L.P[i]).normalize(); return q; };
+    const LINES = [
+      mkLine([[-1.45, .52, 560], [-.8, .44, 470], [-.4, .37, 430], [0, .3, 410], [.4, .24, 400], [.8, .17, 410], [1.45, .05, 470]], [.2, 1, .72]),
+      mkLine([[1.5, .27, 330], [.78, .2, 270], [.42, .12, 250], [.1, .06, 240], [-.25, .02, 235], [-.6, -.02, 225], [-1.45, -.12, 215]], [.8, .3, 1]),
+      mkLine([[-1.5, -.413, 150], [-.9, -.349, 118], [-.45, -.301, 102], [-.1, -.28, 96], [.2, -.2835, 97], [.5, -.3145, 106], [.9, -.372, 128], [1.5, -.44, 170]], [1, .6, .14])];          // level, 32 m up
+    const RFS = `varying vec2 vUv;varying float vC;uniform vec3 uCol;${COMMON}${OCC}
+void main(){float v=abs(vUv.y),core=smoothstep(vC*1.7,vC*.5,v),halo=(1.-v)*(1.-v),pulse=pow(.5+.5*sin(vUv.x*.045-uT*2.2),10.);
+  float Zv=1./gl_FragCoord.w,fa=exp(-Zv*.0021),o=hid(gl_FragCoord.xy/uRes,Zv);
+  gl_FragColor=vec4((uCol*(core*(.5+1.3*pulse)+halo*(.08+.3*pulse))+vec3(1.)*core*pulse*.5)*fa*o,0.);}`;
+    const RVS = 'varying vec2 vUv;varying float vC;attribute float aC;void main(){vUv=uv;vC=aC;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}';
+    const ta = V(), tb = V(), tc = V(), td = V(), up0 = V(0, 0, 1);
+    for (const L of LINES) { const n = L.P.length, pos = new Float32Array(n * 6), uv = new Float32Array(n * 4), aC = new Float32Array(n * 2), ix = [];
+      for (let i = 0; i < n; i++) { const q = L.P[i]; ta.copy(L.P[Math.min(n - 1, i + 1)]).sub(L.P[Math.max(0, i - 1)]).normalize(); tb.copy(q).sub(CAM0); const Z = tb.dot(FWD), hw = Math.max(1.1, 4.5 * Z / 960); tc.crossVectors(ta, tb).normalize();
+        for (let k = 0; k < 2; k++) { const e = i * 2 + k, sg = k ? 1 : -1; pos[e * 3] = q.x + tc.x * hw * sg; pos[e * 3 + 1] = q.y + tc.y * hw * sg; pos[e * 3 + 2] = q.z + tc.z * hw * sg; uv[e * 2] = i * L.d; uv[e * 2 + 1] = sg; aC[e] = Math.max(.22, 1.1 * Z / 960) / hw; }
+        if (i < n - 1) { const e = i * 2; ix.push(e, e + 2, e + 1, e + 1, e + 2, e + 3); } }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('aC', new THREE.BufferAttribute(aC, 1)); g.setIndex(ix);
+      const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { ...U, ...occU, uCol: { value: L.col } }, vertexShader: RVS, fragmentShader: RFS, side: THREE.DoubleSide, ...BLEND, depthTest: true })); m.frustumCulled = false; m.renderOrder = 56; scene.add(m); }
+    // a train: a ten-sided section (skirts, lower sides, a band of windows each side, shoulders, roof, underside) swept along the line; uv.x = metres from the nose, uv.y = round the section
+    const SEC = [[-.4, 0], [-.5, .18], [-.5, .42], [-.47, .72], [-.3, 1], [.3, 1], [.47, .72], [.5, .42], [.5, .18], [.4, 0], [-.4, 0]];
+    const TFS = `varying vec2 vUv;varying vec3 vW;uniform vec3 uCol;uniform float uLen,uCar,uSeed;${COMMON}${OCC}
+void main(){float x=vUv.x,sv=vUv.y*10.-1e-3,seg=floor(sv),f=fract(sv),car=floor(x/uCar),cx=x-car*uCar;
+  vec2 suv=gl_FragCoord.xy/uRes;float Zv=1./gl_FragCoord.w,o=hid(suv,Zv);if(o<.02)discard;
+  vec3 N=normalize(cross(dFdx(vW),dFdy(vW))),Vd=normalize(cameraPosition-vW);if(dot(N,Vd)<0.)N=-N;
+  vec3 fc=fogCol(.5+(suv-.5)*uCov);float joint=smoothstep(0.,.3,cx)*smoothstep(0.,.3,uCar-cx),fres=pow(1.-max(dot(N,Vd),0.),3.),bot=step(8.5,seg);
+  vec3 body=(vec3(.035,.045,.06)+fc*(.1+.75*fres))*joint;                                                                            // a dark gloss shell: at grazing angles it mirrors the city's light
+  float wl=step(1.5,seg)*step(seg,2.5),wr=step(5.5,seg)*step(seg,6.5),wx=fract(cx/1.7),lit=step(.22,h11(floor(cx/1.7)+car*31.+uSeed*7.));
+  float wn=(wl+wr)*smoothstep(.1,.17,wx)*smoothstep(.9,.83,wx)*smoothstep(.1,.22,f)*smoothstep(.95,.8,f)*step(1.5,cx)*step(cx,uCar-1.5)*step(11.,x)*step(x,uLen-11.);
+  vec3 em=vec3(1.,.93,.8)*wn*lit*1.6;
+  em+=uCol*joint*bot*(1.5*(smoothstep(.05,.09,f)*smoothstep(.2,.16,f)+smoothstep(.8,.84,f)*smoothstep(.95,.91,f))+.1);                 // under it: two thin strips of the field that carries it
+  em+=uCol*.8*joint*(step(seg,.5)*smoothstep(.3,.1,f)+step(7.5,seg)*step(seg,8.5)*smoothstep(.7,.9,f));                              // the lower edge of each skirt
+  em+=uCol*.5*(step(.5,seg)*step(seg,1.5)*smoothstep(.78,.86,f)+step(6.5,seg)*step(seg,7.5)*smoothstep(.22,.14,f));                   // one line of colour under the windows
+  em+=vec3(1.,.96,.88)*2.4*smoothstep(2.4,.5,x)+vec3(1.,.08,.04)*1.8*smoothstep(uLen-2.4,uLen-.5,x);                                  // white at the nose, red at the tail
+  float fa=exp(-Zv*.0024);gl_FragColor=vec4((mix(fc,body,fa)+em*mix(.5,1.,fa))*o,o);}`;
+    const sAt = (L, sx) => { let b = 0, bd = 1e9; L.P.forEach((q, i) => { tb.copy(q).sub(CAM0); const d = Math.abs(tb.dot(RIGHT) / tb.dot(FWD) - sx); if (d < bd) { bd = d; b = i; } }); return b * L.d; };          // where along a line it stands at a place across the picture
+    const mkTrain = (L, o) => { const len = o.cars * o.car, NS = Math.round(len / 3), g = new THREE.BufferGeometry(), pos = new Float32Array((NS + 1) * 33), uv = new Float32Array((NS + 1) * 22), ix = [];
+      for (let j = 0; j <= NS; j++) for (let k = 0; k < 11; k++) { const e = j * 11 + k; uv[e * 2] = j / NS * len; uv[e * 2 + 1] = k / 10; if (j < NS && k < 10) ix.push(e, e + 11, e + 1, e + 1, e + 11, e + 12); }
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(ix);
+      const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { ...U, ...occU, uCol: { value: L.col }, uLen: { value: len }, uCar: { value: o.car }, uSeed: { value: o.seed || 0 } }, vertexShader: WVS, fragmentShader: TFS, side: THREE.DoubleSide, ...BLEND, depthTest: true, depthWrite: true }));
+      m.frustumCulled = false; m.renderOrder = 56.5; scene.add(m); const tr = { L, g, pos, NS, len, ...o }; const sm = sAt(L, o.at); tr.off = (o.dir > 0 ? sm + len / 2 : L.len - sm + len / 2) - 33 * o.v; return tr; };          // at = where across the picture its middle is at t=33 (the still)
+    const TRAINS = [mkTrain(LINES[0], { cars: 7, car: 24, v: 58, dir: 1, at: -.55, gap: 300, w: 3.9, h: 4.6, seed: 1 }), mkTrain(LINES[1], { cars: 5, car: 22, v: 40, dir: -1, at: -.35, gap: 200, w: 3.7, h: 4.3, seed: 2 }),
+      mkTrain(LINES[2], { cars: 3, car: 18, v: 24, dir: 1, at: .02, gap: 250, w: 3.4, h: 3.9, seed: 3 })];
+    v11step = T => { for (const tr of TRAINS) { const L = tr.L, span = L.len + tr.len + tr.gap, s0 = ((T * tr.v + tr.off) % span + span) % span, sN = tr.dir > 0 ? s0 : L.len - s0, p = tr.pos;
+      for (let j = 0; j <= tr.NS; j++) { const d = j / tr.NS * tr.len, e2 = Math.min(d, tr.len - d); lat(L, sN - tr.dir * d, ta, tb); if (tr.dir < 0) tb.negate();
+        tc.crossVectors(tb, up0).normalize(); td.crossVectors(tc, tb); const kw = .45 + .55 * sstep(e2, 0, 7), kh = .3 + .7 * sstep(e2, 0, 12);
+        for (let k = 0; k < 11; k++) { const a = SEC[k][0] * tr.w * kw, b = .9 + SEC[k][1] * tr.h * kh, e = (j * 11 + k) * 3; p[e] = ta.x + tc.x * a + td.x * b; p[e + 1] = ta.y + tc.y * a + td.y * b; p[e + 2] = ta.z + tc.z * a + td.z * b; } }
+      tr.g.attributes.position.needsUpdate = true; } };
+    // ---------------------------------------------------------------- flying traffic: strings of small lights along lanes between the towers; two lanes go away into the fog, the others cross
+    const mkPath = pts => { const c = new THREE.CatmullRomCurve3(pts.map(q => scr(...q)), false, 'centripetal'); return { c, len: c.getLength() }; };
+    const LANES = [[mkPath([[-.62, .6, 150], [-.44, .42, 250], [-.31, .31, 420], [-.23, .25, 760]]), 64, 34], [mkPath([[.8, .6, 160], [.64, .43, 270], [.53, .34, 450], [.47, .29, 800]]), 64, 30],
+      [mkPath([[-1.5, .3, 720], [-.5, .36, 650], [.3, .41, 630], [1.5, .5, 700]]), 80, 50], [mkPath([[1.5, 0, 300], [.62, .1, 335], [0, .2, 385], [-.6, .27, 410], [-1.5, .31, 450]]), 60, 38],
+      [mkPath([[-1.5, .08, 190], [-.8, .13, 205], [-.2, .2, 230], [.3, .3, 280], [.6, .42, 380], [.75, .5, 600]]), 56, 28]];
+    const NV = LANES.reduce((n, l) => n + l[1], 0), vP = new THREE.InstancedBufferAttribute(new Float32Array(NV * 4), 4), vC = new THREE.InstancedBufferAttribute(new Float32Array(NV * 3), 3), vT = new THREE.InstancedBufferAttribute(new Float32Array(NV * 3), 3);
+    { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('aP', vP); g.setAttribute('aC', vC); g.setAttribute('aT', vT); g.instanceCount = NV;
+      const NEON = [[1, .2, .6], [.3, 1, .5], [.2, .9, 1], [.7, .35, 1]]; let e = 0;
+      LANES.forEach((l, li) => { for (let i = 0; i < l[1]; i++, e++) vC.array.set(rnd(i, li + 3) < .16 ? NEON[Math.floor(rnd(i, li + 9) * 4)] : i % 2 ? [1, .1, .06] : [1, .93, .8], e * 3); });          // going away: red; coming: warm white; a few in neon
+      const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { ...U, ...occU }, vertexShader: `attribute vec4 aP;attribute vec3 aC,aT;varying vec2 vQ;varying vec3 vC;uniform vec2 uRes;
+void main(){vec4 mv=viewMatrix*vec4(aP.xyz,1.);float px=-mv.z*2./(projectionMatrix[1][1]*uRes.y),r=max(aP.w,px*1.5);vQ=position.xy;vC=aC*max(.3,aP.w/r);
+  vec3 tv=mat3(viewMatrix)*aT;vec2 d=length(tv.xy)>1e-3?normalize(tv.xy):vec2(1.,0.);float st=1.+4.*length(tv.xy);mv.xy+=(d*position.x*st+vec2(-d.y,d.x)*position.y)*r*3.;gl_Position=projectionMatrix*mv;}`,
+        fragmentShader: `varying vec2 vQ;varying vec3 vC;${COMMON}${OCC}
+void main(){float d2=dot(vQ,vQ),g=exp(-d2*11.)*1.6+exp(-d2*2.2)*.22,Zv=1./gl_FragCoord.w;gl_FragColor=vec4(vC*g*hid(gl_FragCoord.xy/uRes,Zv)*exp(-Zv*.0017),0.);}`, ...BLEND, depthTest: true }));
+      m.frustumCulled = false; m.renderOrder = 56.2; scene.add(m); }
+    const lanesStep = T => { let e = 0; LANES.forEach((l, li) => { const [pa, n, v] = l; for (let i = 0; i < n; i++, e++) { const dir = i % 2 ? 1 : -1, u = (((rnd(i, li) + dir * T * v * (.75 + .5 * rnd(i, li + 5)) / pa.len) % 1) + 1) % 1; pa.c.getPointAt(u, ta); const a = vP.array;
+      a[e * 4] = ta.x + (rnd(i, li + 1) - .5) * 5 + dir * 3; a[e * 4 + 1] = ta.y; a[e * 4 + 2] = ta.z + (rnd(i, li + 2) - .5) * 5 + dir * 2.5; a[e * 4 + 3] = .001 + .9 * sstep(u, 0, .06) * sstep(u, 1, .94); pa.c.getTangentAt(u, tb); vT.array[e * 3] = tb.x; vT.array[e * 3 + 1] = tb.y; vT.array[e * 3 + 2] = tb.z; } }); vP.needsUpdate = true; vT.needsUpdate = true; };
+    // ---------------------------------------------------------------- searchlights: beams from far roofs, sweeping slowly through the fog
+    const BEAMS = [[-120, 300, 150, .3, [.6, .9, 1]], [170, 330, 140, 1.7, [1, .3, .7]], [-20, 520, 120, 2.9, [.7, .95, 1]], [70, 560, 130, 4.2, [.5, 1, .7]], [-230, 380, 170, 5.1, [.7, .5, 1]], [260, 420, 160, .9, [.6, .9, 1]]];
+    const bPos = new Float32Array(BEAMS.length * 12), bg = new THREE.BufferGeometry();
+    { const uv = [], col = [], ix = []; BEAMS.forEach((b, i) => { uv.push(0, -1, 0, 1, 1, -1, 1, 1); for (let k = 0; k < 4; k++) col.push(...b[4]); const e = i * 4; ix.push(e, e + 2, e + 1, e + 1, e + 2, e + 3); });
+      bg.setAttribute('position', new THREE.BufferAttribute(bPos, 3)); bg.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uv), 2)); bg.setAttribute('aC', new THREE.BufferAttribute(new Float32Array(col), 3)); bg.setIndex(ix);
+      const m = new THREE.Mesh(bg, new THREE.ShaderMaterial({ uniforms: { ...U, ...occU, uBG: { value: num('beam', 1) } }, vertexShader: 'attribute vec3 aC;varying vec2 vUv;varying vec3 vW,vC;void main(){vUv=uv;vW=position;vC=aC;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
+        fragmentShader: `varying vec2 vUv;varying vec3 vW,vC;uniform float uBG;${COMMON}${OCC}
+void main(){float a=1.-vUv.x,e=1.-abs(vUv.y);e=e*e*(3.-2.*e);float n=.5+fbm(vW.xz*.018+vec2(uT*.04,-uT*.02)),Zv=1./gl_FragCoord.w;
+  gl_FragColor=vec4(vC*pow(a,1.4)*e*n*.6*uBG*hid(gl_FragCoord.xy/uRes,Zv)*smoothstep(0.,.02,vUv.x),0.);}`, side: THREE.DoubleSide, ...BLEND, depthTest: true }));
+      m.frustumCulled = false; m.renderOrder = 56.1; scene.add(m); }
+    const beamStep = T => { BEAMS.forEach((b, i) => { const az = 1.57 + 1.1 * Math.sin(T * .11 + b[3]) + .5 * Math.sin(T * .047 + b[3] * 2), el = 1.05 + .3 * Math.sin(T * .083 + b[3] * 1.7); tb.set(Math.cos(el) * Math.cos(az), -Math.cos(el) * Math.sin(az) * .6, Math.sin(el)).normalize();
+      ta.set(b[0], b[1], b[2]); tc.copy(ta).addScaledVector(tb, 230).sub(CAM0); td.crossVectors(tb, tc).normalize(); const e = i * 12;
+      for (let k = 0; k < 4; k++) { const far = k > 1, sg = k % 2 ? 1 : -1, w = far ? 38 : 3, Lb = far ? 560 : 0; bPos[e + k * 3] = ta.x + tb.x * Lb + td.x * w * sg; bPos[e + k * 3 + 1] = ta.y + tb.y * Lb + td.y * w * sg; bPos[e + k * 3 + 2] = ta.z + tb.z * Lb + td.z * w * sg; } }); bg.attributes.position.needsUpdate = true; };
+    // ---------------------------------------------------------------- the airship: far in the fog, drifting left; the lower half of its hull is a screen of moving shapes
+    const SHIP = { L: 170, R: 24, c: scr(.74, .44, 560) }, shipAx = RIGHT.clone().multiplyScalar(-1).addScaledVector(FWD, .25).normalize();
+    { const NU = 40, NW = 20, P = [], uvs = [], ix = [], sd = V().crossVectors(shipAx, up0).normalize(), upv = V().crossVectors(sd, shipAx);
+      for (let i = 0; i <= NU; i++) for (let j = 0; j <= NW; j++) { const u = i / NU, th = j / NW * 2 * Math.PI, r = SHIP.R * Math.pow(Math.sin(Math.PI * Math.pow(u, .85)), .55), q = shipAx.clone().multiplyScalar((.5 - u) * SHIP.L).addScaledVector(sd, Math.cos(th) * r).addScaledVector(upv, Math.sin(th) * r);
+        P.push(q.x, q.y, q.z); uvs.push(u, j / NW); if (i < NU && j < NW) { const e = i * (NW + 1) + j; ix.push(e, e + NW + 1, e + 1, e + 1, e + NW + 1, e + NW + 2); } }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uvs), 2)); g.setIndex(ix);
+      SHIP.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { ...U, ...occU }, vertexShader: 'varying vec2 vUv;varying vec3 vW;void main(){vUv=uv;vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}',
+        fragmentShader: `varying vec2 vUv;varying vec3 vW;${COMMON}${OCC}
+void main(){vec2 suv=gl_FragCoord.xy/uRes;float Zv=1./gl_FragCoord.w,o=hid(suv,Zv);if(o<.02)discard;
+  vec3 N=normalize(cross(dFdx(vW),dFdy(vW))),Vd=normalize(cameraPosition-vW);if(dot(N,Vd)<0.)N=-N;vec3 fc=fogCol(.5+(suv-.5)*uCov);
+  vec3 body=vec3(.04,.05,.07)*(.6+.4*N.z)+fc*.3*pow(1.-max(dot(N,Vd),0.),2.)+vec3(.55,.3,.6)*.2*max(-N.z,0.);                 // the city lights it from below
+  float v=vUv.y,sm=smoothstep(.16,.2,vUv.x)*smoothstep(.84,.8,vUv.x)*smoothstep(.52,.55,v)*smoothstep(.98,.95,v)*(1.-smoothstep(.715,.73,v)*smoothstep(.785,.77,v));
+  vec2 q=vec2((vUv.x-.18)*30.,(v-.52)*22.),led=fract(q*3.)-.5;float cell=smoothstep(.5,.28,max(abs(led.x),abs(led.y))),k=mod(floor(uT*.12),3.),p;
+  if(k<.5)p=smoothstep(.2,.06,abs(fract(q.x*.8-uT*.3+abs(fract(q.y*.2)-.5)*2.2)-.5));
+  else if(k<1.5)p=step(.5,fract(length(vec2(fract(q.x*.25-uT*.05)-.5,fract(q.y*.2)-.5))*5.-uT*.7));
+  else p=step(.3+.6*abs(sin(floor(q.x)*1.3+uT)),fract(q.y*.2));
+  vec3 sc=mix(vec3(1.,.15,.6),vec3(.2,.9,1.),.5+.5*sin(q.x*.25+uT*.4)),em=sc*p*cell*sm*1.05+sc*sm*.07;
+  em+=vec3(1.,.1,.05)*3.*step(.6,fract(uT*.7))*smoothstep(.975,.995,vUv.x)+vec3(1.)*2.*step(.7,fract(uT*.7+.4))*smoothstep(.025,.005,vUv.x);            // red at the tail, white at the nose, blinking
+  em+=vec3(1.,.9,.7)*.9*step(.5,fract(vUv.x*26.))*smoothstep(.735,.745,v)*smoothstep(.765,.755,v)*smoothstep(.3,.34,vUv.x)*smoothstep(.62,.58,vUv.x);   // the cabin's windows along the keel
+  float fa=exp(-Zv*.0021);gl_FragColor=vec4((mix(fc,body,fa)+em*mix(.45,1.,fa))*o,o);}`, side: THREE.DoubleSide, ...BLEND, depthTest: true, depthWrite: true }));
+      SHIP.m.frustumCulled = false; SHIP.m.renderOrder = 56.3; scene.add(SHIP.m); }
+    const shipStep = T => { SHIP.m.position.copy(SHIP.c).addScaledVector(shipAx, (T - 33) * 2.2); SHIP.m.position.z += 3 * Math.sin(T * .2); SHIP.m.updateMatrixWorld(); };
+    // ---------------------------------------------------------------- signs of moving shapes (no lettering): blades standing out from the two near rows, and a few big boards further back
+    // x, y, foot height, width, height, pattern (0 chevrons, 1 bars, 2 rings, 3 dots, 4 stripes, 5 arrows), colour (0 pink, 1 violet, 2 green, 3 amber, 4 cyan, 5 red)
+    const SIGNS = [];
+    [[51, 13, 1.8, 9, 0, 0], [53.5, 27, 2.2, 12, 5, 2], [56, 8, 1.6, 6, 3, 3], [58.5, 36, 2.4, 14, 4, 1], [61.5, 17, 1.8, 8, 2, 4], [64, 46, 2, 10, 1, 5], [68, 22, 2.2, 10, 0, 3], [70, 40, 1.8, 8, 3, 0],
+      [75, 55, 2.6, 15, 4, 4], [79, 25, 2, 10, 5, 5], [82, 12, 1.6, 7, 2, 2], [85, 34, 2.4, 12, 0, 1], [87.5, 50, 1.8, 9, 1, 3]].forEach(a => SIGNS.push([-36, ...a]));
+    [[50, 11, 1.8, 8, 4, 3], [53, 24, 2, 10, 2, 0], [56, 34, 1.6, 7, 1, 4], [60, 14, 2.2, 11, 5, 1], [66, 26, 2, 10, 0, 2], [70, 38, 1.8, 8, 3, 5], [74, 16, 2.2, 12, 4, 0], [81, 30, 2, 9, 2, 3], [86, 20, 1.8, 10, 0, 4], [88, 40, 2.2, 12, 5, 1]].forEach(a => SIGNS.push([37 - a[2], ...a]));
+    SIGNS.push([-76, 150, 60, 14, 22, 2, 1], [56, 165, 48, 12, 20, 0, 3], [-150, 230, 112, 22, 18, 4, 2], [150, 240, 98, 16, 26, 1, 0], [-62, 116, 34, 3, 16, 5, 4]);
+    const SVS = 'attribute vec4 aS;varying vec2 vUv;varying vec4 vS;void main(){vUv=uv;vS=aS;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}';
+    const PAL = 'vec3 pal(float i){return i<.5?vec3(1.,.12,.55):i<1.5?vec3(.62,.3,1.):i<2.5?vec3(.25,1.,.45):i<3.5?vec3(1.,.62,.1):i<4.5?vec3(.15,.9,1.):vec3(1.,.14,.12);}';
+    const sgeo = grow => { const P = [], uvs = [], aS = [], ix = []; SIGNS.forEach(([x, y, z, w, h, k, c], i) => { const g = grow * Math.min(w, 5), y1 = y + (grow ? .15 : 0);
+      P.push(x - g, y1, z - g, x + w + g, y1, z - g, x - g, y1, z + h + g, x + w + g, y1, z + h + g); uvs.push(0, 0, 1, 0, 0, 1, 1, 1); for (let n = 0; n < 4; n++) aS.push(rnd(i, 77), k, c, grow ? g / (w + 2 * g) : h / w); const e = i * 4; ix.push(e, e + 1, e + 2, e + 1, e + 3, e + 2); });
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uvs), 2)); g.setAttribute('aS', new THREE.BufferAttribute(new Float32Array(aS), 4)); g.setIndex(ix); return g; };
+    { // the light each one throws into the wet air round it
+      const m = new THREE.Mesh(sgeo(1.6), new THREE.ShaderMaterial({ uniforms: { ...U, ...occU }, vertexShader: SVS, fragmentShader: `varying vec2 vUv;varying vec4 vS;${COMMON}${OCC}${PAL}
+void main(){vec2 d=max(abs(vUv-.5)-(.5-vS.w),0.)/vS.w;float g=max(0.,1.-length(d));g=g*g*g;float Zv=1./gl_FragCoord.w;
+  gl_FragColor=vec4(pal(vS.z)*g*.3*hid(gl_FragCoord.xy/uRes,Zv)*exp(-Zv*.002)*(.85+.15*step(.08,h11(floor(uT*9.)+vS.x*31.))),0.);}`, side: THREE.DoubleSide, ...BLEND, depthTest: true })); m.frustumCulled = false; m.renderOrder = 56.35; scene.add(m);
+      const f = new THREE.Mesh(sgeo(0), new THREE.ShaderMaterial({ uniforms: { ...U, ...occU }, vertexShader: SVS, fragmentShader: `varying vec2 vUv;varying vec4 vS;${COMMON}${OCC}${PAL}
+void main(){vec2 suv=gl_FragCoord.xy/uRes;float Zv=1./gl_FragCoord.w,o=hid(suv,Zv);if(o<.02)discard;
+  vec2 q=vec2(vUv.x,vUv.y*vS.w);float t=uT*(.4+.5*fract(vS.x*7.3)),k=vS.y,tube=step(.5,fract(vS.x*3.7)),v=0.,p=0.,m=1.;
+  if(k<.5)v=q.y*2.4+abs(q.x-.5)*1.8+t;
+  else if(k<1.5){float row=floor(q.y*5.);p=step(q.x,.2+.7*abs(sin(row*1.7+vS.x*9.+t*2.+sin(t+row))))*step(.25,fract(q.y*5.))*step(.12,q.x);m=0.;}
+  else if(k<2.5){vec2 c=vec2(q.x-.5,fract(q.y*.8)-.5);v=length(c)*6.-t*1.5;m=step(length(c),.44);}
+  else if(k<3.5){vec2 g=q*6.,id=floor(g),f=fract(g)-.5;p=step(.45,fract(h21(id)+t*.3+id.y*.07))*smoothstep(.36,.26,length(f));m=0.;}
+  else if(k<4.5)v=(q.x+q.y)*3.-t;
+  else{float fy=fract(q.y*1.6-t);p=step(abs(q.x-.5),(1.-fy)*.4)*step(.14,fy);m=0.;}
+  vec2 led=fract(q*26.)-.5;float cell=smoothstep(.5,.28,max(abs(led.x),abs(led.y)));
+  if(m>0.){float ln=abs(fract(v)-.5);p=m*mix(step(ln,.25)*cell,smoothstep(.14,.05,ln)+.3*smoothstep(.3,.1,ln),tube);}else p*=mix(cell,1.,tube*.5);
+  float ex=min(vUv.x,1.-vUv.x),ey=min(q.y,vS.w-q.y),ed=min(ex,ey),fr=smoothstep(.035,.02,abs(ed-.05))+.25*smoothstep(.12,.0,abs(ed-.05));           // a thin tube round the edge
+  vec3 c=pal(vS.z),fc=fogCol(.5+(suv-.5)*uCov);float fl=.85+.15*step(.08,h11(floor(uT*9.)+vS.x*31.)),fa=exp(-Zv*.0045);
+  vec3 em=(c*(p*1.25+fr*1.1)+vec3(1.)*(p*tube+fr)*.35)*fl;
+  gl_FragColor=vec4((mix(fc*.55,vec3(.02,.025,.035)+c*.03,fa)+em*mix(.5,1.,fa))*o,o*.9);}`, side: THREE.DoubleSide, ...BLEND, depthTest: true })); f.frustumCulled = false; f.renderOrder = 56.4; scene.add(f); }
+    const trainStep = v11step; v11step = T => { trainStep(T); lanesStep(T); beamStep(T); shipStep(T); };
+  }
 }
 // ---------------------------------------------------------------- post: bloom, then the grade (same as the still grade)
 const comp = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W * DPR, H * DPR, { type: THREE.HalfFloatType, samples: num('aa', 0) }));          // (aa=4 would smooth the edges of the koi and the small fish, but in Chrome on this Mac half the frame then comes back black: off. The fish fade out at their own edges instead.)
@@ -656,7 +793,7 @@ function step(dt) {
     for (const tw of TOWERS) { const g = Math.hypot(tmp.x - tw[0], tmp.y - tw[1]) - tw[2]; if (g < best) { best = g; bt = tw; } }
     const dh = Math.hypot(tmp.x - bt[0], tmp.y - bt[1]) || 1, amp = sstep(Math.abs(best), 75, 20) * K.uOp.value * (K === koi ? 1 : .8);
     U.uRip.value[ri].set(bt[0] + (tmp.x - bt[0]) / dh * bt[2], bt[1] + (tmp.y - bt[1]) / dh * bt[2], tmp.z, te); U.uRipA.value[ri] = amp; }
-  if (v9step) v9step(T, cam.position);
+  if (v9step) v9step(T, cam.position); if (v11step) v11step(T);
   for (let i = 0; i < 6; i++) { koi.at(KT[i], tmp).applyMatrix4(VIEW0); U.uKL.value[i].set(tmp.x, tmp.y, tmp.z, KWt[i] * koi.uOp.value); }
 }
 const draw = () => comp.render();
