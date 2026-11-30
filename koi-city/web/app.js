@@ -11,7 +11,9 @@ let W = FILM ? +(Q.get('w') || 1920) : hostW(), H = FILM ? +(Q.get('h') || 1080)
 const num = (k, d) => Q.has(k) ? +Q.get(k) : d;
 const ZREF = 6, TPX = 1.2, TPY = 0.675;            // plate half-extent in tan units (15 mm lens on 36x20.25)
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: FILM });
-let DPR = FILM ? 1 : Math.min(devicePixelRatio, 1.5);
+// hosted, EMB.full: the host wants full HD. The picture is then never drawn with fewer than 1920 x 1080 pixels (or the screen's own, where it has fewer): a slow machine loses frames, not sharpness. 0 = no floor (the page on its own).
+const minDPR = () => EMB && EMB.full ? Math.min(devicePixelRatio, Math.max(1920 / W, 1080 / H)) : 0;
+let DPR = FILM ? 1 : Math.max(Math.min(devicePixelRatio, 1.5), minDPR());
 renderer.setPixelRatio(DPR); renderer.setSize(W, H); renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 (EMB ? EMB.el : document.body).appendChild(renderer.domElement);
 const scene = new THREE.Scene();
@@ -599,7 +601,7 @@ function frame(w, h) { const asp = w / h; tanV = .5625; tanH = tanV * asp; if (t
 frame(W, H);
 if (!EMB) addEventListener('pointermove', e => { ptr.x = e.clientX / innerWidth * 2 - 1; ptr.y = e.clientY / innerHeight * 2 - 1; });
 if (!EMB) addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); });
-const resize = () => { W = hostW(); H = hostH(); renderer.setSize(W, H); comp.setSize(W, H); U.uRes.value.set(W * DPR, H * DPR); frame(W, H); };
+const resize = () => { W = hostW(); H = hostH(); const lo = minDPR(); if (DPR < lo) { DPR = lo; renderer.setPixelRatio(DPR); comp.setPixelRatio(DPR); } renderer.setSize(W, H); comp.setSize(W, H); U.uRes.value.set(W * DPR, H * DPR); frame(W, H); };
 if (!FILM) addEventListener('resize', resize);
 const RDT = .7, TOWERS = [[16, 132, 33], [-95, 235, 27], [118, 250, 24], [-250, 420, 36], [250, 430, 32]];
 const tmp = new THREE.Vector3(), KT = [.04, .2, .38, .56, .76, 1], KWt = [1, 1, .9, .8, .6, .5];
@@ -625,7 +627,7 @@ const draw = () => comp.render();
 let pN = 0, pAcc = 0;
 const pace = raw => {
   if (document.visibilityState === 'visible' && raw < 1) { pN++; pAcc += raw; }
-  if (pN >= 30) { if (pAcc / pN > 1 / 28 && DPR > .45) { DPR = Math.max(.45, DPR * (pAcc / pN > .1 ? .6 : .8)); renderer.setPixelRatio(DPR); comp.setPixelRatio(DPR); U.uRes.value.set(W * DPR, H * DPR); } pN = 0; pAcc = 0; }
+  if (pN >= 30) { const lo = Math.max(.45, minDPR()); if (pAcc / pN > 1 / 28 && DPR > lo) { DPR = Math.max(lo, DPR * (pAcc / pN > .1 ? .6 : .8)); renderer.setPixelRatio(DPR); comp.setPixelRatio(DPR); U.uRes.value.set(W * DPR, H * DPR); } pN = 0; pAcc = 0; }
 };
 if (FILM) { window.STEP = d => { step(d); draw(); }; window.SEEK = t => { T = t - .001; step(.001); draw(); }; window.SEEK(num('t', 0)); window.READY = true; }
 else if (EMB) {

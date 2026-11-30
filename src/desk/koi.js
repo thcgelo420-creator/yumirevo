@@ -47,7 +47,7 @@ export class World {
     this.br = this.marks.querySelector('.koi-br'); this.lead = this.marks.querySelector('.koi-lead'); this.tag = this.marks.querySelector('.koi-tag');
     this.sign = sign; this.ring = ring; this.onEvent = onEvent;
     this.api = null; this.scene = null; this.missing = []; this.motion = motion;
-    this.act = 0; this.wasAct = -1; this.frames = 0; this.acc = 0; this.dirty = true;
+    this.act = 0; this.wasAct = -1; this.wake = 1; this.wasWake = -1; this.frames = 0; this.acc = 0; this.dirty = true;
     this.page = null; this.next = null; this.unit = 0; this.from = 0; this.hopT = -9; this.k = 0; this.blank = true;
     this.done = []; this.here = -1; this.ptr = { x: 0, y: 0 }; this.box = [0, 0, 0, 0]; this.tagW = 0; this.tagH = 0; this.last = '';
     onFrame((t, dt) => this.frame(t, dt));
@@ -71,7 +71,7 @@ export class World {
     if (!canDraw()) throw new Error('no WebGL');
     this.fit();
     try {
-      window.KOI_EMBED = { el: this.host, query: QUERY };
+      window.KOI_EMBED = { el: this.host, query: QUERY, full: true };      // full: never fewer than 1920 x 1080 drawn pixels
       await import(`../../${SCENE}/app.bundle.js`);
       this.api = window.KOI_EMBED.api;
     } catch (e) {
@@ -148,7 +148,7 @@ export class World {
 
   blink() { this.emit({ type: 'blink' }); }
   attach() { /* the button and the ring are placed by place(), every frame */ }
-  /** The name stays right of this x (the menu's bottom-left block), in the desk's css px. */
+  /** The name stays right of this x, in the desk's css px (nothing sets it now: the desk has no bottom-left block). */
   set keepClear(px) { if (px !== this.clear) { this.clear = px; this.room(); } }
 
   /** The name's box, four corners on screen, css px (the bracket's box is `brBox`; the button covers both and the wedge between). */
@@ -159,6 +159,7 @@ export class World {
     if (!this.api) return;
     /* still: one frame; it is drawn again only when a lamp, the name or the size changed (looked at four times a second) */
     if (this.motion === 'still' && this.frames) {
+      if (this.wake !== this.wasWake) this.place(t);          // the name comes and goes between the still frames
       this.acc += dt;
       if (this.acc < .25) return;
       dt = this.acc;
@@ -190,7 +191,9 @@ export class World {
     const h = clamp((t - this.hopT) / HOP), e = 1 - (1 - h) ** 3;
     if (h > .5 && this.next) this.write();
     const A = api.win.at(this.from), B = api.win.at(this.unit), w = A.map((v, i) => v + (B[i] - v) * e);
-    const bw = w[2] + 16 * S, bh = w[3] + 14 * S, a = this.blank ? 0 : this.k, ta = a * Math.abs(2 * h - 1);
+    /* `wake` (ui/desktop.js): the bracket and the name are only up after the mouse moved or a key was pressed; the lamps stay lit */
+    this.wasWake = this.wake;
+    const bw = w[2] + 16 * S, bh = w[3] + 14 * S, a = (this.blank ? 0 : this.k) * this.wake, ta = a * Math.abs(2 * h - 1);
     this.br.style.cssText = `width:${bw.toFixed(1)}px;height:${bh.toFixed(1)}px;transform:translate(${w[0].toFixed(1)}px,${w[1].toFixed(1)}px) translate(-50%,-50%) skewX(20deg);opacity:${a.toFixed(3)}`;
     const tx = w[0] - bw / 2 - 150 * S, ty = w[1] + 62 * S;
     this.tag.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) translate(-100%,-100%)`;
@@ -219,7 +222,7 @@ export class World {
     return {
       scene: this.scene, layers: this.api ? 1 : 0, motion: this.motion, frames: this.frames, missing: this.missing.slice(),
       lit: +this.k.toFixed(3), blank: this.blank, led: null, unit: this.unit, here: this.here, done: this.done.slice(),
-      face: this.api ? this.face() : null, br: this.brBox.slice(), tag: this.tagBox.slice(), x0: this.x0, t: this.api ? +this.api.t.toFixed(2) : null,
+      face: this.api ? this.face() : null, br: this.brBox.slice(), tag: this.tagBox.slice(), wake: this.wake, x0: this.x0, t: this.api ? +this.api.t.toFixed(2) : null,
     };
   }
 }

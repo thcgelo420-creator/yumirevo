@@ -25,6 +25,10 @@ for (const k of keys.split(',').filter(Boolean)) { await p.keyboard.press(k); aw
 if (flags.includes('--mark')) await p.evaluate(() => { for (let i = 0; i < 12; i++) window.KOI_EMBED.api.win.light(i, 1, .2, .9, 1); });
 const ptr = (flags.find(a => a.startsWith('--ptr=')) || '').slice(6);
 if (ptr) { const [fx, fy] = ptr.split(',').map(Number); await p.mouse.move(fx * +w, fy * +h); await p.waitForTimeout(3000); }
+// --rest=S: leave the desk alone for S seconds first (the switch and the lesson's name fade away); --nudge: then move the mouse a little and wait 0.8 s (they come up)
+const rest = +((flags.find(a => a.startsWith('--rest=')) || '').slice(7) || 0);
+if (rest) await p.waitForTimeout(rest * 1000);
+if (flags.includes('--nudge')) { await p.mouse.move(+w * .42, +h * .4); await p.mouse.move(+w * .44, +h * .42, { steps: 4 }); await p.waitForTimeout(800); }
 await p.waitForTimeout(600); await p.screenshot({ path: out });
 const d = await p.evaluate(() => window.ossuary.desk());
-console.log(JSON.stringify({ upMs: up, page: d.page && d.page.say, world: d.world, errs: errs.filter(e => !/favicon|404/.test(e)).slice(0, 4) })); await b.close();
+console.log(JSON.stringify({ upMs: up, name: d.name, menu: d.menu.k, page: d.page && d.page.say, world: d.world, errs: errs.filter(e => !/favicon|404/.test(e)).slice(0, 4) })); await b.close();
