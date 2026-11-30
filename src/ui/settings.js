@@ -229,7 +229,7 @@ function paint() {
            Nothing on this site runs Luau: every script goes into your own Roblox Studio.</p>
         <p>No build step, no framework, no tracking. Your progress lives in this
            browser only (<code>${'localStorage'}</code> key <code>ossuary-1</code>, the name it had before MIMEI) — it is never sent anywhere. Export keeps a copy as a file you can bring back.</p>
-        <p>The desk’s city, its sign and its sound are drawn in the browser from the pictures in <code>assets/crane/</code>. Behind these windows is the koi city, out of focus (<code>assets/koi/</code>). M PLUS 1 Code, Inter and IBM Plex Mono are under the SIL Open Font License (<code>assets/fonts/</code>).</p>
+        <p>The desk is the koi city, drawn live in the browser from the layers in <code>assets/koi/</code>; each unit of the course is one of its windows. The same city, out of focus, is behind these windows. The sound is made in the browser too. M PLUS 1 Code, Inter and IBM Plex Mono are under the SIL Open Font License (<code>assets/fonts/</code>).</p>
         <p>The course text lives in <code>content/*.md</code>; the machine reads it at startup.</p>
       </section>
     </div>`;

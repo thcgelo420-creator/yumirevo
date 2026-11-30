@@ -11,10 +11,17 @@
   workspace 4 became four tiles; the lesson page draws its number as cells,
   its facts, step rules and a map tile. The older entries below describe the
   layers underneath, which still load.
-- **Not done yet:** the desk (workspace 1) is still the crane city. The koi
-  city desk with one lit window per unit is the next build
-  (`koi-city/STATE.md`), and its opening transition is still to be found with
-  the owner.
+- **The koi desk (30 Nov):** workspace 1 is now the koi city, live
+  (`src/desk/koi.js`, scene files in `assets/koi/scene/`, copied by
+  `tools/koidesk.py` from `koi-city/web`). Each unit is a window on the near
+  building at the right: finished units burn cold, the unit you are in is the
+  warm lamp, a bracket marks the unit of the lesson shown and its name stands
+  beside it. The bracket and the name are the real button `#cr-sign`. See
+  "The koi desk" in §6 and DESIGN.md §4.
+- **Not done yet:** the way into a lesson is a plain short fade; the real
+  opening transition is still to be found with the owner. Night, Late and Ice
+  all show the same dark city; the snowy city is a later round. The old crane
+  desk's code and pictures are still in the repo but nothing loads them.
 - Workspaces 3 and 4 are **the cab** (`moodboard/v9-cab/BUILD.md`): the
   manual, the terminal, the files and settings on panes of glass over the
   desk's city, out of focus, in tonight's scene. Night and Late are dark,
@@ -36,9 +43,10 @@
 - **No XP and no ranks** anywhere on screen. Progress is checkpoints reached
   (210 in the course): in the lesson's outline, in the goals window, in
   settings and in the bar.
-- Workspace 1 is the **crane desk** from `moodboard/v7-crane`: the view from
-  a tower crane over a city at night, an LED sign on the hook naming your
-  lesson, and a menu that comes up with the mouse. The four-panel desk (Now,
+- Workspace 1 was the **crane desk** from `moodboard/v7-crane` until 30 Nov
+  (a view from a tower crane, an LED sign on the hook); it is the koi desk
+  now, with the same corner clock and the same menu that comes up with the
+  mouse. The four-panel desk (Now,
   Today, Queue, the flock), the WebGL black hole and three.js are gone.
 - **Ossuary is now MIMEI** (未明, the hour before dawn) everywhere you can
   see. The internals keep their old names on purpose, so nothing saved is
@@ -78,12 +86,13 @@ agreed on 5 Nov 2026, and `moodboard/v10-study/BUILD.md` has the lessons'
     as words in `#bar-task`, the readouts). There is no rail.
   - settings has a scene control (`#set-scene-night`, `#set-scene-ice`).
 - **The desk** (DESIGN.md §4):
-  - the picture: `src/desk/*.js` + `assets/crane/` (WebP, only the scene on
-    screen loads). Night (drizzle) is the default, Late (low cloud) takes over
-    by itself from 01:30 to 05:00, Ice (snow) is picked in the menu.
-  - the sign is a real `<button id="cr-sign">`: `←`/`→` flip through every
-    written lesson, `Enter` or a click leaps into the city and opens it on
-    workspace 2 (a short fade under reduced motion), `m` opens its manual.
+  - the picture: `src/desk/koi.js` + `assets/koi/scene/` (one WebGL canvas,
+    4.7 MB, loaded the first time the desk is seen). The same city in every
+    scene; the corner says drizzle, low cloud (01:30 to 05:00) or cold rain
+    (Ice).
+  - the lesson's button is a real `<button id="cr-sign">` over the bracket
+    and the name: `←`/`→` go through every written lesson, `Enter` or a click
+    opens it on workspace 2 with a short fade, `m` opens its manual.
   - the menu (mouse, `Esc` pins it, `Tab`): workspaces, **tonight** (study
     time against the goal), the week, revisit and older-copy notes, sound,
     Night/Ice, motion, `all settings →`.
@@ -135,7 +144,7 @@ loop.
 | a predict question | a **probe** |
 | a folded solution | `solution.lua` |
 | progress | **checkpoints** reached (210 in the course); tonight's study time and the week |
-| the desktop | the **desk**: a crane over a city at night |
+| the desktop | the **desk**: the koi city, each unit a lit window |
 
 The whole course is real content in `content/*.md`, merged into
 `src/data/course.js` (52 written lessons in 12 units).
@@ -243,7 +252,9 @@ src/core/
   ambience.js, sound.js    the city at night + soft clicks, made in the browser
   wm.js                    tiling window manager (workspace 1 keeps no windows)
   effects.js, keys.js, journal.js, rice.js, walls.js, md.js, find.js
-src/desk/                  the desk's picture (ported from proto/crane)
+src/desk/                  the desk's picture
+  koi.js                   the koi city, live: the unit windows, the bracket and the name
+                           (the files below it marked 'crane' are the old desk, not loaded)
   world.js                 stacks the layers; loads one scene's WebP
   scenes.js                Night / Late / Ice, the weather words, the grade
   stage.js                 the plate's cover-fit, the camera, the hook's sway
@@ -314,7 +325,7 @@ it; if you replace a picture, keep the file name and the pixel size.
 
 From `DESIGN.md`:
 
-- **One look.** The desk is the city from the crane's hook; the lessons (the
+- **One look.** The desk is the koi city; the lessons (the
   study) and the manual and settings (the cab) are panes
   of glass over the same city, out of focus. Night and Late dark, Ice light,
   warm light only at the lamp. No theme picker, no wall picker, no accent
@@ -326,7 +337,7 @@ From `DESIGN.md`:
   otherwise: the weather word names the picture (not a forecast), and the
   ambience is made in the browser.
 - **Content is truth.** Never edit `content/*.md` to fit the design.
-- **The desk is the first screen**: the crane, the sign, the corner clock and
+- **The desk is the first screen**: the koi city, its unit windows, the corner clock and
   a menu that comes with the mouse. No bar, no windows, no panels on it. It
   fits without scrolling from 1280×800 to 1920×1080.
 - **A lesson is the study**: one at a time on one pane of glass under the
@@ -493,7 +504,50 @@ What it looks like is in DESIGN.md §2–§3 and §5; why, in
   JPEG stays in `assets/`), the terminal's PETSCII mark, the old peek wording
   ("wallpaper only" is "the city only").
 
-### The crane desk (workspace 1)
+### The koi desk (workspace 1)
+
+What it does is in DESIGN.md §4. How it hangs together:
+
+- **The scene is made elsewhere.** `koi-city/` holds the scene's source
+  (`web/app.js`), its notes (`STATE.md`) and its checks (`./verify.sh`).
+  `python3 tools/koidesk.py` copies the bundle and the V10 layers to
+  `assets/koi/scene/`; run it again after the scene changes. The site never
+  loads from `koi-city/`.
+- **Hosting.** `koi.js` sets `window.KOI_EMBED = { el, query }` and imports
+  the bundle; the scene then draws into `el`, takes no keys or pointer of its
+  own and hands back `KOI_EMBED.api` (`step`, `seek`, `resize`, `ptr`,
+  `win`). `koi.js` steps it from the desk clock, so a desk nobody is looking
+  at costs nothing.
+- **Same interface as the crane view.** `koi.js` exports `World` with what
+  `ui/desktop.js` used before (`start`, `setScene`, `setMotion`, `show`,
+  `blink`, `face`, `keepClear`, `act`, `blank`, `scene`, `missing`,
+  `report`), plus `units(done, here)` for the lamps. `show()` takes the page
+  from `desk/pages.js`, whose `tag` says which unit, the title and the facts.
+- **The windows** are `WINP` in `koi.js`: twelve rectangles in the near
+  plate's own pixels (`assets/koi/scene/near.webp`). The scene relights the
+  plate inside them, and `api.win.at(i)` says where each is on screen, so the
+  bracket, the name, the button and the focus ring follow the leaning view.
+  To check them: `cd koi-city/web && node desk_site_shot.mjs "" out.png 1920
+  1080 "" --mark` lights all twelve magenta.
+- **Fit.** `fit()` keeps the scene at least 16:10 wide and right-aligned;
+  `room()` wraps a long name before it reaches the menu's bottom-left block.
+  `node desk_meet.mjs` (same folder) measures the bracket and the name
+  against the menu and the screen edges at the six test sizes, with the view
+  leaning to each corner.
+- **Still** is one frame (`seek(33)`), drawn again only when a lamp, the name
+  or the size changes. **Calm** is half the speed and half the lean.
+- **Without WebGL** (or with a file missing) `start()` throws, the desk gets
+  `.no-world`: `assets/koi/city-v10.webp` as a picture and the plain button.
+- **Opening** is `desk/leap.js` with motion forced to `still`: the plain
+  fade. The tip-and-fall of the crane desk is not used.
+
+### The crane desk (workspace 1, replaced by the koi desk on 30 Nov)
+
+The crane view's files are still here and nothing loads them
+(`src/desk/world.js`, `stage.js`, `atmos.js`, `weather.js`, `life.js`,
+`roads.js`, `led.js`, `ledfont.js`, the plates in `assets/crane/`). The
+start-up, the clock, the menu, tonight and the sound described below are
+unchanged and still true.
 
 What it does is in DESIGN.md §4. How it hangs together:
 

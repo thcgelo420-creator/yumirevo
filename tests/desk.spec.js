@@ -1,9 +1,9 @@
-/* Workspace 1, the MIMEI desk: the city at night from the top of a crane, and
-   an LED sign on the hook that says where you are in the course. The sign is a
-   real button (Enter or a click opens its lesson with the leap; ← and → flip it
-   through every lesson), the corners are three quiet lines and a menu that
-   comes up with the mouse, Esc or Tab. Everything here is read from the real
-   course and the real progress; nothing on the sign is typed in. */
+/* Workspace 1, the MIMEI desk: the koi city, live (desk/koi.js), where every unit of
+   the course is a window. "The sign" in these tests is the lesson's button: the
+   bracket of light on a unit's window and the name beside it (#cr-sign). Enter or a
+   click opens its lesson; ← and → go through every lesson. The corners are three
+   quiet lines and a menu that comes up with the mouse, Esc or Tab. Everything here
+   is read from the real course and the real progress; nothing on it is typed in. */
 import { test, expect, boot, key, activeWs } from './helpers.js';
 
 const desk = page => page.evaluate(() => window.ossuary.desk());
@@ -47,7 +47,7 @@ test.describe('the desk', () => {
     const now = await page.evaluate(() => { const d = new Date(); return { hm: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` }; });
     await expect(page.locator('.cr-clock')).toHaveText(/^\d\d:\d\d$/);
     expect(Math.abs(parseInt((await page.locator('.cr-clock').textContent()).replace(':', ''), 10) - parseInt(now.hm.replace(':', ''), 10)) % 2400).toBeLessThanOrEqual(1);
-    await expect(page.locator('.cr-wxw')).toHaveText(/^(drizzle|low cloud|snow)$/);
+    await expect(page.locator('.cr-wxw')).toHaveText(/^(drizzle|low cloud|cold rain)$/);
     await expect(page.locator('.cr-date')).toHaveText(/^(sun|mon|tue|wed|thu|fri|sat) · \d\d · [a-z]{3}$/);
 
     /* a stranger's line, counted from the course */
@@ -207,14 +207,14 @@ test.describe('the desk', () => {
     await expect(page.locator('#desk .tog [data-t="ice"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#desk')).toHaveClass(/\bice\b/);
     await expect.poll(async () => (await desk(page)).world.scene, { timeout: 4000 }).toBe('ice');
-    await expect(page.locator('.cr-wxw')).toHaveText('snow');
+    await expect(page.locator('.cr-wxw')).toHaveText('cold rain');
     expect(await page.evaluate(() => window.ossuary.state.scene)).toBe('ice');
     await page.reload();
     await page.waitForFunction(() => window.ossuary && !document.body.classList.contains('booting'));
     await up(page);
     expect((await desk(page)).scene).toBe('ice');
     await expect(page.locator('#desk')).toHaveClass(/\bice\b/);
-    await expect(page.locator('.cr-mark')).toHaveAttribute('src', /mark-slate/);
+    await expect(page.locator('.cr-mark')).toHaveAttribute('src', /mark-snow/);     // the koi city is dark in every scene, so the mark stays light
     /* the workspace buttons */
     await key(page, 'Escape');
     await page.locator('#cr-menu .ws [data-ws="4"]').click();

@@ -26,7 +26,7 @@ that loop.
 | a folded solution | `cat solution.lua` |
 | progress | **checkpoints** reached (210 in the course), nothing else: no XP, no ranks; tonight's study time and the week |
 | finishing a unit | a chime in the journal: `[ OK ] unit-03 done` |
-| the desktop | the **desk**: a crane over a city at night, its sign naming your lesson |
+| the desktop | the **desk**: the koi city, live, where each unit of the course is a lit window |
 
 Copy is **plain English** ("Begin", "Resume", "course index"). The Linux
 flavour lives in the chrome, the terminal, tooltips and the man pages. A
@@ -147,7 +147,7 @@ accent colour. The only warm light is the lamp (`#ffb46b`), and it marks
   width. The bar's words, the apps button (`#mod-apps`: the launcher's
   windows mode), the launcher (`Alt+Enter`) and the keys reach every window.
 - **Workspaces:**
-  1. *desk*: the crane over the city, §4. It holds no windows.
+  1. *desk*: the koi city, §4. It holds no windows.
   2. *lessons*: the study, one lesson at a time (§5); the goals/journal
      window floats over it.
   3. *manual*: the cheatsheet at full width; the terminal and the file
@@ -170,22 +170,25 @@ accent colour. The only warm light is the lamp (`#ffb46b`), and it marks
 
 ## 4. The desk (workspace 1)
 
-The first screen is a view from a tower crane over a city at night. A sign
-hangs from the hook and names your lesson in LED letters. It is the whole
-screen: no bar, no windows. A menu comes up with the mouse. The
-build plan and the agreed decisions are in `moodboard/v7-crane/BUILD.md`.
+The first screen is the koi city, live: round screen towers in the rain, a
+big wet koi swimming between them, a shoal of small koi of light, a dancer
+and a willow thrown on the mist. The city is the course: each unit is one
+window on the near building at the right. It is the whole screen: no bar,
+no windows. A menu comes up with the mouse. How the scene is made and
+checked is in `koi-city/STATE.md`.
 
 ```
                                                          drizzle
                                                           23:47
                                                        THU 05 NOV
-        ┌──────────────────────────┐        52 stops · about 17 hours · you type
-        │ SET UP · 1.0             │        every script in your own Roblox Studio
-        │ Set up Roblox Studio     │        (Windows or Mac)        ← fresh save only
-        │ 4 CHECKPOINTS            │
-        │ ▶ BEGIN · 10 MIN         │   ← the sign: a real button
-        └──────────────────────────┘
-  (the city: plate, rain on the glass, traffic, the hook and the sign sway)
+                                            52 stops · about 17 hours · you type
+            (the koi city, live)            every script in your own Roblox Studio
+                                            (Windows or Mac)        ← fresh save only
+                                                        ▫ ▫ ▫   X  XI  XII
+                                                        ▫ ▫ ▫   VII VIII IX
+                       Comparing values                 ▫ ▫     V   VI
+     III · DECISIONS · 3.1 · 4 CHECKPOINTS · BEGIN ─── ⌜▪⌟▫     III IV    ← the bracket and
+                                                        ▪ ▪     I   II      the name: a real button
 
  menu (comes up with the mouse, Esc pins it):
  ┌ 未 MIMEI  01 desk 02 03 04 ┐                                   
@@ -193,29 +196,39 @@ build plan and the agreed decisions are in `moodboard/v7-crane/BUILD.md`.
  3 to revisit · older copy kept · settings          ♪  ☾ ❄  ⚙  esc · hide
 ```
 
-- **The picture** (`src/desk/`): `world.js` stacks the layers from
-  `assets/crane/` (WebP, only the scene on screen is loaded): the city plate,
-  traffic and window life on a canvas, rain or snow behind and in front of
-  the glass, the hook and the sign, and a colour grade. Three scenes
-  (`scenes.js`), each with one weather word in the corner:
-  - **Night** (`drizzle`): the default.
-  - **Late** (`low cloud`): Night turns into it by itself between 01:30 and
-    05:00, the 3 a.m. city.
-  - **Ice** (`snow`): the light scene, chosen in the menu. Night/Ice is
-    remembered (`state.scene`).
-- **The sign** (`pages.js`, `led.js`): four rows of LED text read from the
-  real course and progress: the unit and stop, the title, the checkpoints,
-  and the action (`▶ BEGIN · 10 MIN`, `▶ RESUME …`, `REVIEW`). The first time
-  you come back after finishing a unit it says `UNIT III` / complete, once
-  (`state.unitsSeen`). It is a real `<button id="cr-sign">` clipped to the
-  sign's shape, with the same words as text for screen readers and a ring on
-  keyboard focus.
-  - `←`/`→` flip it through every written lesson, in course order, wrapping.
-    A screen reader hears the new page.
-  - `Enter` or a click opens the lesson with the **leap**: the view tips down
-    and falls into the city (about 1.5 s), then workspace 2 opens on the
-    lesson. Under reduced motion it is a short fade.
-  - `m` opens the manual for the lesson on the sign.
+- **The picture** (`src/desk/koi.js`): the scene from `koi-city/web`, copied
+  to `assets/koi/scene/` by `tools/koidesk.py` (the bundle and the V10
+  layers, 4.7 MB, loaded the first time the desk is seen). It draws into the
+  desk and runs on the desk clock. The view leans with the pointer.
+  - Night, Late and Ice all show this one dark city for now; the snowy city
+    is a later round. The corner's weather word is `drizzle`, `low cloud`
+    (01:30 to 05:00) or `cold rain` (Ice). Night/Ice is remembered
+    (`state.scene`) and still changes workspaces 2 to 4. The desk keeps its
+    light ink in Ice (the light-ground rules wait behind `#desk.ice.snow`).
+  - Narrower than 16:10 the left of the city is cropped, so the windows keep
+    their place from the right edge.
+- **The windows** (`koi.js`, `WINP`): twelve, one per unit, climbing from
+  the street (2, 2, 2, 3, 3 to a floor). A finished unit's window burns
+  cold, the unit you are in is the one warm lamp (`#ffb46b`), the rest are
+  left as the city has them. The scene lights them itself, so the light
+  stays on the wall when the view leans.
+- **The lesson's button** (`pages.js` gives the words): a four-corner
+  bracket of light on the unit of the lesson shown, and beside it, on a fine
+  line, the lesson's title and its facts on one line: the unit, the number,
+  the checkpoints, `begin` / `resume` / `review` and the minutes. The first
+  time you come back after finishing a unit it says `Unit III complete`,
+  once (`state.unitsSeen`). The bracket and the name are one real
+  `<button id="cr-sign">`, with the same words as a sentence for screen
+  readers and a ring on keyboard focus; under the pointer or the keyboard
+  the bracket takes the lamp's colour.
+  - `←`/`→` go through every written lesson, in course order, wrapping. The
+    name changes; the bracket hops only when the unit changes. A screen
+    reader hears the new page.
+  - `Enter` or a click opens the lesson with a short fade through black,
+    then workspace 2 opens on the lesson. The real way into the city is
+    still to be designed with the owner.
+  - `m` opens the manual for the lesson shown.
+  - A long title wraps instead of reaching the menu's bottom-left block.
 - **The corner** (top right): the weather word, the real clock and date, and
   on a fresh save one line counted from the course (never typed in):
   `52 stops · about 17 hours · you type every script in your own Roblox
@@ -237,16 +250,15 @@ build plan and the agreed decisions are in `moodboard/v7-crane/BUILD.md`.
   tabs open only the one used last counts. The seconds are progress: export
   and import carry them.
 - **Motion** is the effects setting seen from the desk: Full is fx 2–3, Calm
-  is fx 1, Still is fx 0. Picking one in the menu sets the effects to
+  is fx 1 (half the speed and half the lean), Still is fx 0 (one frame). Picking one in the menu sets the effects to
   full/minimal/static. Reduced motion is always Still, and the menu says why.
 - **Sound** (`src/core/ambience.js`, `sound.js`): the city at night and soft
   clicks, made in the browser (no audio files). It starts on for everyone
   since MIMEI; the browser still waits for the first click or key. It plays
-  at full level on the desk and at half on every other workspace, where the
-  sign's hum stops.
+  at full level on the desk and at half on every other workspace.
 - **Start-up** (`src/ui/boot.js`): a black screen while the first picture
   and the fonts load (never more than 2.5 s), then the desk fades in and the
-  sign powers on. Any key or click lifts the dark at once, and that key does
+  bracket and the name come up. Any key or click lifts the dark at once, and that key does
   nothing else. A link to a lesson does not wait for the city: the city loads
   the first time the desk is actually shown. `?noboot` skips the start-up.
 - **Pins** for screenshots and films: `?time=23:47` fixes the clock and the
@@ -254,8 +266,9 @@ build plan and the agreed decisions are in `moodboard/v7-crane/BUILD.md`.
   `?fx=0..3` pins the motion.
 - **Lifecycle.** The desk draws only on workspace 1 with the tab shown; on
   every other workspace, and in a hidden tab, it holds. If the city cannot
-  load, the desk says so in the journal and the sign becomes a plain text
-  button (`.no-world`); the menu still works.
+  load (no WebGL, a missing file), the desk says so in the journal and shows
+  one frame of it as a picture (`assets/koi/city-v10.webp`) behind a plain
+  text button (`.no-world`); the menu still works.
 - **Fit.** Nothing meets or clips at 1280×800, 1366×768, 1440×900,
   1600×1000, 1920×1080 or 900×700; below 760px wide the bottom-right corner
   stacks under the clock. Phones and tablets are not a target; small screens
@@ -416,10 +429,10 @@ build plan and the agreed decisions are in `moodboard/v7-crane/BUILD.md`.
   and statically in `tools/lint_css.py` (the Night `:root`). The desk's text sits on a dark city (a soft dark halo
   behind the clock; dark ink on a light halo in Ice), and every desk text is
   11px or more.
-- On the desk the sign is a real button whose text is the sign's words as
-  one sentence ("Begin 1.0, Set up Roblox Studio. Unit I, Set up: not
+- On the desk the lesson's button (the bracket and the name, §4) is a real
+  button whose text is its words as one sentence ("Begin 1.0, Set up Roblox Studio. Unit I, Set up: not
   started, 4 checkpoints, about 10 minutes."), with a hint that names the
-  keys. A flip is announced. The menu's controls are real buttons (the gear
+  keys. A change of lesson is announced. The menu's controls are real buttons (the gear
   has `aria-expanded`; sound and the scene are `aria-pressed`), and the menu
   shows whenever focus is in it. The picture is `aria-hidden`; tonight's bar
   and the week are `role="img"` with a label that says the numbers.
@@ -435,10 +448,10 @@ build plan and the agreed decisions are in `moodboard/v7-crane/BUILD.md`.
   violations.
 - `prefers-reduced-motion` forces effects level 0: no rain, parallax, typing
   or window transitions.
-  - The desk is Still: no rain, traffic or sway, the sign changes in place,
-    and the gear's popover says why.
-  - Opening a lesson from the sign is a short fade instead of the leap.
-- The leap announces "Opening 1.0 …" in the live region as it starts. Its
+  - The desk is Still: the koi city is one frame, the bracket and the name
+    change in place, and the gear's popover says why.
+  - Opening a lesson from the desk is a short fade at every motion setting.
+- Opening announces "Opening 1.0 …" in the live region as it starts. Its
   overlay is `aria-hidden`; focus lands in the lesson as with any other open.
 
 ## 7. Keyboard (Alt is Super)
@@ -458,9 +471,9 @@ build plan and the agreed decisions are in `moodboard/v7-crane/BUILD.md`.
 | `Alt+Shift+R` | rain on or off |
 | `[` `]` | previous / next lesson (one lesson at a time) |
 | `/` | search the course |
-| `←` `→` | on the desk: the other lessons on the sign |
-| `Enter` | on the desk: open the lesson on the sign |
-| `m` | the manual page for the lesson on the sign |
+| `←` `→` | on the desk: the other lessons |
+| `Enter` | on the desk: open the lesson shown |
+| `m` | the manual page for the lesson shown |
 | `q` | close the man page (inside it) |
 | `Esc` | leave overlays, unmaximise; on the desk, pin or hide the menu; in a lesson, bring the menu up or put it away |
 | `?` | keys, via the launcher |
@@ -481,8 +494,9 @@ always wins.
   covers that first load and never waits more than 2.5 s. A link to a lesson
   loads none of it until the desk is shown.
 - The desk draws only while it is on screen: another workspace or a hidden
-  tab holds every loop. The weather and traffic canvases are sized to the
-  window; the sign's LED text is drawn once per page, not per frame.
+  tab holds every loop. The koi city is one WebGL canvas; if the machine
+  cannot hold about 30 frames a second it draws fewer pixels instead of
+  stuttering, and Still draws one frame.
 - Effects sit behind `data-fx` and a **watchdog**: if frame time stays over
   26ms, the machine drops a level and says so in the journal. Levels:
   `3` everything · `2` no blur/parallax · `1` no scanline/grain/glitch/rain ·
@@ -516,8 +530,11 @@ styles/*.css          fonts → tokens → chrome → content → effects
 assets/fonts/         self-hosted WOFF2 faces + OFL licences
 assets/walls/         city-night / city-late / city-ice.webp + @320 thumbs: the desk's
                       koi city, out of focus (made by tools/assets.py + tools/koiwall.py from assets/koi/)
-assets/crane/         the desk: city plates, hook, glass and sky masks per scene,
-                      the 未 mark (snow / slate) and the 256px icon
+assets/koi/           the desk: scene/ (the live koi city: bundle + V10 layers, copied by
+                      tools/koidesk.py from koi-city/web) and city-v10.webp (one frame:
+                      the fallback, and the source of the soft cities)
+assets/crane/         the 未 mark (snow / slate) and the 256px icon; the old crane desk's
+                      plates (no longer loaded)
 src/data/course.js    GROUPS LESSONS GOALS TASKS PREDICTS (+ /*@@*/ markers)
 src/data/walls.js     generated by tools/assets.py (the three soft cities)
 src/core/*.js         state, rice (one look), walls, md, wm, keys, effects,
@@ -530,16 +547,18 @@ src/ui/*.js           bar, cab (the scene and the wall on 3–4), window (kit + 
                       session (the lesson itself: body, place, scripts, ticks),
                       margins (the weather around the glass) and drift (the
                       city's traffic behind the glass on 2–4)
-src/desk/*.js         the desk's picture: world (layers), scenes, stage, atmos,
-                      weather, life, roads, led + ledfont + pages (the sign),
-                      leap, clock
+src/desk/*.js         the desk: koi (the live city, the unit windows, the bracket and
+                      the name), pages (the words), scenes, leap (the fade), clock;
+                      world, stage, atmos, weather, life, roads, led + ledfont are the
+                      old crane desk (kept, not loaded)
 src/main.js           boot the machine + the `window.ossuary` test surface
 content/*.md          the course, untouched by design work
 tools/                content/asset pipelines, lint, probe, browser check,
                       screenshot + contact-sheet pipeline
 tests/                Playwright: shell, desk, wm, course, lesson, man,
                       wallpaper (look + wall + settings), goals, a11y, perf, visual
-moodboard/v7-crane/   the desk's brief and build plan (BRIEF.md, BUILD.md)
+moodboard/v7-crane/   the old crane desk's brief and build plan (BRIEF.md, BUILD.md)
+koi-city/             where the koi city is made and checked (STATE.md, verify.sh)
 moodboard/v8-climb/   the climb's decisions (retired in v10), mast photos, prototype CSS
 moodboard/v9-cab/     the cab's decisions (BUILD.md) and its stills
 moodboard/v10-study/  the study's decisions (BUILD.md) and its stills
@@ -600,7 +619,7 @@ python3 tools/shots.py                   # each workspace + contact sheet
     too), stack mode and the terminal's fit at phone width.
   - `desk`: a fresh save (Begin 1.0, the corner read from the course and the
     clock); the city loads on sight and holds off the desk; `←`/`→` flip and
-    wrap and are announced; Enter and a click open with the leap; reduced
+    wrap and are announced; Enter and a click open with the fade; reduced
     motion is Still with a short fade; the menu with the mouse, `Esc` and
     `Tab`; Night/Ice remembered; the late plate and `?time=`; motion is the
     effects setting; a finished unit says COMPLETE once; the move to MIMEI and
@@ -643,8 +662,8 @@ python3 tools/shots.py                   # each workspace + contact sheet
   - `state`, `progress()`, `cps()` (checkpoints reached; `xp()` is kept for
     old tools and nothing shows it), `fx()`;
   - `wm.*` (rects/activeWs/windowsOn/open/flush);
-  - `wall.current()` and `desk()` (what the sign says, the menu, and whether
-    the city is up, held or leaping); `nights()` (tonight and the week);
+  - `wall.current()` and `desk()` (the lesson shown, the menu, whether the
+    city is up, held or opening, and where the bracket and the name are); `nights()` (tonight and the week);
   - `study()` (the study: the scripts, the drawer and its mode, the outline,
     scene, motion, geometry and weather), `drift()` (whether the traffic
     runs, its frame rate and lights), `lesson()`, `rice.*` (the one-entry
@@ -665,7 +684,7 @@ python3 tools/shots.py                   # each workspace + contact sheet
 2. One look, one contract. Do not add a theme picker, a wall picker, a rice
    stylesheet or an accent colour. One voice (§2): Inter and IBM Plex Mono,
    white and city blue at Night and Late, slate in Ice, warm light only at
-   the lamp. The desk is the crane picture (§4), the lessons are the study
+   the lamp. The desk is the koi city (§4), the lessons are the study
    (§5), and the manual and settings are the cab (§3).
 3. No fake data. If the course, the clock or the learner has not produced a
    number, the UI does not show one. The desk's weather word names the
@@ -676,9 +695,9 @@ python3 tools/shots.py                   # each workspace + contact sheet
    `tools/merge_parts.py`: the `const` names and `/*@@*/` markers stay.
 6. Every visual change lands with a test or a probe number. A look change also
    lands with fresh baselines — after reading the new pixels, never before.
-7. The first screen is the desk: the crane, the sign, the corner clock and a
-   menu that comes with the mouse, with no bar and no windows on it. It fits
+7. The first screen is the desk: the koi city, its unit windows, the corner
+   clock and a menu that comes with the mouse, with no bar and no windows on it. It fits
    without scrolling from 1280×800 to 1920×1080. Do not add panels, a second
-   dashboard or duplicate counts; the sign names one lesson at a time.
+   dashboard or duplicate counts; the desk names one lesson at a time.
 8. Rain stays off by default. The settings switch and `Alt+Shift+R` remain
    available.

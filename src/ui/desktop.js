@@ -1,25 +1,27 @@
 /* ════════════════════════════════════════════════════════════════════════════
    MIMEI · UI/DESKTOP
-   Workspace 1 is the desk: the city at night from the top of a crane, and
-   an old LED sign hanging off the hook that says where you are in the
-   course. The picture is the whole screen; the words are three quiet lines
-   in the top-right corner (the weather, the clock, the date) and a menu
-   that only comes up when the mouse moves (or Esc, or Tab) and goes again.
+   Workspace 1 is the desk: the koi city, live, and the city is the course.
+   Each unit is a window on the near building at the right; the lesson the
+   desk is about is named beside its unit's window. The picture is the whole
+   screen; the words are three quiet lines in the top-right corner (the
+   weather, the clock, the date) and a menu that only comes up when the
+   mouse moves (or Esc, or Tab) and goes again.
 
-     · the sign shows the lesson you are in, or the first one you have not
-       finished: RESUME / BEGIN / REVIEW with its checkpoints and minutes.
-       The first time you come back after finishing a unit it says COMPLETE.
-       ← and → flip it through every lesson; Enter or a click opens the one
-       it shows (the leap, desk/leap.js). The sign is a real button: its
-       words are the same as text for a screen reader, and a flip is read out.
+     · a finished unit's window burns cold, the unit you are in is the one
+       warm lamp. A bracket of light marks the unit of the lesson shown: the
+       one you are in, or the first you have not finished, with its title
+       and its facts (unit, number, checkpoints, begin / resume / review,
+       minutes). The first time you come back after finishing a unit it
+       says so. ← and → go through every lesson; Enter or a click opens the
+       one shown. The bracket and the name are one real button (#cr-sign):
+       its words are text for a screen reader, and a change is read out.
      · the menu: the 未 mark and workspaces 01–04; tonight's goal and the
        study nights of the week (core/nights.js); sound, Night or Ice, and
        the motion setting (Full / Calm / Still is the site's effects setting:
        one switch, not two).
-     · the pictures and the moving parts (desk/world.js) load the first time
-       the desk is seen, and the desk clock holds whenever it is not on
-       screen. Every fade here runs on that clock, so a film of the desk
-       (?manual) is frame-exact.
+     · the scene (desk/koi.js) loads the first time the desk is seen, and
+       the desk clock holds whenever it is not on screen. Every fade here
+       runs on that clock, so a film of the desk (?manual) is frame-exact.
    ════════════════════════════════════════════════════════════════════════════ */
 
 import { lessonById, writtenLessons } from '../data/course.js';
@@ -35,7 +37,7 @@ import { currentLessonId, openLesson } from './session.js';
 import { openMan } from './man.js';
 import { clock, clamp, ease, onFrame, startClock, stopClock, tween, wait } from '../desk/clock.js';
 import { completePage, finishedUnits, lessonPage, unitIndex } from '../desk/pages.js';
-import { SCENES, sceneFor } from '../desk/scenes.js';
+import { sceneFor } from '../desk/scenes.js';
 import { leap } from '../desk/leap.js';
 
 let desk = null, els = {};
@@ -112,6 +114,8 @@ const WS = [
   { n: 3, name: 'manual' },
   { n: 4, name: 'settings' },
 ];
+/* the corner's weather word: it rains on the koi city in every scene */
+const WX = { night: 'drizzle', late: 'low cloud', ice: 'cold rain' };
 const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -179,7 +183,7 @@ function skeleton() {
 
 /* ── painting the words ───────────────────────────────────────────────────── */
 function paintHud(d = now()) {
-  els.wx.textContent = SCENES[sceneNow()].wx;
+  els.wx.textContent = WX[sceneNow()];
   els.clock.textContent = `${p2(d.getHours())}:${p2(d.getMinutes())}`;
   els.date.textContent = `${DAYS[d.getDay()]} · ${p2(d.getDate())} · ${MON[d.getMonth()]}`;
 }

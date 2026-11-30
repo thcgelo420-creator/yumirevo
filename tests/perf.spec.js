@@ -24,7 +24,7 @@ test.describe('cold start', () => {
   test('the start-up is a short dark: it waits for the city, never long, and any key lifts it', async ({ page, errors }) => {
     /* the pictures of the city are held back, so the dark has something to wait for */
     let hold = true;
-    await page.route(/\/assets\/crane\/.*\.webp$/, async r => {
+    await page.route(/\/assets\/koi\/scene\/.*\.(webp|png)$/, async r => {
       while (hold) await new Promise(res => setTimeout(res, 50));
       await r.continue().catch(() => {});
     });
