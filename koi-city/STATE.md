@@ -4,7 +4,14 @@ Updated 30 Nov 2026 (afternoon): the koi city is the site's desk, and the desk i
 
 **What this is.** A standalone 3D scene for the first screen of the MIMEI site: a giant koi swimming through a cyberpunk city. Everything lives in `koi-city/`; the site itself is not touched. `NOTES.md` is the long reference (search it by heading, do not read it whole) and `HISTORY.md` is the working log.
 
-## THE CURRENT TASK (30 Nov, afternoon): the clean desk. Read this block first.
+## THE CURRENT TASK (30 Nov, about 14:15): V11, the maximalist koi city. Read this block first.
+- **The user's order, word for word:** "its nice, ill give a rating later. i want to go back to the koi city, i feel like we can make it better. more maximalist cyberpunk aesthetic we can get more of that wow effect. a few ideas but you can also add your own: Floating cyberpunk train lines / Make it feel like the rain is actually dropping on a camera glass ref / feel free to interview me". (The clean desk below is built and "nice"; its rating comes later.)
+- **Answers (interview 13):** trains = maglev on rails of light, no pillars, two or three heights; rain on the camera glass = medium, all over (drops bend the city's lights, gather and run; the koi stays readable); colour = FULL NEON MIX (pink, violet, green, amber anywhere: the rule "pink only on the centre towers" is lifted for V11); also wanted: flying traffic lanes, searchlights in the fog, denser signs, an airship with a screen hull. The "ref" picture never arrived.
+- **No design skills** (standing rule). Roughs first, rating, then the full version; every preview a 1920x1080 picture.
+- **Plan:** V11 = a switch `v11=1` on top of V10 in `web/app.js` (V10 must keep giving its own still; `./verify.sh` stays green). Page-drawn, no Blender: water on the lens (drops + runs that refract the picture), maglev trains on rails of light, traffic lanes, searchlights, the airship. Denser signs may need the near / mid layers from Blender (rough `V10=1 TONE=3 LAYERS=near ./t6.sh name`). The koi stays the hero. After the rating: full version, tag `koi-v11`, copy to the site with `python3 tools/koidesk.py` and re-make the desk snapshots.
+- **Where it stands:** see the last lines of `HISTORY.md`.
+
+## EARLIER TASK (30 Nov, afternoon): the clean desk (built, reported, rating later).
 - **The user's order, word for word:** "alright so lets ditch the light mode and all the other buttons except the switch between the workspaces and the time. make it so the city is full hd and cinematic and dont make it darker if you did that intentionally behind the clock. kind of like igloo.inc clean ui with the main focus being the background, in our case the city."
 - **The user's four answers:** light mode off on the **whole site**; the lesson's name and bracket **only on hover**; the workspace switch and the clock **with the mouse**; cinematic = **nothing over it**. Not picked: film bars, a camera move, "sharper than today".
 - **Built (commits 330f2ce, def879e, 6252b79 and the one after; local only, nothing pushed):**
