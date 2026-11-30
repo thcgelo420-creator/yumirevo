@@ -23,5 +23,6 @@ export const SCENES = {
 /** 01:30 to 05:00: the night has turned into the 3 a.m. city. */
 export const isLate = d => { const m = d.getHours() * 60 + d.getMinutes(); return m >= 90 && m < 300; };
 
-/** The scene on screen for the remembered choice ('night' or 'ice') at a moment. */
-export const sceneFor = (choice, d = new Date()) => (choice === 'ice' ? 'ice' : isLate(d) ? 'late' : 'night');
+/** The scene on screen at a moment: night, or late from 01:30 to 05:00. There is no light scene any more (Ice went on 30 Nov);
+ *  the first argument is the old remembered choice and is ignored. */
+export const sceneFor = (_choice, d = new Date()) => (isLate(d) ? 'late' : 'night');

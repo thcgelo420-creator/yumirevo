@@ -1,9 +1,9 @@
-/* Workspace 1, the MIMEI desk: the koi city, live (desk/koi.js), where every unit of
-   the course is a window. "The sign" in these tests is the lesson's button: the
-   bracket of light on a unit's window and the name beside it (#cr-sign). Enter or a
-   click opens its lesson; ← and → go through every lesson. The corners are three
-   quiet lines and a menu that comes up with the mouse, Esc or Tab. Everything here
-   is read from the real course and the real progress; nothing on it is typed in. */
+/* Workspace 1, the MIMEI desk: the koi city, live (desk/koi.js), with nothing over it.
+   On the picture there is only the clock (always), the 未 mark with the four
+   workspaces (up with the mouse, Esc or Tab) and the lesson's button: a bracket of
+   light on its unit's window and the name beside it (#cr-sign, "the sign" in these
+   tests), up with the mouse or a key. Enter or a click opens its lesson; ← and → go
+   through every lesson. Everything is read from the real course and progress. */
 import { test, expect, boot, key, activeWs } from './helpers.js';
 
 const desk = page => page.evaluate(() => window.ossuary.desk());
@@ -22,6 +22,8 @@ const faceMid = async page => {
   return { x: f.reduce((a, p) => a + p[0], 0) / 4, y: f.reduce((a, p) => a + p[1], 0) / 4 };
 };
 const menuOpacity = page => page.locator('#cr-menu').evaluate(el => +getComputedStyle(el).opacity);
+/** How far the lesson's bracket and name are up, 0..1. */
+const nameUp = async page => (await desk(page)).name;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 test.describe('the desk', () => {
@@ -43,25 +45,16 @@ test.describe('the desk', () => {
     const vp = page.viewportSize();
     expect(box, 'the desk is the whole screen').toEqual({ x: 0, y: 0, width: vp.width, height: vp.height });
 
-    /* the three quiet lines: the weather word, the clock, the date */
+    /* the one thing always on the picture: the clock */
     const now = await page.evaluate(() => { const d = new Date(); return { hm: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` }; });
     await expect(page.locator('.cr-clock')).toHaveText(/^\d\d:\d\d$/);
     expect(Math.abs(parseInt((await page.locator('.cr-clock').textContent()).replace(':', ''), 10) - parseInt(now.hm.replace(':', ''), 10)) % 2400).toBeLessThanOrEqual(1);
-    await expect(page.locator('.cr-wxw')).toHaveText(/^(drizzle|low cloud|cold rain)$/);
-    await expect(page.locator('.cr-date')).toHaveText(/^(sun|mon|tue|wed|thu|fri|sat) · \d\d · [a-z]{3}$/);
+    expect(await page.locator('.cr-hud').evaluate(el => getComputedStyle(el, '::before').content), 'nothing behind the clock').toMatch(/^(none|normal)$/);
 
-    /* a stranger's line, counted from the course */
-    const mins = all.reduce((n, l) => n + (l.mins || 0), 0);
-    await expect(page.locator('#cr-promise')).toHaveText(`${all.length} stops · about ${Math.round(mins / 60)} hours · you type every script in your own Roblox Studio (Windows or Mac)`);
-
-    /* the menu: tonight, the week, and the controls */
-    await expect(page.locator('#cr-goal-n')).toHaveText('0:00 / 1:00');
-    await expect(page.locator('#cr-goal')).toHaveAttribute('aria-label', /^(Tonight|Today): 0 minutes of your 1 hour goal$/);
-    await expect(page.locator('#cr-week > div')).toHaveCount(7);
-    await expect(page.locator('#cr-week i.now')).toHaveCount(1);
-    await expect(page.locator('#cr-nights')).toHaveText(/^0 study nights · week \d+$/);
-    await expect(page.locator('#cr-snd')).toHaveAttribute('aria-pressed', 'true');           // sound is on for a new visitor
-    await expect(page.locator('#desk .tog [data-t="night"]')).toHaveAttribute('aria-pressed', 'true');
+    /* the clean desk: no weather word, date, goal, week, notes, sound, scene or motion control on it */
+    for (const sel of ['.cr-wxw', '.cr-date', '#cr-promise', '#cr-goal', '#cr-week', '#cr-nights', '#oss-revisit', '#oss-bak', '#cr-snd', '#desk .tog', '#cr-gear', '#cr-pop', '.cr-scrim', '#desk .m.bl', '#desk .m.br'])
+      await expect(page.locator(sel), sel).toHaveCount(0);
+    expect(await page.locator('#desk button').count(), 'the lesson and the four workspaces').toBe(5);
     expect(errors).toEqual([]);
   });
 
@@ -140,19 +133,12 @@ test.describe('the desk', () => {
     expect(errors).toEqual([]);
   });
 
-  test('under reduced motion the desk is still, says why, and the leap is a short fade', async ({ page, errors }) => {
+  test('under reduced motion the desk is still, and the leap is a short fade', async ({ page, errors }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await boot(page);
     await up(page);
     expect((await desk(page)).motion).toBe('still');
     expect((await desk(page)).world.motion).toBe('still');
-    await key(page, 'Escape');
-    await page.locator('#cr-gear').click();
-    await expect(page.locator('#cr-pop')).toBeVisible();
-    await expect(page.locator('#cr-rm')).toBeVisible();
-    await expect(page.locator('#desk .seg [data-m="still"]')).toHaveAttribute('aria-pressed', 'true');
-    await key(page, 'Escape');                                                        // closes the popover
-    await expect(page.locator('#cr-pop')).toBeHidden();
     const t0 = Date.now();
     await page.locator('#cr-sign').focus();
     await key(page, 'Enter');
@@ -165,13 +151,23 @@ test.describe('the desk', () => {
     await boot(page);
     await up(page);
     expect(await menuOpacity(page)).toBe(0);
+    /* arriving shows the lesson's name once; left alone it goes, and the unit windows stay lit */
+    await expect.poll(() => nameUp(page), { timeout: 15000 }).toBe(0);
+    expect((await desk(page)).world.here, 'the lamp of the unit you are in').toBe(0);
     await page.mouse.move(600, 400);
     await page.mouse.move(640, 420);
     await expect.poll(() => menuOpacity(page)).toBeGreaterThan(.95);
+    await expect.poll(() => nameUp(page), { timeout: 4000 }).toBeGreaterThan(.95);
     expect((await desk(page)).menu.idle).toBe(false);
     /* 2.6s still, then it goes — on the desk's clock, which slows with the frames on a loaded machine (dt ≤ 0.1s) */
     await expect.poll(() => menuOpacity(page), { timeout: 12000 }).toBe(0);
     expect((await desk(page)).menu.idle).toBe(true);
+    await expect.poll(() => nameUp(page), { timeout: 12000 }).toBe(0);
+    /* a key on the desk brings the name up without the switch */
+    await key(page, 'ArrowRight');
+    await expect.poll(() => nameUp(page), { timeout: 4000 }).toBeGreaterThan(.95);
+    expect(await menuOpacity(page)).toBe(0);
+    await key(page, 'ArrowLeft');
     await key(page, 'Escape');
     expect((await desk(page)).menu.pinned).toBe(true);
     await expect.poll(() => menuOpacity(page)).toBeGreaterThan(.95);
@@ -197,50 +193,30 @@ test.describe('the desk', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Night or Ice is remembered, and the menu walks to the other workspaces', async ({ page, errors }) => {
+  test('there is no light scene: an old save that chose Ice opens as night, and the switch walks to the other workspaces', async ({ page, errors }) => {
+    await seed(page, { scene: 'ice', mimei: 1 });
     await boot(page, { query: '?noboot&time=23:30' });
     await up(page);
     expect((await desk(page)).scene).toBe('night');
-    await expect(page.locator('.cr-wxw')).toHaveText('drizzle');
-    await key(page, 'Escape');
-    await page.locator('#desk .tog [data-t="ice"]').click();
-    await expect(page.locator('#desk .tog [data-t="ice"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#desk')).toHaveClass(/\bice\b/);
-    await expect.poll(async () => (await desk(page)).world.scene, { timeout: 4000 }).toBe('ice');
-    await expect(page.locator('.cr-wxw')).toHaveText('cold rain');
-    expect(await page.evaluate(() => window.ossuary.state.scene)).toBe('ice');
-    await page.reload();
-    await page.waitForFunction(() => window.ossuary && !document.body.classList.contains('booting'));
-    await up(page);
-    expect((await desk(page)).scene).toBe('ice');
-    await expect(page.locator('#desk')).toHaveClass(/\bice\b/);
-    await expect(page.locator('.cr-mark')).toHaveAttribute('src', /mark-snow/);     // the koi city is dark in every scene, so the mark stays light
+    expect(await page.evaluate(() => window.ossuary.state.scene)).toBe('night');
+    await expect(page.locator('#desk')).not.toHaveClass(/\bice\b/);
     /* the workspace buttons */
     await key(page, 'Escape');
     await page.locator('#cr-menu .ws [data-ws="4"]').click();
     expect(await activeWs(page)).toBe(4);
     await expect(page.locator('#win-settings')).toBeVisible();
+    await expect(page.locator('#set-scene-ice'), 'no scene control in settings').toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.dataset.scene)).toBe('night');
     expect(errors).toEqual([]);
   });
 
-  test('the shell keeps its own classes: tonight keeps the desk ink in Ice, and the menu does not breathe', async ({ page, errors }) => {
-    /* the shell has its own .goal (the goals list) and .live (a breathing dot);
-       both once reached the desk: tonight went bone-grey on Ice, the menu pulsed */
-    await seed(page, { scene: 'ice', mimei: 1 });
+  test('the shell keeps its own classes: the switch does not breathe', async ({ page, errors }) => {
+    /* the shell has a .live (a breathing dot); it once reached the desk and the menu pulsed */
     await boot(page, { query: '?noboot&fx=3&time=23:30' });
     await up(page);
-    expect((await desk(page)).scene).toBe('ice');
     await key(page, 'Escape');
     await expect.poll(() => menuOpacity(page)).toBeGreaterThan(.95);
-    const look = await page.evaluate(() => {
-      const cs = sel => getComputedStyle(document.querySelector(sel));
-      const menu = cs('#cr-menu'), goal = cs('#cr-goal'), corner = cs('#desk .m.bl');
-      return { anim: menu.animationName, ink: goal.color, corner: corner.color, pad: goal.paddingLeft, edge: goal.borderLeftWidth, bg: goal.backgroundColor };
-    });
-    expect(look.anim, 'the menu fades on the desk clock, nothing else').toBe('none');
-    expect(look.ink, 'tonight is written in the corner ink').toBe(look.corner);
-    expect([look.pad, look.edge]).toEqual(['0px', '0px']);
-    expect(look.bg).toBe('rgba(0, 0, 0, 0)');
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('#cr-menu')).animationName), 'the switch fades on the desk clock, nothing else').toBe('none');
     const ops = [];
     for (let i = 0; i < 6; i++) { ops.push(await menuOpacity(page)); await sleep(350); }
     expect(Math.min(...ops), 'pinned, it holds still').toBeGreaterThan(.95);
@@ -252,26 +228,20 @@ test.describe('the desk', () => {
     await up(page);
     expect((await desk(page)).scene).toBe('late');
     await expect(page.locator('.cr-clock')).toHaveText('02:40');
-    await expect(page.locator('.cr-wxw')).toHaveText('low cloud');
     expect(errors).toEqual([]);
   });
 
-  test('the motion setting is the effects setting: Full, Calm and Still', async ({ page, errors }) => {
+  test('the motion setting is the effects setting, in Settings: Full, Calm and Still', async ({ page, errors }) => {
     await boot(page);
     await up(page);
-    await key(page, 'Escape');
-    await page.locator('#cr-gear').click();
-    await expect(page.locator('#cr-gear')).toHaveAttribute('aria-expanded', 'true');
     for (const [m, pref] of [['still', 'static'], ['calm', 'minimal'], ['full', 'full']]) {
-      await page.locator(`#desk .seg [data-m="${m}"]`).click();
-      await expect(page.locator(`#desk .seg [data-m="${m}"]`)).toHaveAttribute('aria-pressed', 'true');
+      await key(page, 'Alt+Digit4');
+      await page.locator(`#set-fx-${pref}`).click();
+      await expect(page.locator(`#set-fx-${pref}`)).toHaveAttribute('aria-pressed', 'true');
+      await key(page, 'Alt+Digit1');
       expect((await desk(page)).motion).toBe(m);
-      expect((await desk(page)).world.motion).toBe(m);
-      expect(await page.evaluate(() => window.ossuary.fx().preference)).toBe(pref);
+      await expect.poll(async () => (await desk(page)).world.motion).toBe(m);
     }
-    await page.locator('#cr-all').click();
-    expect(await activeWs(page)).toBe(4);
-    await expect(page.locator('#set-fx-full')).toHaveAttribute('aria-pressed', 'true');
     expect(errors).toEqual([]);
   });
 
@@ -279,6 +249,7 @@ test.describe('the desk', () => {
     const all = await (async () => { await boot(page); return written(page); })();
     const firstUnit = all.filter(l => l.g === all[0].g).map(l => l.id);
     const next = all.find(l => l.g !== all[0].g);
+    await key(page, 'Alt+Digit2');                                                    // this page's desk holds: two live cities at full HD are more than one graphics card likes
     const ctx = await page.context().browser().newContext({ viewport: { width: 1440, height: 900 }, baseURL: page.url().replace(/\/index\.html.*$/, '') });
     const p2 = await ctx.newPage();
     const errs = [];
@@ -353,13 +324,12 @@ test.describe('the desk', () => {
     await key(page, 'Alt+Digit1');
     const b = await tick(60000);
     expect(b.tonight, 'the desk is not study').toBe(a.tonight);
-    /* Settings changes the goal, and the desk's bar follows */
+    /* Settings changes the goal (the desk shows no goal any more) */
     await key(page, 'Alt+Digit4');
     await page.locator('#set-goal-30').click();
     await expect(page.locator('#set-goal-30')).toHaveAttribute('aria-pressed', 'true');
     expect(await page.evaluate(() => window.ossuary.state.goalMins)).toBe(30);
-    await key(page, 'Alt+Digit1');
-    await expect(page.locator('#cr-goal-n')).toHaveText(/^0:00 \/ 0:30$/);
+    await expect(page.locator('#cr-goal-n')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 
@@ -403,13 +373,13 @@ test.describe('the desk', () => {
       await expect.poll(() => menuOpacity(page)).toBeGreaterThan(.95);
       const g = await page.evaluate(() => {
         const r = s => { const b = document.querySelector(s).getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; };
-        return { tl: r('#desk .m.tl'), bl: r('#desk .m.bl'), br: r('#desk .m.br'), hud: r('#desk .cr-hud'), vw: innerWidth, vh: innerHeight };
+        return { tl: r('#desk .m.tl'), hud: r('#desk .cr-hud'), vw: innerWidth, vh: innerHeight };
       });
       const wd = (await desk(page)).world, f = wd.face;
       const face = { l: Math.min(...f.map(p => p[0])), r: Math.max(...f.map(p => p[0])), t: Math.min(...f.map(p => p[1])), b: Math.max(...f.map(p => p[1])) };
       const bracket = { l: wd.br[0], t: wd.br[1], r: wd.br[2], b: wd.br[3] };
       const meet = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
-      const blocks = { tl: g.tl, bl: g.bl, br: g.br, hud: g.hud };
+      const blocks = { tl: g.tl, hud: g.hud };
       for (const [k, b] of Object.entries(blocks)) {
         expect(b.l, `${k} left`).toBeGreaterThanOrEqual(0);
         expect(b.t, `${k} top`).toBeGreaterThanOrEqual(0);

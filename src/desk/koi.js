@@ -13,7 +13,7 @@
        real button (#cr-sign) and its focus ring lie over both
      · motion: 'full', 'calm' (half the speed and half the lean) or 'still'
        (one frame, drawn again only when a lamp changes)
-     · Night, Late and Ice all show this one city for now
+     · Night and Late show this one city
 
    It keeps the interface ui/desktop.js used of the crane view (desk/world.js).
    ════════════════════════════════════════════════════════════════════════════ */
@@ -89,7 +89,7 @@ export class World {
     return this;
   }
 
-  /** Night, Late and Ice are one city for now: the scene is only remembered. */
+  /** Night and Late are one city: the scene is only remembered (the sound follows it). */
   setScene(k) {
     if (k !== this.scene) { this.scene = k; this.emit({ type: 'mode', to: k }); }
     return Promise.resolve();

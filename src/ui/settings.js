@@ -14,8 +14,6 @@ import { log, announce } from '../core/journal.js';
 import { KEYMAP } from '../core/keys.js';
 import { escAttr as esc, icon, onPaint, repaint } from './window.js';
 import { paintSessions } from './session.js';
-import { paintCab } from './cab.js';
-import { sceneNow } from './desktop.js';
 import { showGoals, showJournal } from './goals.js';
 
 let api = null, bodyEl = null, fileEl = null;
@@ -175,10 +173,6 @@ function paint() {
     <div class="pane">
       <section class="rowset">
         <h3>the machine</h3>
-        ${row('scene', `now ${sceneNow()} · night turns late from 01:30 to 05:00 · ice is light, here, on the desk and on the climb`, `
-          <span class="segbar" role="group" aria-label="Scene">
-            ${['night', 'ice'].map(k => `<button data-scene="${k}" id="set-scene-${k}" aria-pressed="${(sceneNow() === 'ice') === (k === 'ice')}">${k}</button>`).join('')}
-          </span>`)}
         ${row('effects', `now ${LEVEL_WORDS[level]} (level ${level}) · the desk moves: ${deskMotion(level)}`, `
           <span class="segbar" role="group" aria-label="Effects level">
             <button data-fx="auto" id="set-fx-auto" aria-pressed="${pref === 'auto'}">auto</button>
@@ -241,17 +235,6 @@ function paint() {
     log('dim', `[ * ] effects set to ${pref}`);
     paint();
     repaint();
-  });
-  bodyEl.querySelectorAll('[data-scene]').forEach(b => b.onclick = () => {
-    const k = b.dataset.scene;
-    if ((sceneNow() === 'ice') === (k === 'ice')) return;
-    state.scene = k;
-    save();
-    sound.click();
-    sound.scene(sceneNow());
-    log('dim', `[ * ] scene: ${k}`);
-    paintCab();
-    paint();
   });
   bodyEl.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => {
     const m = +b.dataset.goal;
