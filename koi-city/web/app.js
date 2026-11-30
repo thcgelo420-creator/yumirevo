@@ -596,35 +596,38 @@ const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uT: { valu
     a+=(h(gl_FragCoord.xy+fract(uT)*91.7)-.5)*.03*(.35+a);
     gl_FragColor=vec4(max(a,0.),1.);}` });
 // ---------------------------------------------------------------- V11: water on the camera glass (a pass over the finished picture, before the grade)
-// Beads at three sizes that appear, sit and dry; runners at two sizes whose head slides down in stick-slip steps and leaves a thinning, breaking trail.
-// Every drop is a small lens: it shows the picture around it upside down and smaller, darker at its rim, with one highlight. Between drops the glass is clear.
+// Rain lands on the lens: a drop appears in an instant, a little too big, and settles. Drops sit in wet patches with dry glass between, most of them small, with
+// uneven outlines; each is a small lens that shows the picture round it upside down and soft. Runners wait, slip down a wavy path and leave a trail that breaks up.
+// Between drops the glass is clear, so the koi stays readable. lw = how much water (1).
 let lens = null;
 if (V11) {
   lens = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uT: { value: 0 }, uAsp: { value: W / H }, uK: { value: num('lw', 1) } }, vertexShader: VS,
     fragmentShader: `uniform sampler2D tDiffuse;uniform float uT,uAsp,uK;varying vec2 vUv;
   float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-  // a drop: xy = place inside it (unit disc), z = its height there, w = its radius on the glass (in screen heights)
-  vec4 beads(vec2 p,float n,float t,float keep){vec2 g=p*n,id=floor(g),f=fract(g)-.5;if(h1(id+3.7)>keep)return vec4(0.);
-    vec2 c=(vec2(h1(id),h1(id+17.31))-.5)*.5;float life=fract(t*(.02+.04*h1(id+9.1))+h1(id+5.3));
-    float r=(.11+.2*h1(id+1.9))*smoothstep(0.,.06,life)*(1.-smoothstep(.8,1.,life));vec2 d=(f-c)*vec2(1.,.9)/max(r,1e-4);float d2=dot(d,d);
-    return d2<1.?vec4(d,sqrt(1.-d2),r/n):vec4(0.);}
-  vec4 runner(vec2 p,float n,float t){float gx=p.x*n,ix=floor(gx),fx=fract(gx)-.5;if(h1(vec2(ix,7.))>.5*uK)return vec4(0.);
-    float tt=t*(.035+.06*h1(vec2(ix,2.)))+h1(vec2(ix,4.)),cyc=floor(tt),u=fract(tt);float st=floor(u*7.)/7.,fr=fract(u*7.);u=st+smoothstep(.4,1.,fr)/7.;
-    float x0=(h1(vec2(ix,cyc))-.5)*.5+.05*sin(p.y*19.+ix*1.7),hy=1.2-u*1.5,r=.16+.09*h1(vec2(ix,cyc+.5));
-    float dx=fx-x0,dy=(p.y-hy)*n;vec2 d=vec2(dx,dy*(dy>0.?.55:1.))/r;float d2=dot(d,d);
-    if(d2<1.)return vec4(d,sqrt(1.-d2),r/n);
-    if(dy>0.){float len=min(1.2-hy,.42)*n,a=1.-dy/len;if(a>0.){a*=mix(1.,step(.45,fract(dy*.8+h1(vec2(ix,cyc)))),smoothstep(.15,.7,dy/len));
-      float w=r*.42*a,q=abs(dx)/max(w,1e-4);if(q<1.)return vec4(dx/max(w,1e-4),0.,sqrt(1.-q*q)*.6*a,w/n);}}
+  float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+vec2(1.,1.)),f.x),f.y);}
+  // a drop: xy = place inside it (unit disc), z = its height there (0 at the edge), w = its radius on the glass (in screen heights)
+  vec4 beads(vec2 p,float n,float t,float keep){vec2 q=p+(vec2(vn(p*n*1.9),vn(p*n*1.9+41.))-.5)*.34/n;vec2 g=q*n,id=floor(g),f=fract(g)-.5;
+    if(h1(id+3.7)>keep*(.3+1.4*vn(id/n*2.6+11.)))return vec4(0.);
+    vec2 c=(vec2(h1(id),h1(id+17.31))-.5)*.26;float life=fract(t*(.018+.035*h1(id+9.1))+h1(id+5.3)),sz=h1(id+1.9);sz*=sz;
+    float r=(.08+.2*sz)*smoothstep(0.,.004,life)*(1.+.3*exp(-life*260.))*(1.-.9*smoothstep(.72,1.,life));
+    vec2 d=(f-c)*vec2(1.,.8+.12*sz)/max(r,1e-4);float d2=dot(d,d);return d2<1.?vec4(d,1.-d2,r/n):vec4(0.);}
+  vec4 runner(vec2 p,float n,float t,float keep){float gx=p.x*n,ix=floor(gx),fx=fract(gx)-.5;if(h1(vec2(ix,7.))>keep)return vec4(0.);
+    float tt=t*(.06+.08*h1(vec2(ix,2.)))+h1(vec2(ix,4.)),cyc=floor(tt),u=fract(tt);float st=floor(u*5.)/5.,fr=fract(u*5.);u=st+smoothstep(.55,1.,fr)/5.;          // it waits, then slips
+    float hy=1.15-u*1.4,x0=(h1(vec2(ix,cyc))-.5)*.4+.06*sin(p.y*17.+ix*1.7+cyc)+.03*sin(p.y*43.+ix),r=.15+.1*h1(vec2(ix,cyc+.5));
+    float dx=fx-x0,dy=(p.y-hy)*n;vec2 d=vec2(dx,dy*(dy>0.?.5:1.))/r;float d2=dot(d,d);if(d2<1.)return vec4(d,1.-d2,r/n);
+    if(dy>0.){float len=min(1.15-hy,.5)*n,a=1.-dy/len;if(a>0.){float brk=mix(1.,step(.5,fract(dy*.9+h1(vec2(ix,cyc))*7.)),smoothstep(.2,.75,dy/len));
+      float w=r*.5*(.35+.65*a)*brk,q=abs(dx)/max(w,1e-4);if(q<1.)return vec4(dx/max(w,1e-4),0.,(1.-q*q)*.8,w/n);}}
     return vec4(0.);}
-  void main(){vec2 p=vec2(vUv.x*uAsp,vUv.y);float t=uT;vec4 o=beads(p,9.,t,.42*uK),b;
-    b=beads(p+3.1,21.,t*1.3,.5*uK);if(b.z>o.z)o=b;b=beads(p+7.7,46.,t*1.7,.46*uK);if(b.z>o.z)o=b;
-    b=runner(p,7.,t);if(b.z>o.z)o=b;b=runner(p+vec2(.37,0.),13.,t*1.3);if(b.z>o.z)o=b;
-    vec3 col;
-    if(o.z>0.){vec2 off=o.xy*o.w*vec2(1./uAsp,1.);vec2 uv=clamp(vUv-off*6.5,vec2(.002),vec2(.998));
-      col=texture2D(tDiffuse,uv).rgb;float rim=dot(o.xy,o.xy);col*=1.-.55*smoothstep(.55,1.,rim);col*=.9+.2*o.z;
-      col+=vec3(.9,.95,1.)*.22*smoothstep(.3,.0,length(o.xy-vec2(-.38,.42)))*smoothstep(0.,.3,o.z);
-      col=mix(texture2D(tDiffuse,vUv).rgb,col,smoothstep(0.,.18,o.z));}
-    else col=texture2D(tDiffuse,vUv).rgb;
+  void main(){vec2 p=vec2(vUv.x*uAsp,vUv.y),px=vec2(1./uAsp,1.);float t=uT;vec4 o=beads(p,7.,t,.2*uK),b;
+    b=beads(p+3.1,17.,t*1.2,.22*uK);if(b.z>o.z)o=b;if(o.z<=0.)o=beads(p+7.7,41.,t*1.5,.3*uK);
+    b=runner(p,6.,t,.4*uK);if(b.z>0.)o=b;b=runner(p+vec2(.37,0.),11.,t*1.3,.45*uK);if(b.z>0.)o=b;
+    vec3 base=texture2D(tDiffuse,vUv).rgb,col=base;
+    if(o.z>0.){vec2 uv=vUv-o.xy*o.w*px*5.5;float br=o.w*1.3;
+      vec3 s=texture2D(tDiffuse,clamp(uv,.002,.998)).rgb*.36;
+      s+=texture2D(tDiffuse,clamp(uv+vec2(br,0.)*px,.002,.998)).rgb*.16;s+=texture2D(tDiffuse,clamp(uv-vec2(br,0.)*px,.002,.998)).rgb*.16;
+      s+=texture2D(tDiffuse,clamp(uv+vec2(0.,br)*px,.002,.998)).rgb*.16;s+=texture2D(tDiffuse,clamp(uv-vec2(0.,br)*px,.002,.998)).rgb*.16;
+      float rim=dot(o.xy,o.xy);s*=1.-.42*smoothstep(.62,1.,rim);s+=vec3(.75,.88,1.)*.13*smoothstep(.5,1.,rim)*max(0.,dot(o.xy,vec2(-.45,.89)));
+      col=mix(base,s*1.05,smoothstep(0.,.1,o.z));}
     gl_FragColor=vec4(col,1.);}` });
   comp.addPass(lens);
 }

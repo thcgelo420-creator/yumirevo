@@ -4063,28 +4063,30 @@ void main(){vec2 d=(vUv-vec2(.5,.6))*vec2(2.,2.3);float g=exp(-dot(d,d)*2.6),n=.
     a+=(h(gl_FragCoord.xy+fract(uT)*91.7)-.5)*.03*(.35+a);
     gl_FragColor=vec4(max(a,0.),1.);}`}),bs=null;qm&&(bs=new fi({uniforms:{tDiffuse:{value:null},uT:{value:0},uAsp:{value:_e/ye},uK:{value:Q("lw",1)}},vertexShader:ws,fragmentShader:`uniform sampler2D tDiffuse;uniform float uT,uAsp,uK;varying vec2 vUv;
   float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-  // a drop: xy = place inside it (unit disc), z = its height there, w = its radius on the glass (in screen heights)
-  vec4 beads(vec2 p,float n,float t,float keep){vec2 g=p*n,id=floor(g),f=fract(g)-.5;if(h1(id+3.7)>keep)return vec4(0.);
-    vec2 c=(vec2(h1(id),h1(id+17.31))-.5)*.5;float life=fract(t*(.02+.04*h1(id+9.1))+h1(id+5.3));
-    float r=(.11+.2*h1(id+1.9))*smoothstep(0.,.06,life)*(1.-smoothstep(.8,1.,life));vec2 d=(f-c)*vec2(1.,.9)/max(r,1e-4);float d2=dot(d,d);
-    return d2<1.?vec4(d,sqrt(1.-d2),r/n):vec4(0.);}
-  vec4 runner(vec2 p,float n,float t){float gx=p.x*n,ix=floor(gx),fx=fract(gx)-.5;if(h1(vec2(ix,7.))>.5*uK)return vec4(0.);
-    float tt=t*(.035+.06*h1(vec2(ix,2.)))+h1(vec2(ix,4.)),cyc=floor(tt),u=fract(tt);float st=floor(u*7.)/7.,fr=fract(u*7.);u=st+smoothstep(.4,1.,fr)/7.;
-    float x0=(h1(vec2(ix,cyc))-.5)*.5+.05*sin(p.y*19.+ix*1.7),hy=1.2-u*1.5,r=.16+.09*h1(vec2(ix,cyc+.5));
-    float dx=fx-x0,dy=(p.y-hy)*n;vec2 d=vec2(dx,dy*(dy>0.?.55:1.))/r;float d2=dot(d,d);
-    if(d2<1.)return vec4(d,sqrt(1.-d2),r/n);
-    if(dy>0.){float len=min(1.2-hy,.42)*n,a=1.-dy/len;if(a>0.){a*=mix(1.,step(.45,fract(dy*.8+h1(vec2(ix,cyc)))),smoothstep(.15,.7,dy/len));
-      float w=r*.42*a,q=abs(dx)/max(w,1e-4);if(q<1.)return vec4(dx/max(w,1e-4),0.,sqrt(1.-q*q)*.6*a,w/n);}}
+  float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+vec2(1.,1.)),f.x),f.y);}
+  // a drop: xy = place inside it (unit disc), z = its height there (0 at the edge), w = its radius on the glass (in screen heights)
+  vec4 beads(vec2 p,float n,float t,float keep){vec2 q=p+(vec2(vn(p*n*1.9),vn(p*n*1.9+41.))-.5)*.34/n;vec2 g=q*n,id=floor(g),f=fract(g)-.5;
+    if(h1(id+3.7)>keep*(.3+1.4*vn(id/n*2.6+11.)))return vec4(0.);
+    vec2 c=(vec2(h1(id),h1(id+17.31))-.5)*.26;float life=fract(t*(.018+.035*h1(id+9.1))+h1(id+5.3)),sz=h1(id+1.9);sz*=sz;
+    float r=(.08+.2*sz)*smoothstep(0.,.004,life)*(1.+.3*exp(-life*260.))*(1.-.9*smoothstep(.72,1.,life));
+    vec2 d=(f-c)*vec2(1.,.8+.12*sz)/max(r,1e-4);float d2=dot(d,d);return d2<1.?vec4(d,1.-d2,r/n):vec4(0.);}
+  vec4 runner(vec2 p,float n,float t,float keep){float gx=p.x*n,ix=floor(gx),fx=fract(gx)-.5;if(h1(vec2(ix,7.))>keep)return vec4(0.);
+    float tt=t*(.06+.08*h1(vec2(ix,2.)))+h1(vec2(ix,4.)),cyc=floor(tt),u=fract(tt);float st=floor(u*5.)/5.,fr=fract(u*5.);u=st+smoothstep(.55,1.,fr)/5.;          // it waits, then slips
+    float hy=1.15-u*1.4,x0=(h1(vec2(ix,cyc))-.5)*.4+.06*sin(p.y*17.+ix*1.7+cyc)+.03*sin(p.y*43.+ix),r=.15+.1*h1(vec2(ix,cyc+.5));
+    float dx=fx-x0,dy=(p.y-hy)*n;vec2 d=vec2(dx,dy*(dy>0.?.5:1.))/r;float d2=dot(d,d);if(d2<1.)return vec4(d,1.-d2,r/n);
+    if(dy>0.){float len=min(1.15-hy,.5)*n,a=1.-dy/len;if(a>0.){float brk=mix(1.,step(.5,fract(dy*.9+h1(vec2(ix,cyc))*7.)),smoothstep(.2,.75,dy/len));
+      float w=r*.5*(.35+.65*a)*brk,q=abs(dx)/max(w,1e-4);if(q<1.)return vec4(dx/max(w,1e-4),0.,(1.-q*q)*.8,w/n);}}
     return vec4(0.);}
-  void main(){vec2 p=vec2(vUv.x*uAsp,vUv.y);float t=uT;vec4 o=beads(p,9.,t,.42*uK),b;
-    b=beads(p+3.1,21.,t*1.3,.5*uK);if(b.z>o.z)o=b;b=beads(p+7.7,46.,t*1.7,.46*uK);if(b.z>o.z)o=b;
-    b=runner(p,7.,t);if(b.z>o.z)o=b;b=runner(p+vec2(.37,0.),13.,t*1.3);if(b.z>o.z)o=b;
-    vec3 col;
-    if(o.z>0.){vec2 off=o.xy*o.w*vec2(1./uAsp,1.);vec2 uv=clamp(vUv-off*6.5,vec2(.002),vec2(.998));
-      col=texture2D(tDiffuse,uv).rgb;float rim=dot(o.xy,o.xy);col*=1.-.55*smoothstep(.55,1.,rim);col*=.9+.2*o.z;
-      col+=vec3(.9,.95,1.)*.22*smoothstep(.3,.0,length(o.xy-vec2(-.38,.42)))*smoothstep(0.,.3,o.z);
-      col=mix(texture2D(tDiffuse,vUv).rgb,col,smoothstep(0.,.18,o.z));}
-    else col=texture2D(tDiffuse,vUv).rgb;
+  void main(){vec2 p=vec2(vUv.x*uAsp,vUv.y),px=vec2(1./uAsp,1.);float t=uT;vec4 o=beads(p,7.,t,.2*uK),b;
+    b=beads(p+3.1,17.,t*1.2,.22*uK);if(b.z>o.z)o=b;if(o.z<=0.)o=beads(p+7.7,41.,t*1.5,.3*uK);
+    b=runner(p,6.,t,.4*uK);if(b.z>0.)o=b;b=runner(p+vec2(.37,0.),11.,t*1.3,.45*uK);if(b.z>0.)o=b;
+    vec3 base=texture2D(tDiffuse,vUv).rgb,col=base;
+    if(o.z>0.){vec2 uv=vUv-o.xy*o.w*px*5.5;float br=o.w*1.3;
+      vec3 s=texture2D(tDiffuse,clamp(uv,.002,.998)).rgb*.36;
+      s+=texture2D(tDiffuse,clamp(uv+vec2(br,0.)*px,.002,.998)).rgb*.16;s+=texture2D(tDiffuse,clamp(uv-vec2(br,0.)*px,.002,.998)).rgb*.16;
+      s+=texture2D(tDiffuse,clamp(uv+vec2(0.,br)*px,.002,.998)).rgb*.16;s+=texture2D(tDiffuse,clamp(uv-vec2(0.,br)*px,.002,.998)).rgb*.16;
+      float rim=dot(o.xy,o.xy);s*=1.-.42*smoothstep(.62,1.,rim);s+=vec3(.75,.88,1.)*.13*smoothstep(.5,1.,rim)*max(0.,dot(o.xy,vec2(-.45,.89)));
+      col=mix(base,s*1.05,smoothstep(0.,.1,o.z));}
     gl_FragColor=vec4(col,1.);}`}),$n.addPass(bs));$n.addPass(Ir);var pe=0,uo=0,ji=1,pi=.5625,Xe={x:0,y:0,sx:0,sy:0};window.PTR=Xe;var sg=Yn.has("drift");function Ic(i,t){let e=i/t;pi=.5625,ji=pi*e,ji>1.02&&(ji=1.02,pi=ji/e),re.uCov.value.set(ji/fo,pi/po),Ae.aspect=e,Ae.fov=2*Math.atan(pi)*180/Math.PI,Ae.updateProjectionMatrix(),Ir.uniforms.uAsp.value=e}Ic(_e,ye);Ye||addEventListener("pointermove",i=>{Xe.x=i.clientX/innerWidth*2-1,Xe.y=i.clientY/innerHeight*2-1});Ye||addEventListener("keydown",i=>{(i.key==="f"||i.key==="F")&&(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())});var Dc=()=>{_e=Tc(),ye=Ac();let i=mo();ge<i&&(ge=i,In.setPixelRatio(ge),$n.setPixelRatio(ge)),In.setSize(_e,ye),$n.setSize(_e,ye),re.uRes.value.set(_e*ge,ye*ge),Ic(_e,ye)};Zn||addEventListener("resize",Dc);var wc=.7,rg=[[16,132,33],[-95,235,27],[118,250,24],[-250,420,36],[250,430,32]],Ue=new I,ag=[.04,.2,.38,.56,.76,1],og=[1,1,.9,.8,.6,.5];function ys(i){pe+=i,re.uT.value=pe,Ir.uniforms.uT.value=pe,bs&&(bs.uniforms.uT.value=pe,bs.uniforms.uAsp.value=_e/ye),uo+=i,Ir.uniforms.uIntro.value=Zn?Math.min(1,pe/4)**2:Math.min(1,uo/3)**2;let t=1-Math.exp(-i*1.6);Xe.sx+=(Xe.x-Xe.sx)*t,Xe.sy+=(Xe.y-Xe.sy)*t,sg&&(Xe.sx=.7*Math.sin(pe*.19+.4),Xe.sy=.55*Math.sin(pe*.15+1.3));let e=Xe.sx*1.1+Math.sin(pe*.13)*.3,n=-Xe.sy*.7+Math.sin(pe*.1+1)*.2;Ae.position.copy(go).addScaledVector(Ke,e).addScaledVector(qe,n),Ae.updateMatrixWorld(),re.uPar.value.set(e*.5/(fo*ho),n*.5/(po*ho)),yn.uOp.value=Zn?Ss(pe,1,6):1,yn.update(pe,Ae.position),_s&&(_s.uOp.value=yn.uOp.value,_s.update(pe,Ae.position));let s=Math.floor(pe/wc),r=0;for(let o of _s?[yn,_s]:[yn])for(let a=0;a<8;a++,r++){let l=(s-a)*wc;o.headAt(l,Ue);let c=1e9,h=null;for(let m of rg){let g=Math.hypot(Ue.x-m[0],Ue.y-m[1])-m[2];g<c&&(c=g,h=m)}let d=Math.hypot(Ue.x-h[0],Ue.y-h[1])||1,f=Ss(Math.abs(c),75,20)*o.uOp.value*(o===yn?1:.8);re.uRip.value[r].set(h[0]+(Ue.x-h[0])/d*h[2],h[1]+(Ue.y-h[1])/d*h[2],Ue.z,l),re.uRipA.value[r]=f}Lr&&Lr(pe,Ae.position);for(let o=0;o<6;o++)yn.at(ag[o],Ue).applyMatrix4(vo),re.uKL.value[o].set(Ue.x,Ue.y,Ue.z,og[o]*yn.uOp.value)}var Ki=()=>$n.render(),Qi=0,Ms=0,Ec=i=>{if(document.visibilityState==="visible"&&i<1&&(Qi++,Ms+=i),Qi>=30){let t=Ms/Qi>.08333333333333333?.45:Math.max(.45,mo());Ms/Qi>1/28&&ge>t&&(ge=Math.max(t,ge*(Ms/Qi>.1?.6:.8)),In.setPixelRatio(ge),$n.setPixelRatio(ge),re.uRes.value.set(_e*ge,ye*ge)),Qi=0,Ms=0}};if(Zn)window.STEP=i=>{ys(i),Ki()},window.SEEK=i=>{pe=i-.001,ys(.001),Ki()},window.SEEK(Q("t",0)),window.READY=!0;else if(Ye){pe=Q("t",17),uo=9;let i={write(s,{sx:r=.5,sy:o=.8,h:a=.24,depth:l=58,small:c=.55,bright:h=1.15}={}){let d=s.length>>1;(!ee||ee.p.length<d*3)&&(ee={p:new Float32Array(d*3),n:0,k:ee?ee.k:0,d0:ee?ee.d0:null}),ee.small=c,ee.bright=h;let f=2*pi*l*a,m=(r-.5)*2*ji*l,g=-(o-.5)*2*pi*l;for(let _=0;_<d;_++)Ue.copy(go).addScaledVector(Cr,l).addScaledVector(Ke,m+s[_*2]*f).addScaledVector(qe,g+s[_*2+1]*f),ee.p[_*3]=Ue.x,ee.p[_*3+1]=Ue.y,ee.p[_*3+2]=Ue.z;ee.n=d},get k(){return ee?ee.k:0},set k(s){ee&&(ee.k=s)}},t=sn[2].image,e=[],n={rect(s,r,o,a,l){let c=t.width,h=t.height;re.uWin.value[s].set(r/c,1-o/h,a/2/c,l/2/h),re.uWinP.value.x=1,e[s]=br.fromHalfFloat(t.data[((h-1-Math.round(o))*c+Math.round(r))*2])},light(s,r,o,a,l){re.uWinC.value[s].set(r,o,a,l)},at(s){let r=re.uWin.value[s],o=e[s]||0,a=re.uCov.value,l=re.uPar.value;return[(.5+(r.x-l.x*o-.5)/a.x)*_e,(.5-(r.y-l.y*o-.5)/a.y)*ye,r.z*2/a.x*_e,r.w*2/a.y*ye]},shear(s,r){re.uWinP.value.y=s,re.uWinP.value.z=r}};Ye.api={canvas:In.domElement,ptr:Xe,shoal:i,win:n,step(s,r=s){ys(s),Ki(),Ec(r)},seek(s){pe=s-.001,ys(.001),Ki()},draw:Ki,resize:Dc,get t(){return pe},get dpr(){return ge}}}else{pe=Q("t",17);let i=performance.now(),t=e=>{let n=(e-i)/1e3,s=Math.min(.25,n);i=e,ys(s),Ki(),Ec(n),requestAnimationFrame(t)};requestAnimationFrame(t)}
 /*! Bundled license information:
 
