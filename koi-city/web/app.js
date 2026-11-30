@@ -39,6 +39,7 @@ const LAYERS = ['far', 'mid', 'near', 'fg'];
 const TONE = num('tone', +window.TONE || 0);
 const V9 = num('v9', +window.V9 || 0);          // V9: the dancer on mist and the shoal (further down); off for the earlier asset sets
 const V10 = num('v10', +window.V10 || 0);       // V10: the same three things rebuilt (3D dancer, koi of light, willow of points of light); replaces V9's when on
+const V11 = num('v11', +window.V11 || 0);       // V11: the maximalist round on top of V10 (water on the lens, maglev trains, traffic lanes, searchlights, an airship, moving shape signs); off = V10 as it was
 const [cols, geos, nrms, koiTex, moonTex, danTex, danA, danB, WL] = await Promise.all([Promise.all(LAYERS.map(l => colTex(l + '.webp'))), Promise.all(LAYERS.map(l => geoTex(l + '_g.png'))), Promise.all(['far', 'mid', 'near'].map(l => colTex(l + '_n.webp'))), colTex('koi.webp'), TONE > 1.5 && TONE < 2.5 ? colTex('moon.webp') : null, V9 && !V10 ? colTex('dancer.webp') : null, V10 ? lumTex('dancer_a.webp') : null, V10 ? lumTex('dancer_b.webp') : null, V10 ? fetch(url('willow.json')).then(r => r.json()) : null]);
 // ---------------------------------------------------------------- shared shader code
 const U = {
@@ -594,6 +595,39 @@ const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uT: { valu
     float r=length(c*2.);a*=1.-.35*pow(clamp(r-.45,0.,1.),2.);a*=uIntro;
     a+=(h(gl_FragCoord.xy+fract(uT)*91.7)-.5)*.03*(.35+a);
     gl_FragColor=vec4(max(a,0.),1.);}` });
+// ---------------------------------------------------------------- V11: water on the camera glass (a pass over the finished picture, before the grade)
+// Beads at three sizes that appear, sit and dry; runners at two sizes whose head slides down in stick-slip steps and leaves a thinning, breaking trail.
+// Every drop is a small lens: it shows the picture around it upside down and smaller, darker at its rim, with one highlight. Between drops the glass is clear.
+let lens = null;
+if (V11) {
+  lens = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uT: { value: 0 }, uAsp: { value: W / H }, uK: { value: num('lw', 1) } }, vertexShader: VS,
+    fragmentShader: `uniform sampler2D tDiffuse;uniform float uT,uAsp,uK;varying vec2 vUv;
+  float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+  // a drop: xy = place inside it (unit disc), z = its height there, w = its radius on the glass (in screen heights)
+  vec4 beads(vec2 p,float n,float t,float keep){vec2 g=p*n,id=floor(g),f=fract(g)-.5;if(h1(id+3.7)>keep)return vec4(0.);
+    vec2 c=(vec2(h1(id),h1(id+17.31))-.5)*.5;float life=fract(t*(.02+.04*h1(id+9.1))+h1(id+5.3));
+    float r=(.11+.2*h1(id+1.9))*smoothstep(0.,.06,life)*(1.-smoothstep(.8,1.,life));vec2 d=(f-c)*vec2(1.,.9)/max(r,1e-4);float d2=dot(d,d);
+    return d2<1.?vec4(d,sqrt(1.-d2),r/n):vec4(0.);}
+  vec4 runner(vec2 p,float n,float t){float gx=p.x*n,ix=floor(gx),fx=fract(gx)-.5;if(h1(vec2(ix,7.))>.5*uK)return vec4(0.);
+    float tt=t*(.035+.06*h1(vec2(ix,2.)))+h1(vec2(ix,4.)),cyc=floor(tt),u=fract(tt);float st=floor(u*7.)/7.,fr=fract(u*7.);u=st+smoothstep(.4,1.,fr)/7.;
+    float x0=(h1(vec2(ix,cyc))-.5)*.5+.05*sin(p.y*19.+ix*1.7),hy=1.2-u*1.5,r=.16+.09*h1(vec2(ix,cyc+.5));
+    float dx=fx-x0,dy=(p.y-hy)*n;vec2 d=vec2(dx,dy*(dy>0.?.55:1.))/r;float d2=dot(d,d);
+    if(d2<1.)return vec4(d,sqrt(1.-d2),r/n);
+    if(dy>0.){float len=min(1.2-hy,.42)*n,a=1.-dy/len;if(a>0.){a*=mix(1.,step(.45,fract(dy*.8+h1(vec2(ix,cyc)))),smoothstep(.15,.7,dy/len));
+      float w=r*.42*a,q=abs(dx)/max(w,1e-4);if(q<1.)return vec4(dx/max(w,1e-4),0.,sqrt(1.-q*q)*.6*a,w/n);}}
+    return vec4(0.);}
+  void main(){vec2 p=vec2(vUv.x*uAsp,vUv.y);float t=uT;vec4 o=beads(p,9.,t,.42*uK),b;
+    b=beads(p+3.1,21.,t*1.3,.5*uK);if(b.z>o.z)o=b;b=beads(p+7.7,46.,t*1.7,.46*uK);if(b.z>o.z)o=b;
+    b=runner(p,7.,t);if(b.z>o.z)o=b;b=runner(p+vec2(.37,0.),13.,t*1.3);if(b.z>o.z)o=b;
+    vec3 col;
+    if(o.z>0.){vec2 off=o.xy*o.w*vec2(1./uAsp,1.);vec2 uv=clamp(vUv-off*6.5,vec2(.002),vec2(.998));
+      col=texture2D(tDiffuse,uv).rgb;float rim=dot(o.xy,o.xy);col*=1.-.55*smoothstep(.55,1.,rim);col*=.9+.2*o.z;
+      col+=vec3(.9,.95,1.)*.22*smoothstep(.3,.0,length(o.xy-vec2(-.38,.42)))*smoothstep(0.,.3,o.z);
+      col=mix(texture2D(tDiffuse,vUv).rgb,col,smoothstep(0.,.18,o.z));}
+    else col=texture2D(tDiffuse,vUv).rgb;
+    gl_FragColor=vec4(col,1.);}` });
+  comp.addPass(lens);
+}
 comp.addPass(grade);
 // ---------------------------------------------------------------- framing, input, loop
 let T = 0, LIVE = 0, tanH = 1, tanV = .5625; const ptr = { x: 0, y: 0, sx: 0, sy: 0 }; window.PTR = ptr; const DRIFT = Q.has('drift');
@@ -606,7 +640,7 @@ if (!FILM) addEventListener('resize', resize);
 const RDT = .7, TOWERS = [[16, 132, 33], [-95, 235, 27], [118, 250, 24], [-250, 420, 36], [250, 430, 32]];
 const tmp = new THREE.Vector3(), KT = [.04, .2, .38, .56, .76, 1], KWt = [1, 1, .9, .8, .6, .5];
 function step(dt) {
-  T += dt; U.uT.value = T; grade.uniforms.uT.value = T; LIVE += dt; grade.uniforms.uIntro.value = FILM ? Math.min(1, T / 4) ** 2 : Math.min(1, LIVE / 3) ** 2;
+  T += dt; U.uT.value = T; grade.uniforms.uT.value = T; if (lens) { lens.uniforms.uT.value = T; lens.uniforms.uAsp.value = W / H; } LIVE += dt; grade.uniforms.uIntro.value = FILM ? Math.min(1, T / 4) ** 2 : Math.min(1, LIVE / 3) ** 2;
   const k = 1 - Math.exp(-dt * 1.6); ptr.sx += (ptr.x - ptr.sx) * k; ptr.sy += (ptr.y - ptr.sy) * k;
   if (DRIFT) { ptr.sx = .7 * Math.sin(T * .19 + .4); ptr.sy = .55 * Math.sin(T * .15 + 1.3); }
   const ex = ptr.sx * 1.1 + Math.sin(T * .13) * .3, ey = -ptr.sy * .7 + Math.sin(T * .1 + 1) * .2;       // the camera leans with the pointer and never quite holds still
