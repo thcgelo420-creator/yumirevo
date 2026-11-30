@@ -233,7 +233,7 @@ Current status:
 - The suite uses the **system Chrome** (`channel: 'chrome'`); browser
   binaries are not installed. A one-off script should launch
   `chromium.launch({ channel: 'chrome' })`.
-- Config: `playwright.config.js`, 2 workers, 1 retry, viewport 1600×1000,
+- Config: `playwright.config.js`, 1 worker (since 30 Nov: two live koi cities at full HD on one graphics card made a different test lose each run; one worker was also faster here, 11 min against 14), 1 retry, viewport 1600×1000,
   autostarts a python http.server on 8928.
 - Visual shots: `?noboot&fx=0`, reduced motion, the bar clock fixed, the
   desk pinned with `?time=23:47`, the desk's rain and snow canvases masked.
