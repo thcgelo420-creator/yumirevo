@@ -37,7 +37,7 @@ def portal(mb,P,i,w,K,lamp,h=8.5):
     a=p+n*(w/2-.4)+Vector((0,0,h-.15)); b=p-n*(w/2-.4)+Vector((0,0,h-.15)); mb.bar(a,b,.5,lamp,.12)
 def viaduct(name,pts,w,K,C,r,E,rail=False,pier=32.,portals=(),edge=None,deep=1.,gates=True,cut=False):
     """edge = a line of light built in under each edge of the deck (a key of E). Nothing is built inside a round tower: the page stacks the layers, and a road inside a far tower would be drawn over it"""
-    mb=MB(name); P=crm(pts); th=1.4 if rail else 1.7; up=Vector((0,0,1)); dist=0.; nxt=8.
+    mb=MB(name); P=crm(pts); th=1.4 if rail else 1.7; up=Vector((0,0,1)); dist=0.; nxt=8.; ON=[True,False,True,True]
     for i in range(len(P)-1):
         a,b=P[i],P[i+1]; d,n=frame(P,i); e=(b-a).normalized()*.2; dist+=(b-a).length
         if (inside(a,-deep) and inside(b,-deep)) or (cut and hidden((a+b)/2)):
@@ -49,10 +49,16 @@ def viaduct(name,pts,w,K,C,r,E,rail=False,pier=32.,portals=(),edge=None,deep=1.,
             if rail: o=n*sg*2.1+up*(th/2+.35); mb.bar(a+o-e,b+o+e,.9,K['slab'],.7); o=n*sg*2.1+up*(th/2+.76); mb.bar(a+o,b+o,.34,E['rail'],.1)   # the two guide beams, a rail of light on each
             if edge: o=n*sg*(w/2-.55)-up*(th/2+.07); mb.bar(a+o,b+o,.45,E[edge],.1)
         if not rail: mb.bar(a+up*(th/2+.4)-e,b+up*(th/2+.4)+e,.5,K['deck'],.8)                                                       # the barrier between the two carriageways
-        if not rail:                                                                                                               # traffic, as a long exposure sees it: broken trails of light
-            for li,off in enumerate((-5.6,-2.4,2.4,5.6)):
-                if r.random()<(.62 if abs(off)<3 else .45) and STREAK:
-                    o=n*off+up*(th/2+.7); mb.bar(a+o,b+o,.26,E['trw'] if off<0 else E['trr'],.16)
+        if not rail:                                                                                                               # the road itself: wet asphalt, lane marks, joints, a guard rail, beams under the deck
+            mb.bar(a+up*(th/2+.05)-e,b+up*(th/2+.05)+e,w-1.,E['asph'],.1)
+            for off in (-7.,7.): mb.bar(a+n*off+up*(th/2+.12),b+n*off+up*(th/2+.12),.16,E['paint'],.02)
+            if i%3==0:
+                for off in (-4.,4.): mb.bar(a+n*off+up*(th/2+.12),b+n*off+up*(th/2+.12),.14,E['paint'],.02)
+            if i%7==0: mb.bar(a+n*(w/2-.6)+up*(th/2+.11),a-n*(w/2-.6)+up*(th/2+.11),.3,K['slab'],.02)
+            for sg in (-1,1): mb.bar(a+n*sg*(w/2-.2)+up*(th/2+1.25)-e,b+n*sg*(w/2-.2)+up*(th/2+1.25)+e,.08,K['metal27'],.08); mb.bar(a+n*sg*w*.27-up*(th/2+.6)-e,b+n*sg*w*.27-up*(th/2+.6)+e,1.4,K['deck'],1.2)
+            for li,off in enumerate((-5.6,-2.4,2.4,5.6)):                                                                          # traffic, as a long exposure sees it: thin trails of light, in long runs
+                if r.random()<.12: ON[li]=not ON[li]
+                if ON[li] and STREAK: o=n*off+up*(th/2+.75); mb.bar(a+o-e,b+o+e,.12,E['trw'] if off<0 else E['trr'],.07)
         if dist>=nxt:
             nxt+=pier
             if not inside(a,6):
@@ -93,6 +99,11 @@ def gate(name,P,w,K,C,E,T=0,span=32.,z1=26.5):
             mb.quad([pt(a,Rb-9.,zr+.9),pt(b,Rb-9.,zr+.9),pt(b,Rb-9.,zr+8.),pt(a,Rb-9.,zr+8.)],E['tun'])                                           # the tunnel's lit depth
         else: mb.quad([pt(a,Rw,0),pt(b,Rw,0),pt(b,Rw,z1),pt(a,Rw,z1)],K['deck'])
         mb.quad([pt(a,Rw,z1),pt(b,Rw,z1),pt(b,Rb-.5,z1),pt(a,Rb-.5,z1)],K['deck'])
+        mo=lat<w/2+.6; q=lambda t:a+(b-a)*t                                                        # the wall is built, not smooth: joints, pilasters, a row of small lit windows
+        for zj in (6.,11.,16.,21.):
+            if not (mo and zr-1.2<zj<zr+8.2): mb.quad([pt(a,Rw+.05,zj),pt(b,Rw+.05,zj),pt(b,Rw+.05,zj+.22),pt(a,Rw+.05,zj+.22)],K['slab'])
+        if k%5==0 and not mo: mb.quad([pt(a,Rw+.35,0),pt(q(.4),Rw+.35,0),pt(q(.4),Rw+.35,z1),pt(a,Rw+.35,z1)],K['deck'])
+        elif k%2==0 and not mo: mb.quad([pt(q(.2),Rw+.06,22.6),pt(q(.8),Rw+.06,22.6),pt(q(.8),Rw+.06,24.2),pt(q(.2),Rw+.06,24.2)],E['gwin'])
     return mb.build(c=C)
 def haze(arg,C,r):
     """packed towers in the haze behind everything (refs 3 and 18): plain dark bodies, a scatter of lit windows. Far layer; kept clear of the round towers and the koi's rings like back6's carpet"""
@@ -105,6 +116,8 @@ def haze(arg,C,r):
         if not clear(x,y): continue
         w=r.uniform(22,46); d=r.uniform(22,40); h=r.uniform(130,330)*(1. if y<400 else 1.25); mb.box(x-w/2,x+w/2,y-d/2,y+d/2,0,h,body,40); n+=1; top=h
         if r.random()<.6: t=r.uniform(.45,.75); top=h+r.uniform(12,50); mb.box(x-w*t/2,x+w*t/2,y-d*t/2,y+d*t/2,h,top,body,40)
+        if r.random()<.5: mb.box(x-.5,x+.5,y-.5,y+.5,top,top+r.uniform(14,40),body,4)                     # a mast
+        if r.random()<.5: mb.box(x-w*.7,x+w*.7,y-d*.7,y+d*.7,0,h*r.uniform(.12,.3),body,40)              # a podium
         lit=r.uniform(.14,.36); m=r.choice(W); yy=y-d/2-.05
         for k in range(int(h/3.2)):
             for j in range(int((w-1)/3.2)):
@@ -118,8 +131,8 @@ def haze(arg,C,r):
 def build(arg,K,C,r,UP,cluster,street):
     global EYE,STREAK; STREAK=arg('d11streak','1')=='1'; EYE=Vector([float(v) for v in arg('cam','0,0,2.2,33,-3,18').split(',')][:3]); r=random.Random(int(arg('seed11','11')))
     E=dict(lamp=emissive('v11_lamp',(1.,.86,.62),float(arg('d11lamp','45'))),trw=emissive('v11_trw',(1.,.9,.75),float(arg('d11tr','14'))),trr=emissive('v11_trr',(1.,.07,.03),float(arg('d11tr','14'))*.8),
-           win=emissive('v11_win',(1.,.66,.26),12.),stripe=emissive('v11_stripe',(.06,.8,1.),7.),rail=emissive('v11_rail',(1.,.5,.08),5.),tun=emissive('v11_tun',(1.,.62,.28),5.),
-           uc=emissive('v11_uc',(.06,.8,1.),7.),uv=emissive('v11_uv',(.45,.4,1.),7.),ua=emissive('v11_ua',(1.,.5,.08),4.),gate=emissive('v11_gate',(1.,.55,.15),30.))
+           win=emissive('v11_win',(1.,.66,.26),12.),stripe=emissive('v11_stripe',(.06,.8,1.),7.),rail=emissive('v11_rail',(1.,.5,.08),5.),tun=emissive('v11_tun',(1.,.62,.28),1.2),
+           uc=emissive('v11_uc',(.06,.8,1.),7.),uv=emissive('v11_uv',(.45,.4,1.),7.),ua=emissive('v11_ua',(1.,.5,.08),4.),gate=emissive('v11_gate',(1.,.55,.15),9.),gwin=emissive('v11_gwin',(.75,.9,1.),5.),asph=pbr('Asphalt033',wet=.75,color_mul=.55,name='v11_asph'),paint=plain('v11_paint',(.5,.5,.46),.45))
     D=[dict(name='L2_d1',side='L',xf=-46,y0=160,fl=3.1,bay=3.2,shafts=[S(14,24,0.,22,wall=1,conc='c1',stacks=2),S(12,34,1.,24,wall=0,conc='c3',stacks=3,lit=.3),S(15,20,0.,20,wall=2,conc='brown',stacks=1),S(13,40,2.,26,wall=4,conc='c0',stacks=3,lit=.3)]),
        dict(name='R2_d1',side='R',xf=72,y0=172,fl=3.1,bay=3.2,shafts=[S(13,28,0.,22,wall=2,conc='c0',stacks=2),S(14,38,1.5,26,wall=1,conc='c2',stacks=3,lit=.3),S(12,22,0.,20,wall=3,conc='pale',stacks=1),S(15,32,1.,24,wall=0,conc='c1',stacks=3)]),
        dict(name='L2_d2',side='L',xf=-140,y0=205,fl=3.0,bay=3.2,shafts=[S(14,30,0.,22,wall=0,conc='c2',stacks=2,lit=.3),S(16,46,1.,22,wall=4,conc='c0',stacks=4,lit=.3),S(13,26,0.,20,wall=1,conc='c3',stacks=2)]),
@@ -130,15 +143,26 @@ def build(arg,K,C,r,UP,cluster,street):
         dict(name='L2_n1',side='L',xf=-78,y0=30,fl=3.0,bay=3.2,shafts=[S(14,36,0.,24,wall=0,conc='c2',stacks=3),S(13,26,1.,22,wall=4,conc='c0',stacks=2),S(15,16,0.,20,wall=1,conc='pale',stacks=1,lit=.42)]),
         dict(name='L2_n2',side='L',xf=-150,y0=120,fl=3.0,bay=3.2,shafts=[S(16,60,0.,26,wall=1,conc='c0',stacks=4,lit=.3),S(16,72,1.,26,wall=0,conc='c3',stacks=5,lit=.3),S(15,54,0.,24,wall=4,conc='c1',stacks=4,lit=.3)]),
         dict(name='R2_n2',side='R',xf=165,y0=110,fl=3.0,bay=3.2,shafts=[S(15,58,0.,26,wall=2,conc='c1',stacks=4,lit=.3),S(16,70,1.,26,wall=1,conc='c0',stacks=5,lit=.3),S(16,50,0.,24,wall=0,conc='c3',stacks=4,lit=.3)])]
+    for c in D:                                                                                    # rough 17, variety: every wide slab becomes 2-3 narrow buildings of whole bays, each its own height, set-back, wall, concrete, front, and what people hung on it
+        c['bay']=r.choice([2.9,3.0,3.2,3.4,3.6]); c['fl']=r.choice([2.9,3.0,3.2,3.3]); out=[]
+        for s0 in c['shafts']:
+            B=max(2,round(s0['l']/c['bay'])); k=max(1,min(3,B//2)); nb=[B//k]*k
+            for _ in range(B-sum(nb)): nb[r.randrange(k)]+=1
+            tall=r.randrange(k)
+            for j in range(k):
+                n=s0['n'] if j==tall else max(6,int(s0['n']*r.uniform(.62,.96))); dy=s0['dy']+r.choice([0.,0.,.8,1.6,2.4]); d=max(12.,s0['d']-(dy-s0['dy'])-r.choice([0.,0.,2.,4.])); a0=r.randint(1,max(1,n-9))
+                out.append(S(round(nb[j]*c['bay'],2),n,dy,d,wall=r.randint(0,4),conc=r.choice(['c0','c1','c2','c3','brown','pale']),lit=s0['lit'],kind=r.choice(['f','p','b',None]),stacks=min(5,max(0,n//10+r.randint(-1,1))),escape=r.random()<.3,
+                             scaf=((a0,a0+r.randint(3,6)) if n>=12 and r.random()<.15 else None),slot=(r.randint(int(n*.4),int(n*.8)) if n>=22 and r.random()<.25 else None),pipes=r.choice([1,2,2,3]),roof=([('stacks',r.randint(1,3))] if r.random()<.5 else ())))
+        c['shafts']=out
     pal=['c','c','c','w','w','a','a','v','v','g']          # colour built into the new blocks: more rooms lit, and lines of light like the megaslabs' (teal, white, amber, violet, green; pink stays on the centre)
     for c in D:
         for sh in c['shafts']:
             H=sh['n']*c['fl']; n2=c['name'].endswith('_n2'); sh['lit']=min(.6,sh['lit']+(.3 if n2 else .18))
             if sh['n']<18: continue
             dr=list(sh['dress']); ga=list(sh['gable'])
-            if n2 or r.random()<.7: dr.append(('hstrip',H-.4,r.choice(pal)))
-            if n2 or r.random()<.6: dr.append(('vstrip',r.choice([0.,1.]),r.uniform(.15,.5)*H,None,r.choice(pal)))
-            if n2 or r.random()<.5: ga.append(('vstrip',.02,r.uniform(.15,.5)*H,None,r.choice(pal)))
+            if r.random()<(.5 if n2 else .3): dr.append(('hstrip',H-.4,r.choice(pal)))
+            if r.random()<(.45 if n2 else .25): dr.append(('vstrip',r.choice([0.,1.]),r.uniform(.15,.5)*H,None,r.choice(pal)))
+            if r.random()<(.4 if n2 else .2): ga.append(('vstrip',.02,r.uniform(.15,.5)*H,None,r.choice(pal)))
             sh['dress']=dr; sh['gable']=ga
     only=arg('d11only'); cols=[(.5,.7,1),(.45,.82,.9),(.7,.86,1)]
     for i,c in enumerate(D):
@@ -151,4 +175,4 @@ def build(arg,K,C,r,UP,cluster,street):
     _,P2=viaduct('L1_road',[(-120,-140,26),(-70,-70,24),(-36,-10,22),(-20,35,20),(-8,70,17),(2,88,15),(8,96,14),(12,110,14)],16.,K,C,r,E,edge='uc',deep=8.,gates=False)          # along the view, over the street, into the main tower's glass base (ref 6). NEAR layer (it passes in front of L1_a)
     gate('L1_gate',P2,16.,K,C,E)
     haze(arg,C,r)
-    print('DENSE11 built',len(D),'clusters, 3 viaducts, 1 train (rough 11)')
+    print('DENSE11 built',len(D),'clusters, 3 viaducts, 1 train (rough 17)')
