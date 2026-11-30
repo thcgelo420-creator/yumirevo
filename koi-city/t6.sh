@@ -13,7 +13,7 @@ mkdir -p "$A"
 "$BL" -b --python build.py -- res=$RES spp=1 exp=1.3 comp=0 fog=.004 beams=0 dataonly=1 layers=$LAYERS outdir="${L}d" v6=1 dev=gpu "$@" > t6d.log 2>&1
 grep -a "Traceback" -A8 t6.log | head -12; grep -a "^LAYER" t6.log | tr '\n' ' '
 cp "${L}d"/*.npy "$L/" && "$PY" pack.py "$L" "$A" > /dev/null 2>&1 && cp web/assets/koi.webp web/assets/moon.webp web/assets/dancer.webp "$A/"; [ -n "$V10" ] && cp web/assets/dancer_a.webp web/assets/dancer_b.webp web/assets/willow.json "$A/"
-cd web && npx esbuild app.js --bundle --format=esm --minify --outfile=app.bundle.js 2>&1 | grep -i error; node shot.mjs "assets=assets_t6&deep=1${TONE:+&tone=$TONE}${V9:+&v9=1}${V10:+&v10=1}${CAMP:+&cam=$CAMP}&t=$T" ../out/$NAME.png 2>&1 | grep -iv "gpu stall\|swiftshader\|^ok$\|^$" | head -3
+cd web && npx esbuild app.js --bundle --format=esm --minify --outfile=app.bundle.js 2>&1 | grep -i error; node shot.mjs "assets=assets_t6&deep=1${TONE:+&tone=$TONE}${V9:+&v9=1}${V10:+&v10=1}${CAMP:+&cam=$CAMP}${PAGEX:+&$PAGEX}&t=$T" ../out/$NAME.png 2>&1 | grep -iv "gpu stall\|swiftshader\|^ok$\|^$" | head -3
 "$PY" -c "
 from PIL import Image
 Image.open('../out/$NAME.png').convert('RGB').save('../out/$NAME.jpg',quality=90)"
