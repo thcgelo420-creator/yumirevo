@@ -261,3 +261,5 @@ def build(sc,arg,M,C):
     for n,pts in LY.CABLES: CY.cables(n,pts,K,C,r)
     for d in LY.DRUMS:
         drum_tower(d,K,C,r); N.wash(d['name'][:2]+'_up_'+d['name'][3:],(d['x']-18,d['y']-6,1.2),(0,math.radians(-150),0),2.5,26,cy,UP*6,C)
+    if arg('v11')=='1':                                                                   # V11 redesign: packed blocks, an expressway into the main tower, a rail line through blocks (dense11.py)
+        import importlib, dense11; importlib.reload(dense11); dense11.build(arg,K,C,r,UP,cluster,street)
