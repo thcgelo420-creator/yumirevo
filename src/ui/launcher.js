@@ -220,6 +220,12 @@ export function initLauncher() {
   if (!host) return null;
 
   input.addEventListener('input', () => { sel = 0; paint(); });
+  /* Esc closes it even in the moment before its field has the focus (the field is focused a beat after it opens) */
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !launcherOpen() || e.target === input) return;
+    e.preventDefault(); e.stopPropagation();
+    closeLauncher();
+  }, true);
   input.addEventListener('keydown', e => {
     if (e.key === 'Escape') { e.preventDefault(); closeLauncher(); }
     else if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
