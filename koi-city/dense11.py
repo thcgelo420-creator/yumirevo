@@ -21,6 +21,7 @@ def frame(P,i):
 def inside(p,m=0.):
     return any((p.x-x)**2+(p.y-y)**2<((Rb if p.z<zt else R)+m)**2 for x,y,R,Rb,zt in TW)
 EYE=Vector((0,0,2.2))          # the camera (set in build() from cam=)
+STREAK=True          # d11streak=0: no baked traffic streaks on the roads (the page then draws traffic that moves: roads=1 in its address)
 def hidden(p):
     """a round tower's drum stands between the eye and p (so p is never seen, and must not be built in a layer the page draws over the towers)"""
     d=Vector((p.x-EYE.x,p.y-EYE.y)); L2=d.length_squared
@@ -50,7 +51,7 @@ def viaduct(name,pts,w,K,C,r,E,rail=False,pier=32.,portals=(),edge=None,deep=1.,
         if not rail: mb.bar(a+up*(th/2+.4)-e,b+up*(th/2+.4)+e,.5,K['deck'],.8)                                                       # the barrier between the two carriageways
         if not rail:                                                                                                               # traffic, as a long exposure sees it: broken trails of light
             for li,off in enumerate((-5.6,-2.4,2.4,5.6)):
-                if r.random()<(.62 if abs(off)<3 else .45):
+                if r.random()<(.62 if abs(off)<3 else .45) and STREAK:
                     o=n*off+up*(th/2+.7); mb.bar(a+o,b+o,.26,E['trw'] if off<0 else E['trr'],.16)
         if dist>=nxt:
             nxt+=pier
@@ -115,7 +116,7 @@ def haze(arg,C,r):
         if r.random()<.35: mb.box(x-.6,x+.6,y-.6,y+.6,top,top+1.2,red,1)
     print('DENSE11 haze towers',n); return mb.build(c=C)
 def build(arg,K,C,r,UP,cluster,street):
-    global EYE; EYE=Vector([float(v) for v in arg('cam','0,0,2.2,33,-3,18').split(',')][:3]); r=random.Random(int(arg('seed11','11')))
+    global EYE,STREAK; STREAK=arg('d11streak','1')=='1'; EYE=Vector([float(v) for v in arg('cam','0,0,2.2,33,-3,18').split(',')][:3]); r=random.Random(int(arg('seed11','11')))
     E=dict(lamp=emissive('v11_lamp',(1.,.86,.62),float(arg('d11lamp','45'))),trw=emissive('v11_trw',(1.,.9,.75),float(arg('d11tr','14'))),trr=emissive('v11_trr',(1.,.07,.03),float(arg('d11tr','14'))*.8),
            win=emissive('v11_win',(1.,.66,.26),12.),stripe=emissive('v11_stripe',(.06,.8,1.),7.),rail=emissive('v11_rail',(1.,.5,.08),5.),tun=emissive('v11_tun',(1.,.62,.28),5.),
            uc=emissive('v11_uc',(.06,.8,1.),7.),uv=emissive('v11_uv',(.45,.4,1.),7.),ua=emissive('v11_ua',(1.,.5,.08),4.),gate=emissive('v11_gate',(1.,.55,.15),30.))
@@ -150,4 +151,4 @@ def build(arg,K,C,r,UP,cluster,street):
     _,P2=viaduct('L1_road',[(-120,-140,26),(-70,-70,24),(-36,-10,22),(-20,35,20),(-8,70,17),(2,88,15),(8,96,14),(12,110,14)],16.,K,C,r,E,edge='uc',deep=8.,gates=False)          # along the view, over the street, into the main tower's glass base (ref 6). NEAR layer (it passes in front of L1_a)
     gate('L1_gate',P2,16.,K,C,E)
     haze(arg,C,r)
-    print('DENSE11 built',len(D),'clusters, 3 viaducts, 1 train (rough 10)')
+    print('DENSE11 built',len(D),'clusters, 3 viaducts, 1 train (rough 11)')

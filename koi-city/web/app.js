@@ -720,6 +720,21 @@ void main(){vec2 suv=gl_FragCoord.xy/uRes;float Zv=1./gl_FragCoord.w,o=hid(suv,Z
   gl_FragColor=vec4((mix(fc*.55,vec3(.02,.025,.035)+c*.03,fa)+em*mix(.5,1.,fa))*o,o*.9);}`, side: THREE.DoubleSide, ...BLEND, depthTest: true })); f.frustumCulled = false; f.renderOrder = 56.4; scene.add(f); }
     const trainStep = v11step; v11step = T => { trainStep(T); lanesStep(T); beamStep(T); shipStep(T); };
   }
+  if (num('roads', 0)) {          // V11 redesign (roads=1): traffic that MOVES on the two roads built in Blender (dense11.py: L1_road, viaduct_e1): small tail lights going away on the left lanes, head lights coming on the right, hidden by the layers like everything else in the air
+    const mk = pts => { const c = new THREE.CatmullRomCurve3(pts.map(q => V(q[0], q[1], q[2] + 1.9)), false, 'catmullrom', .5); return { c, len: c.getLength() }; };
+    const RD = [[mk([[-120, -140, 26], [-70, -70, 24], [-36, -10, 22], [-20, 35, 20], [-8, 70, 17], [2, 88, 15], [8, 96, 14]]), 120], [mk([[330, 120, 30], [220, 96, 26], [150, 90, 22], [105, 92, 18], [72, 101, 16], [52, 109, 15]]), 80], [mk([[-20, 110, 15], [-50, 104, 16], [-90, 99, 18], [-125, 95, 21], [-200, 98, 25], [-330, 120, 30]]), 80]];          // the number is lights: two to a vehicle
+    const NR = RD.reduce((n, l) => n + l[1], 0), rP = new THREE.InstancedBufferAttribute(new Float32Array(NR * 4), 4), rC = new THREE.InstancedBufferAttribute(new Float32Array(NR * 3), 3), rT = new THREE.InstancedBufferAttribute(new Float32Array(NR * 3), 3), OFF = [-5.6, -2.4, 2.4, 5.6], qa = V(), qt = V();
+    const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('aP', rP); g.setAttribute('aC', rC); g.setAttribute('aT', rT); g.instanceCount = NR;
+    { let e = 0; RD.forEach(l => { for (let i = 0; i < l[1]; i++, e++) rC.array.set(OFF[(i >> 1) % 4] > 0 ? [1, .08, .04] : [1, .9, .74], e * 3); }); }
+    const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { ...U, ...occU }, vertexShader: `attribute vec4 aP;attribute vec3 aC,aT;varying vec2 vQ;varying vec3 vC;uniform vec2 uRes;
+void main(){vec4 mv=viewMatrix*vec4(aP.xyz,1.);float px=-mv.z*2./(projectionMatrix[1][1]*uRes.y),r=max(aP.w,px*1.5);vQ=position.xy;vC=aC*max(.3,aP.w/r);
+  vec3 tv=mat3(viewMatrix)*aT;vec2 d=length(tv.xy)>1e-3?normalize(tv.xy):vec2(1.,0.);float st=1.+4.*length(tv.xy);mv.xy+=(d*position.x*st+vec2(-d.y,d.x)*position.y)*r*3.;gl_Position=projectionMatrix*mv;}`,
+      fragmentShader: `varying vec2 vQ;varying vec3 vC;${COMMON}${OCC}
+void main(){float d2=dot(vQ,vQ),g=exp(-d2*11.)*1.6+exp(-d2*2.2)*.22,Zv=1./gl_FragCoord.w;gl_FragColor=vec4(vC*g*hid(gl_FragCoord.xy/uRes,Zv)*exp(-Zv*.0017),0.);}`, ...BLEND, depthTest: true }));
+    m.frustumCulled = false; m.renderOrder = 56.2; scene.add(m);
+    const prevStep = v11step; v11step = T => { if (prevStep) prevStep(T); let e = 0; RD.forEach((l, li) => { const [pa, n] = l; for (let i = 0; i < n; i++, e++) { const k = i >> 1, lane = OFF[k % 4], off = lane + (i & 1 ? .75 : -.75), dir = lane > 0 ? 1 : -1, v = 13 + 5 * rnd(k, li + 5), u = (((rnd(k, li) + dir * T * v / pa.len) % 1) + 1) % 1; pa.c.getPointAt(u, qa); pa.c.getTangentAt(u, qt);
+      const a = rP.array, t = rT.array; a[e * 4] = qa.x - qt.y * off; a[e * 4 + 1] = qa.y + qt.x * off; a[e * 4 + 2] = qa.z; a[e * 4 + 3] = .2; t[e * 3] = qt.x * .25; t[e * 3 + 1] = qt.y * .25; t[e * 3 + 2] = qt.z * .25; } }); rP.needsUpdate = true; rT.needsUpdate = true; };
+  }
 }
 // ---------------------------------------------------------------- post: bloom, then the grade (same as the still grade)
 const comp = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W * DPR, H * DPR, { type: THREE.HalfFloatType, samples: num('aa', 0) }));          // (aa=4 would smooth the edges of the koi and the small fish, but in Chrome on this Mac half the frame then comes back black: off. The fish fade out at their own edges instead.)
