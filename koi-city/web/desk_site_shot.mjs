@@ -8,6 +8,15 @@ if (save) await ctx.addInitScript(s => { if (!localStorage.getItem('ossuary-1'))
 const p = await ctx.newPage();
 const errs = []; p.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); }); p.on('pageerror', e => errs.push('PAGEERR ' + String(e).slice(0, 300)));
 await p.goto('http://localhost:8926/index.html?noboot' + url);
+// --units=N: a save with the first N units finished (and seen), written through the page's own course data, then loaded again
+const units = +((flags.find(a => a.startsWith('--units=')) || '').slice(8) || 0);
+if (units) {
+  await p.waitForFunction(() => window.ossuary, null, { timeout: 30000 });
+  await p.evaluate(async n => { const c = await import('/src/data/course.js'), gs = c.GROUPS.slice(0, n).map(g => g.id), raw = JSON.parse(localStorage.getItem('ossuary-1') || '{}');
+    const ls = c.writtenLessons().filter(l => gs.includes(l.g)), goals = {}; ls.forEach(l => { goals[l.id] = (c.GOALS[l.id] || []).map((_, i) => i); });
+    localStorage.setItem('ossuary-1', JSON.stringify(Object.assign(raw, { mimei: 1, done: ls.map(l => l.id), goals, unitsSeen: gs }))); }, units);
+  await p.reload();
+}
 const t0 = Date.now();
 try { await p.waitForFunction(() => { const d = window.ossuary && window.ossuary.desk(); return d && d.world && d.world.lit >= 1 && d.fade === 0; }, null, { timeout: 40000 }); } catch (e) { errs.push('the desk did not come up in 40 s'); }
 const up = Date.now() - t0;
