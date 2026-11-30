@@ -33,8 +33,8 @@ flavour lives in the chrome, the terminal, tooltips and the man pages. A
 beginner must never need jargon to learn. There is no fake calendar or
 decorative progress: every number comes from the course, the clock or the
 learner's stored state. Two things on the desk are mood, not data, and never
-pretend otherwise: the weather word names the picture (drizzle, low cloud,
-snow), not a forecast, and the ambience is made in the browser.
+pretend otherwise: the lit windows of the city other than the twelve unit
+windows, and the ambience, which is made in the browser.
 
 ## 2. The one look
 
@@ -45,27 +45,24 @@ snow), not a forecast, and the ambience is made in the browser.
 One voice everywhere you look: the desk (§4), the study (§5) and **the cab**,
 the windows on workspaces 3 and 4 (§3; the decisions are in
 `moodboard/v9-cab/BUILD.md`). Inter for words, IBM Plex Mono for code and the
-small capitals; white and city blue at Night and Late, slate in Ice; no
+small capitals; white and city blue at Night and Late; no
 accent colour. The only warm light is the lamp (`#ffb46b`), and it marks
 *you*. (Inside, the look is still called `ossuary`: `data-rice="ossuary"`.)
 
-- **Scenes.** Night (the default) and Late (by itself from 01:30 to 05:00)
-  are dark; Ice is light. It is one choice, made in the desk's menu or in
-  settings, and every workspace follows it: the desk and the study read
+- **Scenes.** Night, and Late by itself from 01:30 to 05:00. Both are dark.
+  There is no light scene and no scene control: Ice was removed site-wide on
+  30 Nov at the owner's order (an old save that chose it opens as Night).
+  Every workspace follows the hour: the desk and the study read
   `sceneNow()`, and `src/ui/cab.js` puts the same scene on
   `<html>` and `<body>` (`data-scene`) for the cab.
 - **Palette** (`styles/41-cab.css`, all hex so they can be measured):
   - Night (`:root`): ink `--bg #05070c`, `--surface-solid #070a10`, panes
     `--pane rgba(6,9,15,.74)`; text `--fg #f2f5fa`, `--fg-2 #c8ccd5`,
     `--fg-3 #9499a2` and the quiet `--fg-4 #7e838b` (still 5:1).
-  - Ice (`:root[data-scene='ice']`): `--surface-solid #f4f6f9`, panes
-    `rgba(246,248,251,.8)`; text `--fg #18202b`, `--fg-2 #373e48`,
-    `--fg-3 #5a6069`, `--fg-4 #656a72`.
   - `--accent` is the text colour itself; `--accent-2 #a9c4e4` (city blue)
     is strings and paths. `--ok` and `--warn` are plain text too: nothing is
     coloured to mean good or bad.
-  - **The lamp**: `--lamp #ffb46b` at Night, `#c96f22` in Ice (deeper, so the
-    edge still reads on light glass). It is the edge of the window in front,
+  - **The lamp**: `--lamp #ffb46b`. It is the edge of the window in front,
     that window's dot in the bar and the caret where you type. Nothing else
     is warm.
   - `--faint` is for hairlines and ornaments, never words.
@@ -82,7 +79,7 @@ accent colour. The only warm light is the lamp (`#ffb46b`), and it marks
   fill; at balanced and below they keep the solid fill. Behind the glass on
   workspaces 2–4 the city's traffic drifts (`src/ui/drift.js`): soft
   headlights and tail-lights along the plate's light trails, slower than
-  the desk's, dimmer at Late, fainter and greyer on Ice, never on the desk.
+  the desk's, dimmer at Late, never on the desk.
 - **Type.** All self-hosted, so the machine starts offline and no third party
   sees the reader:
   - **Inter** for words: window titles, the manual's prose, settings.
@@ -93,7 +90,8 @@ accent colour. The only warm light is the lamp (`#ffb46b`), and it marks
   - JetBrains Mono and Space Grotesk are still declared for older parts and
     fallbacks; nothing on screen depends on them.
 - **The wall.** The desk's city, out of focus and dimmed, in tonight's scene:
-  `assets/walls/city-night.webp`, `city-late.webp` and `city-ice.webp`, made
+  `assets/walls/city-night.webp` and `city-late.webp` (`city-ice.webp` is
+  still in the folder, unused since 30 Nov), made
   by `tools/assets.py` from the desk's plates (`assets/crane/city-*.webp`:
   768px wide, blurred in the file, about 6KB each), under a veil so the panes
   stay readable. Only tonight's city loads. There is no wall picker and no
@@ -102,7 +100,7 @@ accent colour. The only warm light is the lamp (`#ffb46b`), and it marks
   `false`. A saved wall is dropped on load: the wall follows the scene.
 - **Icons.** One 16-unit stroke kit in `src/ui/window.js` (`ICONS`), always
   `currentColor` at `1em`. The brand mark is the 未 mark
-  (`assets/crane/mark-snow.webp`, `mark-slate.webp` in Ice), in the bar and
+  (`assets/crane/mark-snow.webp`), in the bar and
   in the terminal's greeting; the favicon is `assets/crane/icon.png`. No
   emoji, no second icon set.
 - **Motion.**
@@ -173,45 +171,61 @@ accent colour. The only warm light is the lamp (`#ffb46b`), and it marks
 The first screen is the koi city, live: round screen towers in the rain, a
 big wet koi swimming between them, a shoal of small koi of light, a dancer
 and a willow thrown on the mist. The city is the course: each unit is one
-window on the near building at the right. It is the whole screen: no bar,
-no windows. A menu comes up with the mouse. How the scene is made and
-checked is in `koi-city/STATE.md`.
+window on the near building at the right. It is the whole screen and
+**nothing lies over it**: no bar, no windows, no halo, no dark bands, no
+panels (the owner's order of 30 Nov: clean, the city is the focus). How the
+scene is made and checked is in `koi-city/STATE.md`.
 
 ```
-                                                         drizzle
-                                                          23:47
-                                                       THU 05 NOV
-                                            52 stops · about 17 hours · you type
-            (the koi city, live)            every script in your own Roblox Studio
-                                            (Windows or Mac)        ← fresh save only
+ at rest:                                                  23:47
+
+            (the koi city, live)
                                                         ▫ ▫ ▫   X  XI  XII
                                                         ▫ ▫ ▫   VII VIII IX
-                       Comparing values                 ▫ ▫     V   VI
-     III · DECISIONS · 3.1 · 4 CHECKPOINTS · BEGIN ─── ⌜▪⌟▫     III IV    ← the bracket and
-                                                        ▪ ▪     I   II      the name: a real button
+                                                        ▫ ▫     V   VI
+                                                        ▪ ▫     III IV    ← the unit windows
+                                                        ▪ ▪     I   II      are always lit
 
- menu (comes up with the mouse, Esc pins it):
- ┌ 未 MIMEI  01 desk 02 03 04 ┐                                   
- tonight  0:20 / 1:00 ━━──── │ 2 study nights this week │ M T W T F S S
- 3 to revisit · older copy kept · settings          ♪  ☾ ❄  ⚙  esc · hide
+ with the mouse (or Esc, or Tab):
+ 未 MIMEI                                                  23:47
+ 01 desk 02 03 04
+                       Comparing values
+     III · DECISIONS · 3.1 · 4 CHECKPOINTS · BEGIN ─── ⌜▪⌟      ← the bracket and
+                                                                  the name: a real button
 ```
 
+- **What is on the picture.** Three things, and no others:
+  - the **clock**, top right, always. Nothing is behind it: no halo, no
+    shadow plate;
+  - the **workspace switch**, top left: the 未 mark, MIMEI and 01–04. It is
+    out of the way until the mouse moves and goes again after 2.6 s of
+    stillness. `Esc` pins it up and lets it go; `Tab` into it brings it up;
+  - the **lesson**: the bracket and the name (below). They come up with the
+    mouse (2.6 s), with any desk key (4 s), once on arriving (5 s), while
+    the pointer or the keyboard focus is on them, and while `Esc` has
+    pinned the switch. Then they fade.
+  Sound, motion, tonight's goal, the study week, `N to revisit` and the
+  older-copy download are in Settings (workspace 4), not on the desk. There
+  is no weather word, no date and no line for strangers on the desk.
 - **The picture** (`src/desk/koi.js`): the scene from `koi-city/web`, copied
   to `assets/koi/scene/` by `tools/koidesk.py` (the bundle and the V10
   layers, 4.7 MB, loaded the first time the desk is seen). It draws into the
   desk and runs on the desk clock. The view leans with the pointer.
-  - Night, Late and Ice all show this one dark city for now; the snowy city
-    is a later round. The corner's weather word is `drizzle`, `low cloud`
-    (01:30 to 05:00) or `cold rain` (Ice). Night/Ice is remembered
-    (`state.scene`) and still changes workspaces 2 to 4. The desk keeps its
-    light ink in Ice (the light-ground rules wait behind `#desk.ice.snow`).
+  - **Full HD.** The desk asks the scene for `full` (`KOI_EMBED.full`): it is
+    never drawn with fewer than 1920 × 1080 pixels, or the screen's own
+    where it has fewer. A slow machine loses frames, not sharpness. (On its
+    own page the scene still sheds pixels to hold its frame rate.)
+  - The scene's own lens grade (a soft darkening towards the corners, part
+    of the approved V10 picture) is the only thing that shades it.
+  - Night and Late show this one city; only the sound follows the hour.
   - Narrower than 16:10 the left of the city is cropped, so the windows keep
     their place from the right edge.
 - **The windows** (`koi.js`, `WINP`): twelve, one per unit, climbing from
   the street (2, 2, 2, 3, 3 to a floor). A finished unit's window burns
   cold, the unit you are in is the one warm lamp (`#ffb46b`), the rest are
-  left as the city has them. The scene lights them itself, so the light
-  stays on the wall when the view leans.
+  left as the city has them. They are always lit, with or without the
+  lesson's name. The scene lights them itself, so the light stays on the
+  wall when the view leans.
 - **The lesson's button** (`pages.js` gives the words): a four-corner
   bracket of light on the unit of the lesson shown, and beside it, on a fine
   line, the lesson's title and its facts on one line: the unit, the number,
@@ -220,7 +234,8 @@ checked is in `koi-city/STATE.md`.
   once (`state.unitsSeen`). The bracket and the name are one real
   `<button id="cr-sign">`, with the same words as a sentence for screen
   readers and a ring on keyboard focus; under the pointer or the keyboard
-  the bracket takes the lamp's colour.
+  the bracket takes the lamp's colour. The button is always there for the
+  keyboard and a screen reader, also while its picture has faded.
   - `←`/`→` go through every written lesson, in course order, wrapping. The
     name changes; the bracket hops only when the unit changes. A screen
     reader hears the new page.
@@ -228,37 +243,25 @@ checked is in `koi-city/STATE.md`.
     then workspace 2 opens on the lesson. The real way into the city is
     still to be designed with the owner.
   - `m` opens the manual for the lesson shown.
-  - A long title wraps instead of reaching the menu's bottom-left block.
-- **The corner** (top right): the weather word, the real clock and date, and
-  on a fresh save one line counted from the course (never typed in):
-  `52 stops · about 17 hours · you type every script in your own Roblox
-  Studio (Windows or Mac)`. The first tick retires it.
-- **The menu** is out of the way until the mouse moves, and goes again after
-  2.6 s of stillness. `Esc` pins it up and lets it go; `Tab` into it also
-  brings it up. Three corners:
-  - top left: the 未 mark, MIMEI and the four workspaces (01–04);
-  - bottom left: **tonight** (`0:20 / 1:00`, a bar), the study nights this
-    week and the week's dots (today ringed), then `N to revisit` and the
-    older-copy note when they apply;
-  - bottom right: sound, Night/Ice, and the gear: motion (Full, Calm,
-    Still), the desk's keys and `all settings →`.
+  - A long title wraps.
 - **Tonight** (`src/core/nights.js`): time counts while a lesson is open on
   workspace 2 and the page has been used in the last 15 minutes (reading,
   scrolling, ticking; a tab behind Roblox Studio keeps counting until then).
   A night ends at 5 a.m. A night with at least 10 minutes counts towards the
   week. The goal is one hour, changeable in Settings (30 min to 2 h). With two
   tabs open only the one used last counts. The seconds are progress: export
-  and import carry them.
+  and import carry them. The desk does not show them; the lesson's bar does.
 - **Motion** is the effects setting seen from the desk: Full is fx 2–3, Calm
-  is fx 1 (half the speed and half the lean), Still is fx 0 (one frame). Picking one in the menu sets the effects to
-  full/minimal/static. Reduced motion is always Still, and the menu says why.
+  is fx 1 (half the speed and half the lean), Still is fx 0 (one frame). It
+  is set in Settings. Reduced motion is always Still.
 - **Sound** (`src/core/ambience.js`, `sound.js`): the city at night and soft
   clicks, made in the browser (no audio files). It starts on for everyone
   since MIMEI; the browser still waits for the first click or key. It plays
-  at full level on the desk and at half on every other workspace.
+  at full level on the desk and at half on every other workspace. The
+  switch is in Settings.
 - **Start-up** (`src/ui/boot.js`): a black screen while the first picture
   and the fonts load (never more than 2.5 s), then the desk fades in and the
-  bracket and the name come up. Any key or click lifts the dark at once, and that key does
+  bracket and the name come up once. Any key or click lifts the dark at once, and that key does
   nothing else. A link to a lesson does not wait for the city: the city loads
   the first time the desk is actually shown. `?noboot` skips the start-up.
 - **Pins** for screenshots and films: `?time=23:47` fixes the clock and the
@@ -268,11 +271,10 @@ checked is in `koi-city/STATE.md`.
   every other workspace, and in a hidden tab, it holds. If the city cannot
   load (no WebGL, a missing file), the desk says so in the journal and shows
   one frame of it as a picture (`assets/koi/city-v10.webp`) behind a plain
-  text button (`.no-world`); the menu still works.
+  text button (`.no-world`); the switch still works.
 - **Fit.** Nothing meets or clips at 1280×800, 1366×768, 1440×900,
-  1600×1000, 1920×1080 or 900×700; below 760px wide the bottom-right corner
-  stacks under the clock. Phones and tablets are not a target; small screens
-  keep working. `tests/desk.spec.js` asserts it.
+  1600×1000, 1920×1080 or 900×700. Phones and tablets are not a target;
+  small screens keep working. `tests/desk.spec.js` asserts it.
 
 ## 5. Lessons, manual, goals, settings
 
@@ -288,15 +290,15 @@ checked is in `koi-city/STATE.md`.
 >   border and a glow; the others have a thin sage line.
 > - **Wall.** The koi city out of focus, one wall per scene
 >   (`tools/koiwall.py` through `tools/assets.py`; plate `assets/koi/city-v10.webp`;
->   the slugs are still `city-night`, `city-late`, `city-ice`). Ice is the city
->   as a snow day.
+>   the slugs are `city-night` and `city-late`; `city-ice`, the snow-day wall,
+>   is unused since Ice was removed on 30 Nov).
 > - **One face.** M PLUS 1 Code (`assets/fonts/mplus-1-code.woff2`, weights
 >   100–700) on everything, reading text included (the owner's choice).
 > - **Scheme.** Variables on `body:not([data-ws='1'])`: `--fg` … `--faint` (text),
 >   `--sage` (labels), `--sage-f` / `--on-sage` (fills and the text on them),
 >   `--hot` (pink fills), `--hot-t` (pink as text), `--ink` (text on pink),
 >   `--win` / `--win2` (tile grounds, focused and not), `--blk` (bar blocks),
->   `--box`, `--tint`, `--tint2`, `--ln`, `--glow`. Ice swaps the values only.
+>   `--box`, `--tint`, `--tint2`, `--ln`, `--glow`.
 > - **Pink is for focus and for where you are** (the focused tile, the current
 >   workspace, the row you are on, the number art). **What is merely chosen**
 >   (an option, a switch, a selected file in an unfocused tile) **is sage, in
@@ -349,8 +351,8 @@ checked is in `koi-city/STATE.md`.
   cab: one lesson at a time on one big pane of glass, the city faint behind
   it and one warm lamp. The cab's slim bar stays.
   - **The picture.** The reading pane in the middle, the city around it and
-    its slow traffic behind the glass (§2). Night and Late are dark, Ice is
-    light. There is no accent colour: warm light only at *you* (the lamp).
+    its slow traffic behind the glass (§2). Night and Late are both dark.
+    There is no accent colour: warm light only at *you* (the lamp).
   - **The outline** runs down the pane's left edge: the lesson's steps, the
     checkpoints under each, lit once reached. Every step and checkpoint is a
     button that takes you there; the arrows, Home and End walk them. The
@@ -372,7 +374,7 @@ checked is in `koi-city/STATE.md`.
     reading; when room runs short it keeps only the current name, then only
     the numbers.
   - **The weather stays in the margins** (`src/ui/margins.js`): drizzle on
-    Night, a few drops on Late, snow on Ice, in the city around the glass and
+    Night, a few drops on Late, in the city around the glass and
     never on it (nor on the drawer while it is out). Still draws one frame
     and stops.
   - **The course overlay** (`/`) lists every unit and stop, with search.
@@ -393,8 +395,7 @@ checked is in `koi-city/STATE.md`.
 - **Goals/journal:** the open lesson's checkpoints, the course's
   checkpoints reached (`9 / 210`) and the machine log. Ticking a goal updates
   the study, the desk and the bar on the next real event.
-- **Settings** (workspace 4, alone): the scene (Night or Ice; Late comes by
-  itself), effects (auto/static/minimal/balanced/full; this is also how much
+- **Settings** (workspace 4, alone): effects (auto/static/minimal/balanced/full; this is also how much
   the desk moves), sound (on since MIMEI), rain (off by default; also
   `Alt+Shift+R`), the city only (peek, `Alt+B`), tonight's goal (30 min to
   2 h, one hour unless changed), goals, journal, export, import, clear
@@ -423,19 +424,18 @@ checked is in `koi-city/STATE.md`.
   changes. It is visually hidden and off screen.
 - Text contrast passes AA (4.5:1) for `--fg`, `--fg-2`, `--fg-3` and the quiet
   `--fg-4` labels, and for `--accent` and `--accent-2`, on the solid surface,
-  in Night and in Ice. On a lit launcher row the quiet parts step up to
+  in Night and in Late. On a lit launcher row the quiet parts step up to
   `--fg-3`. The lamp is never text: it is an edge, a dot and a caret. Ratios
   are asserted from the rendered tokens in `tests/a11y.spec.js` (both scenes)
-  and statically in `tools/lint_css.py` (the Night `:root`). The desk's text sits on a dark city (a soft dark halo
-  behind the clock; dark ink on a light halo in Ice), and every desk text is
+  and statically in `tools/lint_css.py` (the Night `:root`). The desk's text sits straight on the city with nothing behind it
+  (the owner's order: nothing over the picture), so its contrast depends on the picture; every desk text is
   11px or more.
 - On the desk the lesson's button (the bracket and the name, §4) is a real
   button whose text is its words as one sentence ("Begin 1.0, Set up Roblox Studio. Unit I, Set up: not
   started, 4 checkpoints, about 10 minutes."), with a hint that names the
-  keys. A change of lesson is announced. The menu's controls are real buttons (the gear
-  has `aria-expanded`; sound and the scene are `aria-pressed`), and the menu
-  shows whenever focus is in it. The picture is `aria-hidden`; tonight's bar
-  and the week are `role="img"` with a label that says the numbers.
+  keys. A change of lesson is announced. The button stays in the page while its
+  picture has faded, and keyboard focus brings the picture up. The workspace
+  switch is four real buttons and shows whenever focus is in it. The picture is `aria-hidden`.
 - Opening a lesson by any door hands the keyboard to the lesson (`#st-scroll`),
   a cold link included once the start-up has lifted (no ring until the first
   key); PageDown, Space, the arrows, Home and End then read it. The
@@ -444,12 +444,12 @@ checked is in `koi-city/STATE.md`.
   scripts drawer is `inert` while it is away, and nothing in the margins
   ever covers a focused control.
 - Axe scans run over the desk, a lesson workspace, the manual, settings, the
-  launcher and the single look, and over the cab again in Ice. New interactive markup must not add
+  launcher and the single look, and over the cab again late at night. New interactive markup must not add
   violations.
 - `prefers-reduced-motion` forces effects level 0: no rain, parallax, typing
   or window transitions.
   - The desk is Still: the koi city is one frame, the bracket and the name
-    change in place, and the gear's popover says why.
+    change in place.
   - Opening a lesson from the desk is a short fade at every motion setting.
 - Opening announces "Opening 1.0 …" in the live region as it starts. Its
   overlay is `aria-hidden`; focus lands in the lesson as with any other open.
@@ -490,7 +490,7 @@ always wins.
   `tools/assets.py`). Fonts never call a third party.
 - The desk (`src/desk/`, about 80KB of JS) is a dynamic import, and it loads
   only the scene on screen: about 1MB of WebP for Night (the city plate is
-  850KB of that), less for Late, about 0.9MB for Ice. The start-up's dark
+  850KB of that), less for Late. The start-up's dark
   covers that first load and never waits more than 2.5 s. A link to a lesson
   loads none of it until the desk is shown.
 - The desk draws only while it is on screen: another workspace or a hidden
@@ -617,11 +617,11 @@ python3 tools/shots.py                   # each workspace + contact sheet
     window words on the other workspaces, Terminal/Files from the apps menu
     and the bar on workspace 3 (open, bring forward, put away, in stack mode
     too), stack mode and the terminal's fit at phone width.
-  - `desk`: a fresh save (Begin 1.0, the corner read from the course and the
-    clock); the city loads on sight and holds off the desk; `←`/`→` flip and
+  - `desk`: a fresh save (Begin 1.0, only the clock and five buttons on the
+    picture, nothing behind the clock); the city loads on sight and holds off the desk; `←`/`→` flip and
     wrap and are announced; Enter and a click open with the fade; reduced
     motion is Still with a short fade; the menu with the mouse, `Esc` and
-    `Tab`; Night/Ice remembered; the late plate and `?time=`; motion is the
+    `Tab`, and the lesson's name coming and going with them; no light scene (an old Ice save opens as Night); the late plate and `?time=`; motion is the
     effects setting; a finished unit says COMPLETE once; the move to MIMEI and
     the luauOS carry-over; tonight's time; the desk keys stay out of the
     launcher; the plain-button fallback; nothing meets or clips at six sizes.
@@ -631,8 +631,8 @@ python3 tools/shots.py                   # each workspace + contact sheet
   - `course`: tree, search, progress propagation.
   - `lesson`: runbooks, probes, ticks, tabs, URL + `[`/`]`.
   - `man`.
-  - `wallpaper`: the one look, the wall that follows the scene (Night, Late,
-    Ice; the scene control in settings), no picker; settings.
+  - `wallpaper`: the one look, the wall that follows the hour (Night, Late;
+    no scene control, `?scene=ice` gives Night), no picker; settings.
   - `goals`.
   - `strangers`: the line under the desk's clock comes from the course and
     goes with the first tick; export, import and the two-step clear (no native dialog); a
@@ -641,7 +641,7 @@ python3 tools/shots.py                   # each workspace + contact sheet
     come back after a reload without ticking anything; the outline's steps are
     real buttons that take the keyboard to their step; a cold link takes the
     keys.
-  - `a11y`: axe + token contrast, in Night and Ice.
+  - `a11y`: axe + token contrast, in Night and Late.
   - `perf`: the budgets in §8.
   - `visual`: tracked screenshots.
 - `visual.spec.js` runs serially (`describe.configure({ mode: 'serial' })`);
@@ -673,7 +673,7 @@ python3 tools/shots.py                   # each workspace + contact sheet
   (`tools/_chrome.py`). Its cases were brought up to date with the MIMEI desk
   on 5 Nov 2026 and all pass.
 - **URL knobs:** `?noboot` skips the start-up, `?fx=0..3` pins the effects
-  level, `?time=23:47` pins the desk's clock and scene, `?scene=night|late|ice`
+  level, `?time=23:47` pins the desk's clock and scene, `?scene=night|late`
   forces the scene everywhere, `?manual` drives the
   desk by hand (for films), `#/2.1` opens a stop. `tools/shot.html` composes
   them for pixels.
@@ -683,12 +683,11 @@ python3 tools/shots.py                   # each workspace + contact sheet
 1. No build step. Plain ES modules and CSS layers, served by `./serve.sh`.
 2. One look, one contract. Do not add a theme picker, a wall picker, a rice
    stylesheet or an accent colour. One voice (§2): Inter and IBM Plex Mono,
-   white and city blue at Night and Late, slate in Ice, warm light only at
+   white and city blue at Night and Late, warm light only at
    the lamp. The desk is the koi city (§4), the lessons are the study
    (§5), and the manual and settings are the cab (§3).
 3. No fake data. If the course, the clock or the learner has not produced a
-   number, the UI does not show one. The desk's weather word names the
-   picture, never a forecast.
+   number, the UI does not show one.
 4. Content is never edited to fit the design — the design bends to the content.
    `content/*.md` stays the single source of lesson truth.
 5. Never break `tools/lint_lessons.py`, `tools/extract_cases.py` or

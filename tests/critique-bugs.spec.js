@@ -266,11 +266,11 @@ test.describe('the desk says what its keys do (quick wins 1 and 2)', () => {
     await expect(page.locator('#cr-pop')).toHaveCount(0);                 // the desk's own key list went with its gear (30 Nov); Settings has the list
     await page.keyboard.press('?');
     await expect(page.locator('#launcher')).toBeVisible();
-    const row = page.locator('#launch-list .lrow').filter({ hasText: 'Open the manual for the lesson on the sign' });
+    const row = page.locator('#launch-list .lrow').filter({ hasText: 'Open the manual for the lesson shown' });
     await expect(row).toHaveCount(1);
     await expect(row.locator('kbd')).toHaveText('m');
-    await expect(page.locator('#launch-list .lrow').filter({ hasText: 'On the desk: open the lesson on the sign' })).toHaveCount(1);
-    await expect(page.locator('#launch-list .lrow').filter({ hasText: 'On the desk: show the other lessons on the sign' })).toHaveCount(1);
+    await expect(page.locator('#launch-list .lrow').filter({ hasText: 'On the desk: open the lesson shown' })).toHaveCount(1);
+    await expect(page.locator('#launch-list .lrow').filter({ hasText: 'On the desk: show the other lessons' })).toHaveCount(1);
     expect(errors).toEqual([]);
   });
 });

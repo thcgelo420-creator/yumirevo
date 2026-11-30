@@ -1,8 +1,21 @@
 # koi-city: where it stands (one page, read this first)
 
-Updated 29 Nov 2026, after the user rated the full-quality V10 and asked for it to be built into the site.
+Updated 30 Nov 2026 (afternoon): the koi city is the site's desk, and the desk is being made clean (see the first block).
 
 **What this is.** A standalone 3D scene for the first screen of the MIMEI site: a giant koi swimming through a cyberpunk city. Everything lives in `koi-city/`; the site itself is not touched. `NOTES.md` is the long reference (search it by heading, do not read it whole) and `HISTORY.md` is the working log.
+
+## THE CURRENT TASK (30 Nov, afternoon): the clean desk. Read this block first.
+- **The user's order, word for word:** "alright so lets ditch the light mode and all the other buttons except the switch between the workspaces and the time. make it so the city is full hd and cinematic and dont make it darker if you did that intentionally behind the clock. kind of like igloo.inc clean ui with the main focus being the background, in our case the city."
+- **The user's four answers:** light mode off on the **whole site**; the lesson's name and bracket **only on hover**; the workspace switch and the clock **with the mouse**; cinematic = **nothing over it**. Not picked: film bars, a camera move, "sharper than today".
+- **Built (commits 330f2ce, def879e, 6252b79 and the one after; local only, nothing pushed):**
+  - *Desk:* `src/ui/desktop.js`, `src/desk/koi.js`, `styles/35-desk.css`. On the picture: the clock (always, nothing behind it), 未 MIMEI + 01-04 (with the mouse, Esc pins, Tab), the lesson's bracket + name (`ui.nk` -> `world.wake`: mouse 2.6 s, a desk key 4 s, arriving 5 s, hover, keyboard focus, Esc pin). The unit windows stay lit. Gone: weather word, date, stranger's line, tonight / goal / week, notes, sound button, Night/Ice toggle, gear + popover, "esc · hide", the halo behind the clock, the dark bands, the three old weather canvases.
+  - *Full HD:* `web/app.js` `minDPR()` + `KOI_EMBED.full` (set by `src/desk/koi.js`): never fewer than 1920 x 1080 drawn pixels (or the screen's own). Measured in headless Chrome on this M1 after 12 s: 1440x900 Retina 1920x1200 at about 23 fps (was 1728x1080), 1280x800 Retina 1920x1200 at about 22 fps (was 1536x960), 1920x1080 at about 28 fps (was 1536x864). Cost found: a second window that also shows the desk needs about 9 s to come up.
+  - *Ice gone site-wide:* `src/desk/scenes.js` `sceneFor()` (night / late only), `src/core/state.js` (scene always `night`), `src/ui/settings.js` (no scene row), `cab.js`, `tty.js`; 28 dead `[data-scene='ice']` css rules deleted (97 lines, six stylesheets). Still in the repo, unreachable: the ice rows in `scenes.js`, `margins.js`, `ambience.js`, `assets/walls/city-ice*.webp`, `assets/crane/mark-slate.webp`.
+  - *Moved:* `N to revisit` is now a row in Settings (`#oss-revisit`, tile "what you have done"). The older-copy download was already there.
+  - *The scene's own lens grade* (corners up to about a third darker, `app.js` grade pass) is part of the rated V10 picture and was NOT changed. To tell the user: it is the only thing that still shades the clock's corner.
+- **Tests:** `desk.spec.js` 24 passed; `a11y`, `critique-bugs`, `followup`, `review`, `strangers`, `wallpaper` 90 passed (one worker, no retries). `visual.spec.js` needs new snapshots: `ws1-desk` (at rest) and the new `ws1-desk-menu`; `git rm` the old `ws1-desk-ice-menu-desktop-darwin.png`; `ws2-lesson`, `ws3-man`, `ws4-settings`, `launcher` must pass UNCHANGED (proof that the css deletion moved nothing).
+- **Left:** the runner (`./verify.sh`, the snapshots, the whole suite alone), pictures `out/desk_clean_*.jpg` at 1920x1080, the report to the user with a request for a rating.
+- **Tool:** `node web/desk_site_shot.mjs "<query>" out.png 1920 1080 "<keys>" --units=N --rest=S --nudge` (server on 8926).
 
 ## Where it stands
 - **V9, full quality** (`out/mimei-koi-city-v9-*`): its rough was rated 98%. On the full render the user said the city has "the wow effect" but "the holograms are kind of low quality compared to the rest of the city".

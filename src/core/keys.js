@@ -56,12 +56,12 @@ export const KEYMAP = [
   { k: ['alt', '⇧', 'f'], d: 'Effects level' },
   { k: ['[', ']'], d: 'Previous / next lesson' },
   { k: ['/'], d: 'Search the course' },
-  { k: ['←', '→'], d: 'On the desk: show the other lessons on the sign' },
-  { k: ['↵'], d: 'On the desk: open the lesson on the sign' },
-  { k: ['m'], d: 'Open the manual for the lesson on the sign' },
+  { k: ['←', '→'], d: 'On the desk: show the other lessons' },
+  { k: ['↵'], d: 'On the desk: open the lesson shown' },
+  { k: ['m'], d: 'Open the manual for the lesson shown' },
   { k: ['q'], d: 'Leave a man page' },
   { k: ['?'], d: 'This list' },
-  { k: ['esc'], d: 'Back out of whatever is in front of you · on the desk, the menu' },
+  { k: ['esc'], d: 'Back out of whatever is in front of you · on the desk, the workspace switch' },
 ];
 
 const typing = () => {

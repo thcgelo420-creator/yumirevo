@@ -27,24 +27,10 @@ body[data-ws='2'], body[data-ws='3'] {
   --pane: rgba(4, 11, 14, .86);
   --pane-glass: rgba(4, 11, 14, .82);
 }
-:root[data-scene='ice'] body[data-ws='2'], :root[data-scene='ice'] body[data-ws='3'] {
-  --pane: rgba(238, 243, 242, .86);
-  --pane-glass: rgba(238, 243, 242, .8);
-  --pane-solid: #eef3f2;
-  --glass-edge: rgba(255, 255, 255, .9);
-  --mist-line: rgba(30, 52, 56, .12);
-  --shadow: 0 26px 64px -30px rgba(40, 62, 66, .4);
-  --lamp: #24363b;
-  --lamp-rgb: 36, 54, 59;
-  --caret: #18262a;
-}
 
 /* ── the view: sharp, a light veil only at the top and the foot ───────────── */
 body[data-ws='2'] .wall-veil, body[data-ws='3'] .wall-veil {
   background: linear-gradient(180deg, rgba(3, 9, 12, .42) 0%, rgba(3, 9, 12, 0) 22%, rgba(3, 9, 12, 0) 78%, rgba(3, 9, 12, .38) 100%);
-}
-:root[data-scene='ice'] body[data-ws='2'] .wall-veil, :root[data-scene='ice'] body[data-ws='3'] .wall-veil {
-  background: linear-gradient(180deg, rgba(236, 241, 240, .4) 0%, rgba(236, 241, 240, 0) 24%, rgba(236, 241, 240, 0) 80%, rgba(236, 241, 240, .3) 100%);
 }
 /* settings stays as it was: the same city, out of focus */
 body[data-ws='4'] #wall-img, body[data-ws='4'] .wall-lqip { filter: blur(10px) saturate(.9); transform: scale(1.04); }
@@ -132,7 +118,6 @@ body[data-ws='2'] #study .ro-step[aria-current] .n, body[data-ws='2'] #study .ro
 
 /* Studio's Output is stdout: no box, a darker strip, a › on every line */
 #study .out { border-radius: 0; border-left: 2px solid var(--line-2); background: rgba(0, 0, 0, .28); }
-:root[data-scene='ice'] #study .out { background: rgba(24, 40, 44, .05); }
 #study figure.code + .out { border-left-color: var(--line-hi); }
 #study .out-head { padding: 8px 16px 0 14px; }
 #study .out-head .k { color: var(--fg); }
@@ -270,7 +255,6 @@ body[data-ws='3'] .man-doc h1::before, body[data-ws='3'] .man-doc h2 { margin-le
    chose over a lighter smoked glass; the panel along the foot is the same. */
 :root { --mist-bar: rgba(7, 9, 12, .92); }
 :root[data-scene='late'] { --mist-bar: rgba(7, 9, 12, .92); }
-:root[data-scene='ice'] { --mist-bar: rgba(236, 240, 242, .94); }
 
 body #bar, body.stack #bar { grid-template-columns: minmax(0, 1fr) auto; }
 body #bar {

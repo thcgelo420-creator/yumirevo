@@ -18,14 +18,30 @@
   warm lamp, a bracket marks the unit of the lesson shown and its name stands
   beside it. The bracket and the name are the real button `#cr-sign`. See
   "The koi desk" in §6 and DESIGN.md §4.
+- **The clean desk (30 Nov, later the same day, the owner's order):** nothing
+  lies over the city. On the picture there is only the clock (always), the
+  未 mark with workspaces 01–04 (up with the mouse, `Esc` or `Tab`) and the
+  lesson's bracket and name (up with the mouse or a key, then they fade; the
+  unit windows stay lit). Gone from the desk: the weather word, the date,
+  the stranger's line, tonight's goal and the week, the notes, the sound
+  button, the Night/Ice toggle, the gear and its popover, the halo behind
+  the clock and the dark bands. `N to revisit` moved to Settings
+  (`#oss-revisit`, tile "what you have done"). The scene is always drawn
+  with at least 1920 × 1080 pixels (`KOI_EMBED.full`, `koi-city/web/app.js`
+  `minDPR()`); a slow machine loses frames, not sharpness.
+- **No light scene (30 Nov):** Ice is removed site-wide. `sceneFor()` gives
+  only `night` or `late`, `state.scene` is always normalised to `night`,
+  Settings has no scene control, and every `:root[data-scene='ice']` rule is
+  deleted. Still in the repo, unreachable: the `ice` rows in
+  `src/desk/scenes.js`, `src/ui/margins.js`, `src/core/ambience.js`, the
+  wall `assets/walls/city-ice*.webp` and `assets/crane/mark-slate.webp`.
 - **Not done yet:** the way into a lesson is a plain short fade; the real
-  opening transition is still to be found with the owner. Night, Late and Ice
-  all show the same dark city; the snowy city is a later round. The old crane
+  opening transition is still to be found with the owner. The old crane
   desk's code and pictures are still in the repo but nothing loads them.
 - Workspaces 3 and 4 are **the cab** (`moodboard/v9-cab/BUILD.md`): the
   manual, the terminal, the files and settings on panes of glass over the
-  desk's city, out of focus, in tonight's scene. Night and Late are dark,
-  Ice is light; the window in front has a warm lamp edge. The icon strip
+  desk's city, out of focus, in tonight's scene (Night or Late, both
+  dark); the window in front has a warm lamp edge. The icon strip
   (the rail) is gone: the slim bar names this workspace's windows. The
   manual is set like a lesson page in a man page's frame, and the terminal
   greets you with the 未 mark. The skull garden and the bone-and-oxblood
@@ -45,8 +61,8 @@
   settings and in the bar.
 - Workspace 1 was the **crane desk** from `moodboard/v7-crane` until 30 Nov
   (a view from a tower crane, an LED sign on the hook); it is the koi desk
-  now, with the same corner clock and the same menu that comes up with the
-  mouse. The four-panel desk (Now,
+  now, with the same corner clock; of the menu only the workspace switch is
+  left (see the clean desk above). The four-panel desk (Now,
   Today, Queue, the flock), the WebGL black hole and three.js are gone.
 - **Ossuary is now MIMEI** (未明, the hour before dawn) everywhere you can
   see. The internals keep their old names on purpose, so nothing saved is
@@ -77,26 +93,26 @@ agreed on 5 Nov 2026, and `moodboard/v10-study/BUILD.md` has the lessons'
   **4 settings**.
 - **The cab** (workspaces 3–4, DESIGN.md §2–§3, §5):
   - the look: `styles/41-cab.css` (loaded last but print; it redefines the
-    shared tokens on `:root`, Night/Late, and on `:root[data-scene='ice']`).
+    shared tokens on `:root`, for Night and Late).
   - the scene and the wall: `src/ui/cab.js` (`paintCab()`: `data-scene` on
     `<html>` and `<body>`, the 未 mark, the soft city through
-    `core/walls.js`). The walls are `assets/walls/city-{night,late,ice}.webp`,
+    `core/walls.js`). The walls are `assets/walls/city-{night,late}.webp`,
     made by `tools/assets.py` (its `soft` picks) from `assets/crane/`.
   - the bar: `src/ui/bar.js` (workspaces `01`–`04`, this workspace's windows
     as words in `#bar-task`, the readouts). There is no rail.
-  - settings has a scene control (`#set-scene-night`, `#set-scene-ice`).
+  - settings has no scene control (Ice is gone); it has the `to revisit` row.
 - **The desk** (DESIGN.md §4):
   - the picture: `src/desk/koi.js` + `assets/koi/scene/` (one WebGL canvas,
-    4.7 MB, loaded the first time the desk is seen). The same city in every
-    scene; the corner says drizzle, low cloud (01:30 to 05:00) or cold rain
-    (Ice).
+    4.7 MB, loaded the first time the desk is seen), never under
+    1920 × 1080 drawn pixels. The same city at Night and Late; nothing lies over it.
   - the lesson's button is a real `<button id="cr-sign">` over the bracket
     and the name: `←`/`→` go through every written lesson, `Enter` or a click
     opens it on workspace 2 with a short fade, `m` opens its manual.
-  - the menu (mouse, `Esc` pins it, `Tab`): workspaces, **tonight** (study
-    time against the goal), the week, revisit and older-copy notes, sound,
-    Night/Ice, motion, `all settings →`.
-  - DOM, keys and menu: `src/ui/desktop.js` + `styles/35-desk.css`. Tonight:
+  - the bracket and the name show only after the mouse moved or a key was
+    pressed (`ui.nk` in `desktop.js` → `world.wake` in `koi.js`).
+  - the workspace switch (mouse, `Esc` pins it, `Tab`): the 未 mark and
+    01–04. Nothing else: sound, motion, the goal and revisit are in Settings.
+  - DOM, keys and the switch: `src/ui/desktop.js` + `styles/35-desk.css`. Tonight:
     `src/core/nights.js`. Sound: `src/core/ambience.js` + `sound.js`.
     Start-up: `src/ui/boot.js`.
 - **The lessons** (DESIGN.md §5):
@@ -167,7 +183,7 @@ Useful URL knobs:
 - `?fx=0..3` — pin the effects level (and so the desk's motion: 0 Still,
   1 Calm, 2–3 Full).
 - `?time=23:47` — pin the desk's clock and scene (01:30–05:00 gives Late).
-- `?scene=night|late|ice` — force the scene on every workspace.
+- `?scene=night|late` — force the scene on every workspace.
 - `?manual` — drive the desk by hand: `window.STEP(dt)` advances its clock,
   for frame-exact films.
 - `#/2.1` — open a stop on workspace 2.
@@ -199,7 +215,7 @@ npx playwright test tests/visual.spec.js --update-snapshots
 ```
 
 then open `tests/visual.spec.js-snapshots/` and look at the six pictures
-(`ws1-desk`, `ws1-desk-ice-menu`, `ws2-lesson`, `ws3-man`, `ws4-settings`,
+(`ws1-desk`, `ws1-desk-menu`, `ws2-lesson`, `ws3-man`, `ws4-settings`,
 `launcher`; the last three are the cab now) before committing them. After
 that, a failing visual test means: read the diff images in `test-results/`
 first, update second.
@@ -327,18 +343,17 @@ From `DESIGN.md`:
 
 - **One look.** The desk is the koi city; the lessons (the
   study) and the manual and settings (the cab) are panes
-  of glass over the same city, out of focus. Night and Late dark, Ice light,
+  of glass over the same city, out of focus. Night and Late, both dark,
   warm light only at the lamp. No theme picker, no wall picker, no accent
   colour.
 - **Type.** Inter for words and IBM Plex Mono for code, everywhere.
 - **Real numbers only.** No XP, no ranks: progress is checkpoints reached.
 - **No fake data.** Every number comes from the course, the clock or the
-  learner's saved state. Two things on the desk are mood and never pretend
-  otherwise: the weather word names the picture (not a forecast), and the
-  ambience is made in the browser.
+  learner's saved state. The ambience is mood and never pretends
+  otherwise: it is made in the browser.
 - **Content is truth.** Never edit `content/*.md` to fit the design.
-- **The desk is the first screen**: the koi city, its unit windows, the corner clock and
-  a menu that comes with the mouse. No bar, no windows, no panels on it. It
+- **The desk is the first screen**: the koi city, its unit windows and the corner clock;
+  the workspace switch and the lesson's name come with the mouse. Nothing lies over the picture: no bar, no windows, no panels, no halo, no bands. It
   fits without scrolling from 1280×800 to 1920×1080.
 - **A lesson is the study**: one at a time on one pane of glass under the
   cab's slim bar, the weather in the margins and never on the words.
@@ -355,8 +370,8 @@ Read `DESIGN.md` for anything visual; this summary is not enough.
 
 - **One stylesheet on top.** `styles/45-rice.css` comes after `44-mist.css`
   and is scoped to `body:not([data-ws='1'])` (shared parts) and
-  `body[data-ws='2'|'3'|'4']`. It defines its own scheme as variables; Ice
-  only swaps their values, Late only changes the wall.
+  `body[data-ws='2'|'3'|'4']`. It defines its own scheme as variables;
+  Late only changes the wall.
 - **What the page makes for it** (all decoration, `aria-hidden`, hidden
   everywhere by one base rule at the top of the sheet and shown by scoped
   rules): `.qh-num`, `.qh-info`, `.qh-sw` and `.st-rule` in
@@ -475,11 +490,10 @@ What it looks like is in DESIGN.md §2–§3 and §5; why, in
 `moodboard/v9-cab/BUILD.md`. How it hangs together:
 
 - **One scene for the machine.** `sceneNow()` (ui/desktop.js) is the only
-  answer: the saved `state.scene` (`night` or `ice`), turned into `late` by
-  the clock from 01:30 to 05:00, or `?scene=`. `paintCab()` puts it on
+  answer: `night`, turned into `late` by
+  the clock from 01:30 to 05:00, or `?scene=night|late`. `paintCab()` puts it on
   `<html>` and `<body>` as `data-scene` on every workspace change, every
-  30 s and whenever a choice is made (the desk's menu or
-  settings), swaps the 未 mark (snow / slate) in the bar and the terminal,
+  30 s, keeps the 未 mark (snow) in the bar and the terminal,
   and paints `city-<scene>` through `core/walls.js` (with its LQIP).
 - **Tokens, not overrides.** `41-cab.css` redefines the shared tokens on
   `:root` (`--fg…--fg-4`, `--surface-solid`, `--pane`, `--accent` = the
@@ -530,9 +544,9 @@ What it does is in DESIGN.md §4. How it hangs together:
   To check them: `cd koi-city/web && node desk_site_shot.mjs "" out.png 1920
   1080 "" --mark` lights all twelve magenta.
 - **Fit.** `fit()` keeps the scene at least 16:10 wide and right-aligned;
-  `room()` wraps a long name before it reaches the menu's bottom-left block.
+  `room()` wraps a long name (the desk has no bottom-left block any more, so `keepClear` is 0).
   `node desk_meet.mjs` (same folder) measures the bracket and the name
-  against the menu and the screen edges at the six test sizes, with the view
+  against the switch, the clock and the screen edges at the six test sizes, with the view
   leaning to each corner.
 - **Still** is one frame (`seek(33)`), drawn again only when a lamp, the name
   or the size changes. **Calm** is half the speed and half the lean.
@@ -546,8 +560,8 @@ What it does is in DESIGN.md §4. How it hangs together:
 The crane view's files are still here and nothing loads them
 (`src/desk/world.js`, `stage.js`, `atmos.js`, `weather.js`, `life.js`,
 `roads.js`, `led.js`, `ledfont.js`, the plates in `assets/crane/`). The
-start-up, the clock, the menu, tonight and the sound described below are
-unchanged and still true.
+start-up, the clock and the sound described below are still true; the menu
+is only the workspace switch now, and tonight is no longer shown on the desk.
 
 What it does is in DESIGN.md §4. How it hangs together:
 

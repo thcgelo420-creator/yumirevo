@@ -44,21 +44,7 @@ body:not([data-ws='2']) #study { display: none; }
   font: 400 16px/1.7 var(--c-ui);
   -webkit-font-smoothing: antialiased;
 }
-:root[data-scene='ice'] #study.study {
-  --fg: #18202b;
-  --text: rgba(24, 32, 43, .88);
-  --dim: rgba(24, 32, 43, .68);
-  --faint: rgba(24, 32, 43, .58);
-  --line: rgba(24, 32, 43, .15);
-  --line-2: rgba(24, 32, 43, .08);
-  --line-hi: rgba(24, 32, 43, .3);
-  --well: rgba(255, 255, 255, .55);
-  --card: rgba(255, 255, 255, .42);
-  --glow: rgba(24, 32, 43, .16);
-  --kw: #0d141d; --str: #3a5a80; --num: #29466a; --com: rgba(24, 32, 43, .58); --fn: #1b2430;
-}
 #study ::selection { background: rgba(242, 245, 250, .22); color: #fff; }
-:root[data-scene='ice'] #study ::selection { background: rgba(24, 32, 43, .16); color: #0d141d; }
 #study button { font: inherit; color: inherit; }
 #study :focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; border-radius: 3px; box-shadow: none; }
 #study kbd {
@@ -93,7 +79,6 @@ body:not([data-ws='2']) #study { display: none; }
 }
 /* a narrow screen: the drawer comes in over the page, so it is more solid */
 #study.bench-over .rd-bench { background: var(--pane-solid); box-shadow: var(--shadow), -24px 0 70px -28px rgba(0, 0, 0, .75); }
-:root[data-scene='ice'] #study.bench-over .rd-bench { box-shadow: var(--shadow), -24px 0 70px -34px rgba(40, 60, 90, .35); }
 
 /* ── the pane's head: where you are, how far, the scripts ────────────────── */
 #study .rd-head {
@@ -470,9 +455,7 @@ body:not([data-ws='2']) #study { display: none; }
   font: 500 12px/1.2 var(--c-mono); letter-spacing: .2em; text-transform: uppercase; color: var(--fg);
   transition: background-color .2s, box-shadow .2s;
 }
-:root[data-scene='ice'] #study .st-end .go, :root[data-scene='ice'] #study .unbuilt-next { box-shadow: none; }
 #study .st-end .go:hover, #study .unbuilt-next:hover { background: var(--line-2); box-shadow: 0 0 36px rgba(255, 255, 255, .16); }
-:root[data-scene='ice'] #study .st-end .go:hover, :root[data-scene='ice'] #study .unbuilt-next:hover { box-shadow: none; }
 
 /* the top landing */
 #study .st-end { margin: calc(54px * var(--u)) 0 0; padding: 30px 0 0; border-top: 1px solid var(--line); }
@@ -543,7 +526,6 @@ body:not([data-ws='2']) #study { display: none; }
   content: ''; display: none; position: absolute; inset: var(--edge-inset); width: 40px; pointer-events: none;
   background: linear-gradient(to right, rgba(4, 6, 12, 0), rgba(4, 6, 12, .6) 55%, rgba(4, 6, 12, .95));
 }
-:root[data-scene='ice'] #study .wb-code .code::after { background: linear-gradient(to right, rgba(250, 252, 255, 0), rgba(250, 252, 255, .6) 55%, rgba(250, 252, 255, .95)); }
 #study .wb-code .code.fade-r::after { display: block; }
 #study .wb-code .cl { align-items: start; cursor: auto; }
 #study .wb-code .cl.has-note:hover, #study .wb-code .cl.has-note:focus-within { background: none; }
@@ -598,13 +580,11 @@ body:not([data-ws='2']) #study { display: none; }
   position: absolute; inset: 0; z-index: 7; display: flex; justify-content: center; align-items: flex-start;
   padding: calc(84px * var(--u)) 24px 24px; background: rgba(3, 5, 10, .66);
 }
-:root[data-scene='ice'] #study .st-course { background: rgba(238, 242, 247, .7); }
 #study .st-course[hidden] { display: none; }
 #study .stc-box {
   display: flex; flex-direction: column; width: min(680px, 100%); max-height: calc(100% - 40px); min-height: 0; overflow: hidden;
   border: 1px solid var(--line); border-radius: 4px; background: rgba(6, 9, 16, .94); box-shadow: 0 30px 80px rgba(0, 0, 0, .5);
 }
-:root[data-scene='ice'] #study .stc-box { background: rgba(250, 252, 255, .97); box-shadow: 0 30px 80px rgba(60, 80, 110, .22); }
 #study .stc-head { flex: none; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
 #study .course-search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; }
 #study .course-search svg { width: 13px; height: 13px; flex: none; fill: none; stroke: var(--dim); stroke-width: 1.6; }

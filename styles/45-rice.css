@@ -270,8 +270,6 @@ body:not([data-ws='1']) .lrow .lb, body:not([data-ws='1']) .lrow .sub, body:not(
 body:not([data-ws='1']) .lrow .sub, body:not([data-ws='1']) .lrow .k { font-size: 12.5px; color: var(--faint); }
 body:not([data-ws='1']) .lrow[aria-selected="true"] { background: var(--hot); box-shadow: none; }
 body:not([data-ws='1']) .lrow[aria-selected="true"], body:not([data-ws='1']) .lrow[aria-selected="true"] * { color: var(--ink); font-weight: 600; }
-:root[data-scene='ice'] body:not([data-ws='1']) { --win: rgba(240, 244, 241, .74); --win2: rgba(240, 244, 241, .6); --blk: rgba(240, 244, 241, .84); --box: rgba(255, 255, 255, .5); --tint: rgba(40, 70, 56, .13); --tint2: rgba(40, 70, 56, .06); --lab: #e9efeb; --dim: #8a9c94;
-  --fg: #0b1412; --fg-2: #1b2925; --fg-3: #3a4c45; --fg-4: #46584f; --faint: #4d6058; --sage: #2c5140; --sage-f: #2c5140; --on-sage: #f1f5f1; --steel: #2b5270; --cyan: #1c6567; --hot-t: #bd1558; --glow: rgba(255, 63, 143, .38); --ln: rgba(40, 70, 56, .36); }
 /* ── small corrections ── */
 body[data-ws='3'] .win-bar .dot { border: 1px solid var(--dim) !important; }
 body[data-ws='3'] .win.focus .win-bar .dot { border-color: rgba(10, 18, 17, .8) !important; }
@@ -284,7 +282,6 @@ body[data-ws='4'] #settings-body .kbdlist { flex: 1; align-content: space-betwee
 body[data-ws='3'] .man-doc th, body[data-ws='3'] .man-doc td { padding-left: 14px !important; }
 /* ── what the page itself now makes (study.js, session.js, bar.js, settings.js) ── */
 body:not([data-ws='1']) { --lamp-rgb: 241, 245, 241; }
-:root[data-scene='ice'] body:not([data-ws='1']) { --lamp-rgb: 11, 20, 18; }
 body[data-ws='2'] #study .qh-sw i:nth-child(1) { background: var(--lab); } body[data-ws='2'] #study .qh-sw i:nth-child(2) { background: var(--dim); } body[data-ws='2'] #study .qh-sw i:nth-child(3) { background: var(--sage-f); } body[data-ws='2'] #study .qh-sw i:nth-child(4) { background: var(--steel); }
 body[data-ws='2'] #study .qh-sw i:nth-child(5) { background: var(--cyan); } body[data-ws='2'] #study .qh-sw i:nth-child(6) { background: var(--fg-2); } body[data-ws='2'] #study .qh-sw i:nth-child(7) { background: var(--fg); } body[data-ws='2'] #study .qh-sw i:nth-child(8) { background: var(--hot); }
 body:not([data-ws='1']) #bar .bar-win[hidden] { display: none; }
