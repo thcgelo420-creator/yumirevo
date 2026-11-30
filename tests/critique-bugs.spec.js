@@ -197,12 +197,13 @@ test.describe('the desk after a lesson-first load (#5)', () => {
   test('a city that cannot load leaves the sign, the clock and the menu working', async ({ page, errors }) => {
     const warned = [];
     page.on('console', m => { if (m.type() === 'warning' && /desk/i.test(m.text())) warned.push(m.text()); });
-    await page.route('**/assets/crane/city-*.webp', route => route.fulfill({ status: 200, contentType: 'image/webp', body: 'not a picture' }));
+    /* one layer of the koi city is not a picture: the scene cannot start, and the desk falls back to the still and the plain button */
+    await page.route('**/assets/koi/scene/near.webp', route => route.fulfill({ status: 200, contentType: 'image/webp', body: 'not a picture' }));
     await boot(page);
-    await deskUp(page);
+    await expect(page.locator('#desk')).toHaveClass(/no-world/, { timeout: 8000 });
     const r = await desk(page);
-    expect(r.world.missing.length, 'the missing plate is named').toBe(1);
-    await expect(page.locator('#desk .plate-none')).toHaveCount(1);
+    expect(r.world, 'no live city').toBe(null);
+    await expect(page.locator('#cr-sign')).toBeVisible();
     await expect(page.locator('.cr-clock')).toHaveText(/^\d\d:\d\d$/);
     expect(r.page.kind).toBe('begin');
     await page.keyboard.press('Escape');
@@ -210,8 +211,8 @@ test.describe('the desk after a lesson-first load (#5)', () => {
     await page.keyboard.press('Escape');
     await page.keyboard.press('Enter');
     await expect.poll(() => activeWs(page), { timeout: 9000 }).toBe(2);   // the leap runs on the desk's clock, which slows with the frames on a loaded machine
-    expect(errors.filter(e => !/city-/.test(e))).toEqual([]);
-    expect(warned).toEqual([]);
+    expect(errors.filter(e => !/city-|near\.webp/.test(e))).toEqual([]);
+    expect(warned.length, 'the console says once that the city did not load').toBe(1);
   });
 });
 

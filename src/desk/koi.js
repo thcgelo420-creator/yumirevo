@@ -20,9 +20,11 @@
 
 import { clamp, clock, onFrame } from './clock.js';
 
-/* the twelve windows: centre x, y, width, height in the near plate's pixels (near.webp), unit I lowest, two to a floor */
-const WINP = [[1897, 1060, 55, 28], [1984, 1060, 36, 28], [1873, 996, 50, 26], [1931, 996, 31, 26], [1849, 935, 50, 25], [1900, 935, 36, 25],
-  [1829, 881, 52, 23], [1906, 881, 31, 22], [1806, 828, 50, 22], [1869, 829, 47, 22], [1788, 778, 47, 19], [1971, 781, 50, 19]];
+/* the twelve windows: centre x, y, width, height in the near plate's pixels (near.webp), unit I lowest, climbing floor by floor
+   (2, 2, 2, 3, 3). They stay above the menu's bottom-right block and left of plate x 1950, which a 16:10 screen still shows. */
+const WINP = [[1873, 996, 50, 26], [1931, 996, 31, 26], [1849, 935, 50, 25], [1900, 935, 36, 25], [1829, 881, 52, 23], [1906, 881, 31, 22],
+  [1806, 828, 50, 22], [1869, 829, 47, 22], [1933, 833, 13, 27], [1788, 778, 47, 19], [1847, 778, 22, 15], [1909, 784, 12, 25]];
+const MIN_ASPECT = 1.6, LEAN = 70;      // the scene is never narrower than 16:10; LEAN: how far (px at 1080 high) the view's lean can carry a window sideways
 const COLD = [.62, .86, 1, .8], WARM = [1, .706, .42, 1];
 const SCENE = 'assets/koi/scene', STILL_T = 33, HOP = .38;
 const QUERY = `assets=${SCENE}&deep=1&tone=3&v10=1&t=${STILL_T}`;
@@ -39,6 +41,7 @@ export class World {
   constructor(root, { motion = 'full', onEvent = null, sign = null, ring = null } = {}) {
     this.host = make('koi-host');
     this.marks = make('koi-marks', '<div class="koi-br"><i></i><i></i><i></i><i></i></div><div class="koi-lead"></div><div class="koi-tag"><div class="t"></div><div class="m"></div></div>');
+    this.root = root; this.x0 = 0; this.clear = 0; this.brBox = [0, 0, 0, 0]; this.tagBox = [0, 0, 0, 0];
     root.querySelector('.cr-backs').append(this.host);
     root.querySelector('.cr-fronts').append(this.marks);
     this.br = this.marks.querySelector('.koi-br'); this.lead = this.marks.querySelector('.koi-lead'); this.tag = this.marks.querySelector('.koi-tag');
@@ -49,14 +52,24 @@ export class World {
     this.done = []; this.here = -1; this.ptr = { x: 0, y: 0 }; this.box = [0, 0, 0, 0]; this.tagW = 0; this.tagH = 0; this.last = '';
     onFrame((t, dt) => this.frame(t, dt));
     addEventListener('pointermove', e => { this.ptr.x = e.clientX / innerWidth * 2 - 1; this.ptr.y = e.clientY / innerHeight * 2 - 1; }, { passive: true });
-    addEventListener('resize', () => { if (this.api) { this.api.resize(); this.measure(); this.dirty = true; } });
+    addEventListener('resize', () => this.fit());
   }
 
   emit(e) { if (this.onEvent) { try { this.onEvent(e); } catch (_) { /* the picture never waits on the sound */ } } }
 
+  /** The scene is never narrower than 16:10: on a narrower desk its left is cropped, so the windows keep their place from the right edge. */
+  fit() {
+    const W = this.root.clientWidth, H = this.root.clientHeight, w = Math.max(W, Math.round(H * MIN_ASPECT));
+    this.x0 = W - w;
+    this.host.style.width = this.marks.style.width = `${w}px`;
+    if (this.api) { this.api.resize(); this.room(); }
+    this.dirty = true; this.last = '';
+  }
+
   /** Load the scene and draw its first frame. Throws when this machine cannot draw it (the desk then shows the still). */
   async start(k) {
     if (!canDraw()) throw new Error('no WebGL');
+    this.fit();
     try {
       window.KOI_EMBED = { el: this.host, query: QUERY };
       await import(`../../${SCENE}/app.bundle.js`);
@@ -70,7 +83,7 @@ export class World {
     WINP.forEach((w, i) => this.api.win.rect(i, ...w));
     this.scene = k;
     this.light();
-    this.api.resize();
+    this.fit();
     this.api.seek(STILL_T);
     this.draw(clock.t, 0);
     return this;
@@ -120,14 +133,23 @@ export class World {
     this.page = this.next; this.next = null;
     this.tag.querySelector('.t').textContent = this.page.tag.t;
     this.tag.querySelector('.m').textContent = this.page.tag.m;
-    this.measure();
+    this.room();
   }
 
-  measure() { this.tagW = this.tag.offsetWidth; this.tagH = this.tag.offsetHeight; }
+  /** How wide the name may be: from the menu's block at the left (keepClear) to its own place beside the window. A longer one wraps. */
+  room() {
+    if (!this.api) return;
+    const S = this.host.clientHeight / 1080 || 1, w = this.api.win.at(this.unit);
+    const tx = w[0] - (w[2] + 16 * S) / 2 - 150 * S, left = Math.max(this.clear, 16 * S) - this.x0 + LEAN * S;
+    this.tag.style.maxWidth = `${Math.max(200, Math.round(tx - left))}px`;
+    this.tagW = this.tag.offsetWidth; this.tagH = this.tag.offsetHeight;
+    this.last = '';
+  }
 
   blink() { this.emit({ type: 'blink' }); }
   attach() { /* the button and the ring are placed by place(), every frame */ }
-  set keepClear(_) { /* the windows are at the right; the menu's top-left block is never near them */ }
+  /** The name stays right of this x (the menu's bottom-left block), in the desk's css px. */
+  set keepClear(px) { if (px !== this.clear) { this.clear = px; this.room(); } }
 
   /** The box the button covers (the bracket and the name), four corners on screen, css px. */
   face() { const [l, t, r, b] = this.box; return [[l, t], [r, t], [r, b], [l, b]]; }
@@ -171,13 +193,16 @@ export class World {
     const bw = w[2] + 16 * S, bh = w[3] + 14 * S, a = this.blank ? 0 : this.k, ta = a * Math.abs(2 * h - 1);
     this.br.style.cssText = `width:${bw.toFixed(1)}px;height:${bh.toFixed(1)}px;transform:translate(${w[0].toFixed(1)}px,${w[1].toFixed(1)}px) translate(-50%,-50%) skewX(20deg);opacity:${a.toFixed(3)}`;
     const tx = w[0] - bw / 2 - 150 * S, ty = w[1] + 62 * S;
-    this.tag.style.cssText = `transform:translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) translate(-100%,-100%);opacity:${ta.toFixed(3)}`;
+    this.tag.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) translate(-100%,-100%)`;
+    this.tag.style.opacity = ta.toFixed(3);
     const lx = w[0] - bw / 2 - 2 * S, ly = w[1] + bh / 2, len = Math.hypot(lx - tx, ly - ty), ang = Math.atan2(ly - ty, lx - tx);
     this.lead.style.cssText = `width:${len.toFixed(1)}px;transform:translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) rotate(${ang.toFixed(4)}rad);opacity:${(ta * .8).toFixed(3)}`;
     if (this.act !== this.wasAct) { this.wasAct = this.act; this.marks.classList.toggle('on', !!this.act); }
     /* the button: the name and the bracket in one box */
-    const p = 8 * S, lean = bh * .19;
-    this.box = [tx - this.tagW - p, Math.min(ty - this.tagH, w[1] - bh / 2) - p, w[0] + bw / 2 + lean + p, Math.max(ty, w[1] + bh / 2) + p].map(Math.round);
+    const p = 8 * S, lean = bh * .19, x0 = this.x0;
+    this.brBox = [w[0] - bw / 2 - lean + x0, w[1] - bh / 2, w[0] + bw / 2 + lean + x0, w[1] + bh / 2].map(Math.round);
+    this.tagBox = [tx - this.tagW + x0, ty - this.tagH, tx + x0, ty].map(Math.round);
+    this.box = [this.tagBox[0] - p, Math.min(this.tagBox[1], this.brBox[1]) - p, this.brBox[2] + p, Math.max(this.tagBox[3], this.brBox[3]) + p].map(Math.round);
     const key = this.box.join(',');
     if (key === this.last) return;
     this.last = key;
@@ -190,7 +215,7 @@ export class World {
     return {
       scene: this.scene, layers: this.api ? 1 : 0, motion: this.motion, frames: this.frames, missing: this.missing.slice(),
       lit: +this.k.toFixed(3), blank: this.blank, led: null, unit: this.unit, here: this.here, done: this.done.slice(),
-      face: this.api ? this.face() : null, t: this.api ? +this.api.t.toFixed(2) : null,
+      face: this.api ? this.face() : null, br: this.brBox.slice(), tag: this.tagBox.slice(), x0: this.x0, t: this.api ? +this.api.t.toFixed(2) : null,
     };
   }
 }

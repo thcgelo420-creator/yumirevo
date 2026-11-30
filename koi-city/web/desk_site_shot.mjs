@@ -21,6 +21,10 @@ const t0 = Date.now();
 try { await p.waitForFunction(() => { const d = window.ossuary && window.ossuary.desk(); return d && d.world && d.world.lit >= 1 && d.fade === 0; }, null, { timeout: 40000 }); } catch (e) { errs.push('the desk did not come up in 40 s'); }
 const up = Date.now() - t0;
 for (const k of keys.split(',').filter(Boolean)) { await p.keyboard.press(k); await p.waitForTimeout(900); }
+// --mark: all twelve unit windows lit magenta, to check the rectangles; --ptr=x,y: the pointer at that fraction of the screen (the view leans), 3 s to settle
+if (flags.includes('--mark')) await p.evaluate(() => { for (let i = 0; i < 12; i++) window.KOI_EMBED.api.win.light(i, 1, .2, .9, 1); });
+const ptr = (flags.find(a => a.startsWith('--ptr=')) || '').slice(6);
+if (ptr) { const [fx, fy] = ptr.split(',').map(Number); await p.mouse.move(fx * +w, fy * +h); await p.waitForTimeout(3000); }
 await p.waitForTimeout(600); await p.screenshot({ path: out });
 const d = await p.evaluate(() => window.ossuary.desk());
 console.log(JSON.stringify({ upMs: up, page: d.page && d.page.say, world: d.world, errs: errs.filter(e => !/favicon|404/.test(e)).slice(0, 4) })); await b.close();

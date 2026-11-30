@@ -326,8 +326,8 @@ export function deskManual() {
 
 /* ── the world ────────────────────────────────────────────────────────────── */
 const uScale = () => clamp(innerHeight / 1080, .8, 1.2);
-/* keep the hook clear of the menu's top-left block on a narrow (16:10) screen */
-const clearOfMenu = () => { const b = q('.m.tl'); return b ? b.getBoundingClientRect().right + 26 * uScale() : 0; };
+/* the name beside the unit's window never reaches into the menu's bottom-left block */
+const clearOfMenu = () => { const b = q('.m.bl'); return b ? b.getBoundingClientRect().right + 26 * uScale() : 0; };
 
 function ensureWorld() {
   if (worldP) return worldP;
@@ -335,6 +335,7 @@ function ensureWorld() {
     /* the button and its ring lie over the bracket and the name, wherever the view puts them */
     const w = new World(q('.cr-world'), { motion: motionNow(), onEvent: e => sound.event(e), sign: els.sign, ring: els.ring });
     await w.start(sceneNow());
+    w.keepClear = clearOfMenu();
     world = w;
     paintUnits();
     desk.classList.add('up');

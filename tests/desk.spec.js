@@ -71,8 +71,8 @@ test.describe('the desk', () => {
     let r = await desk(page);
     expect(r.world.missing).toEqual([]);
     expect(r.held).toBe(false);
-    await expect(page.locator('#desk .plate')).toHaveCount(1);
-    await expect(page.locator('#desk .led')).toHaveCount(1);
+    await expect(page.locator('#desk .koi-host canvas')).toHaveCount(1);          // the koi city, live (desk/koi.js)
+    await expect(page.locator('#desk .koi-br')).toHaveCount(1);                   // the bracket on the unit's window
     await expect.poll(async () => (await desk(page)).fade).toBe(0);               // the fade-in is over
     await key(page, 'Alt+Digit2');
     expect(await activeWs(page)).toBe(2);
@@ -383,7 +383,7 @@ test.describe('the desk', () => {
   });
 
   test('without the city the sign is a plain button that still opens the lesson', async ({ page, errors }) => {
-    await page.route('**/src/desk/world.js', route => route.fulfill({ status: 200, contentType: 'text/javascript', body: 'throw new Error("no city tonight");' }));
+    await page.route('**/src/desk/koi.js', route => route.fulfill({ status: 200, contentType: 'text/javascript', body: 'throw new Error("no city tonight");' }));
     await boot(page);
     await expect(page.locator('#desk')).toHaveClass(/no-world/);
     await expect(page.locator('#cr-sign')).toBeVisible();
@@ -419,10 +419,12 @@ test.describe('the desk', () => {
       for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
         expect(meet(blocks[names[i]], blocks[names[j]]), `${names[i]} meets ${names[j]}`).toBe(false);
       }
-      expect(meet(face, g.tl), 'the sign is clear of the menu').toBe(false);
-      expect(meet(face, g.hud), 'the sign is clear of the clock').toBe(false);
+      /* the lesson's button (the bracket on the unit's window and the name beside it) is clear of every corner, and whole */
+      for (const k of names) expect(meet(face, blocks[k]), `the lesson's button meets ${k}`).toBe(false);
       expect(face.l).toBeGreaterThanOrEqual(0);
       expect(face.t).toBeGreaterThanOrEqual(0);
+      expect(face.r).toBeLessThanOrEqual(g.vw);
+      expect(face.b).toBeLessThanOrEqual(g.vh);
       expect(errors).toEqual([]);
     });
   }
