@@ -627,7 +627,8 @@ const draw = () => comp.render();
 let pN = 0, pAcc = 0;
 const pace = raw => {
   if (document.visibilityState === 'visible' && raw < 1) { pN++; pAcc += raw; }
-  if (pN >= 30) { const lo = Math.max(.45, minDPR()); if (pAcc / pN > 1 / 28 && DPR > lo) { DPR = Math.max(lo, DPR * (pAcc / pN > .1 ? .6 : .8)); renderer.setPixelRatio(DPR); comp.setPixelRatio(DPR); U.uRes.value.set(W * DPR, H * DPR); } pN = 0; pAcc = 0; }
+  // full HD holds unless the machine cannot give even 12 frames a second at it: then sharpness gives way after all
+  if (pN >= 30) { const lo = pAcc / pN > 1 / 12 ? .45 : Math.max(.45, minDPR()); if (pAcc / pN > 1 / 28 && DPR > lo) { DPR = Math.max(lo, DPR * (pAcc / pN > .1 ? .6 : .8)); renderer.setPixelRatio(DPR); comp.setPixelRatio(DPR); U.uRes.value.set(W * DPR, H * DPR); } pN = 0; pAcc = 0; }
 };
 if (FILM) { window.STEP = d => { step(d); draw(); }; window.SEEK = t => { T = t - .001; step(.001); draw(); }; window.SEEK(num('t', 0)); window.READY = true; }
 else if (EMB) {
