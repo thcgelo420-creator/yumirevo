@@ -365,6 +365,15 @@ export function hideWindow(id) {
   layout(); emit();
 }
 
+/** Runs fn once the pointer that is down has been released and its click has landed. */
+function afterPointer(fn) {
+  const go = () => {
+    removeEventListener('pointerup', go, true); removeEventListener('pointercancel', go, true);
+    setTimeout(fn, 0);
+  };
+  addEventListener('pointerup', go, true); addEventListener('pointercancel', go, true);
+}
+
 export function focusWindow(id, { silent = false, deferFocus = false, takeFocus = true } = {}) {
   const el = winEl(id);
   if (!el || el.classList.contains('hidden')) return;
@@ -382,8 +391,10 @@ export function focusWindow(id, { silent = false, deferFocus = false, takeFocus 
   };
   /* A pointer is about to click something inside the window. Repainting now
      would replace the element under the finger before `click` fires, so the
-     window's own controls would swallow the first click after it gains focus. */
-  if (deferFocus) requestAnimationFrame(run); else run();
+     window's own controls would swallow the click. One frame is not enough (a
+     finger stays down for several): wait until the pointer is up and its
+     click has been delivered. */
+  if (deferFocus) afterPointer(run); else run();
   if (!silent) announce(`${registry.get(id).title} window focused`);
   save(); emit();
 }

@@ -35,6 +35,12 @@
   deleted, and so are the wall `assets/walls/city-ice*.webp` and
   `assets/crane/mark-slate.webp`. Still in the code, unreachable: the `ice`
   rows in `src/ui/margins.js`, `src/ui/drift.js` and `src/core/ambience.js`.
+- **A lost click, fixed (30 Nov):** a window that repaints itself when it
+  gains focus (Settings does) replaced the button under the pointer before
+  the click landed, so a click held for a normal 120 ms did nothing (0 of 6
+  in a probe; 6 of 6 after). `src/core/wm.js` `focusWindow()` now runs a
+  pointer-started focus hook after the pointer is up (`afterPointer()`),
+  not on the next frame. The fault dated from 11 Nov.
 - **Not done yet:** the way into a lesson is a plain short fade; the real
   opening transition is still to be found with the owner.
 - **The old crane desk is deleted (30 Nov, the owner's yes):**
