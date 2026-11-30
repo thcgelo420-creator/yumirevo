@@ -625,7 +625,7 @@ void main(){float x=vUv.x,sv=vUv.y*10.-1e-3,seg=floor(sv),f=fract(sv),car=floor(
       g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(ix);
       const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { ...U, ...occU, uCol: { value: L.col }, uLen: { value: len }, uCar: { value: o.car }, uSeed: { value: o.seed || 0 } }, vertexShader: WVS, fragmentShader: TFS, side: THREE.DoubleSide, ...BLEND, depthTest: true, depthWrite: true }));
       m.frustumCulled = false; m.renderOrder = 56.5; scene.add(m); const tr = { L, g, pos, NS, len, ...o }; const sm = sAt(L, o.at); tr.off = (o.dir > 0 ? sm + len / 2 : L.len - sm + len / 2) - 33 * o.v; return tr; };          // at = where across the picture its middle is at t=33 (the still)
-    const TRAINS = [mkTrain(LINES[0], { cars: 7, car: 24, v: 58, dir: 1, at: -.55, gap: 300, w: 3.9, h: 4.6, seed: 1 }), mkTrain(LINES[1], { cars: 5, car: 22, v: 40, dir: -1, at: -.35, gap: 200, w: 3.7, h: 4.3, seed: 2 }),
+    const TRAINS = [mkTrain(LINES[0], { cars: 9, car: 26, v: 58, dir: 1, at: -.55, gap: 300, w: 6, h: 7, seed: 1 }), mkTrain(LINES[1], { cars: 5, car: 22, v: 40, dir: -1, at: -.35, gap: 200, w: 3.7, h: 4.3, seed: 2 }),
       mkTrain(LINES[2], { cars: 3, car: 18, v: 24, dir: 1, at: .02, gap: 250, w: 3.4, h: 3.9, seed: 3 })];
     v11step = T => { for (const tr of TRAINS) { const L = tr.L, span = L.len + tr.len + tr.gap, s0 = ((T * tr.v + tr.off) % span + span) % span, sN = tr.dir > 0 ? s0 : L.len - s0, p = tr.pos;
       for (let j = 0; j <= tr.NS; j++) { const d = j / tr.NS * tr.len, e2 = Math.min(d, tr.len - d); lat(L, sN - tr.dir * d, ta, tb); if (tr.dir < 0) tb.negate();
@@ -657,11 +657,11 @@ void main(){float d2=dot(vQ,vQ),g=exp(-d2*11.)*1.6+exp(-d2*2.2)*.22,Zv=1./gl_Fra
       const m = new THREE.Mesh(bg, new THREE.ShaderMaterial({ uniforms: { ...U, ...occU, uBG: { value: num('beam', 1) } }, vertexShader: 'attribute vec3 aC;varying vec2 vUv;varying vec3 vW,vC;void main(){vUv=uv;vW=position;vC=aC;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
         fragmentShader: `varying vec2 vUv;varying vec3 vW,vC;uniform float uBG;${COMMON}${OCC}
 void main(){float a=1.-vUv.x,e=1.-abs(vUv.y);e=e*e*(3.-2.*e);float n=.5+fbm(vW.xz*.018+vec2(uT*.04,-uT*.02)),Zv=1./gl_FragCoord.w;
-  gl_FragColor=vec4(vC*pow(a,1.4)*e*n*.6*uBG*hid(gl_FragCoord.xy/uRes,Zv)*smoothstep(0.,.02,vUv.x),0.);}`, side: THREE.DoubleSide, ...BLEND, depthTest: true }));
+  gl_FragColor=vec4(vC*pow(a,1.4)*e*n*.95*uBG*hid(gl_FragCoord.xy/uRes,Zv)*smoothstep(0.,.02,vUv.x),0.);}`, side: THREE.DoubleSide, ...BLEND, depthTest: true }));
       m.frustumCulled = false; m.renderOrder = 56.1; scene.add(m); }
     const beamStep = T => { BEAMS.forEach((b, i) => { const az = 1.57 + 1.1 * Math.sin(T * .11 + b[3]) + .5 * Math.sin(T * .047 + b[3] * 2), el = 1.05 + .3 * Math.sin(T * .083 + b[3] * 1.7); tb.set(Math.cos(el) * Math.cos(az), -Math.cos(el) * Math.sin(az) * .6, Math.sin(el)).normalize();
       ta.set(b[0], b[1], b[2]); tc.copy(ta).addScaledVector(tb, 230).sub(CAM0); td.crossVectors(tb, tc).normalize(); const e = i * 12;
-      for (let k = 0; k < 4; k++) { const far = k > 1, sg = k % 2 ? 1 : -1, w = far ? 38 : 3, Lb = far ? 560 : 0; bPos[e + k * 3] = ta.x + tb.x * Lb + td.x * w * sg; bPos[e + k * 3 + 1] = ta.y + tb.y * Lb + td.y * w * sg; bPos[e + k * 3 + 2] = ta.z + tb.z * Lb + td.z * w * sg; } }); bg.attributes.position.needsUpdate = true; };
+      for (let k = 0; k < 4; k++) { const far = k > 1, sg = k % 2 ? 1 : -1, w = far ? 20 : 2, Lb = far ? 560 : 0; bPos[e + k * 3] = ta.x + tb.x * Lb + td.x * w * sg; bPos[e + k * 3 + 1] = ta.y + tb.y * Lb + td.y * w * sg; bPos[e + k * 3 + 2] = ta.z + tb.z * Lb + td.z * w * sg; } }); bg.attributes.position.needsUpdate = true; };
     // ---------------------------------------------------------------- the airship: far in the fog, drifting left; the lower half of its hull is a screen of moving shapes
     const SHIP = { L: 170, R: 24, c: scr(.74, .44, 560) }, shipAx = RIGHT.clone().multiplyScalar(-1).addScaledVector(FWD, .25).normalize();
     { const NU = 40, NW = 20, P = [], uvs = [], ix = [], sd = V().crossVectors(shipAx, up0).normalize(), upv = V().crossVectors(sd, shipAx);
@@ -672,7 +672,7 @@ void main(){float a=1.-vUv.x,e=1.-abs(vUv.y);e=e*e*(3.-2.*e);float n=.5+fbm(vW.x
         fragmentShader: `varying vec2 vUv;varying vec3 vW;${COMMON}${OCC}
 void main(){vec2 suv=gl_FragCoord.xy/uRes;float Zv=1./gl_FragCoord.w,o=hid(suv,Zv);if(o<.02)discard;
   vec3 N=normalize(cross(dFdx(vW),dFdy(vW))),Vd=normalize(cameraPosition-vW);if(dot(N,Vd)<0.)N=-N;vec3 fc=fogCol(.5+(suv-.5)*uCov);
-  vec3 body=vec3(.04,.05,.07)*(.6+.4*N.z)+fc*.3*pow(1.-max(dot(N,Vd),0.),2.)+vec3(.55,.3,.6)*.2*max(-N.z,0.);                 // the city lights it from below
+  vec3 body=vec3(.04,.05,.07)*(.6+.4*N.z)+fc*.3*pow(1.-max(dot(N,Vd),0.),2.)+vec3(.55,.3,.6)*.34*max(-N.z,0.);                 // the city lights it from below
   float v=vUv.y,sm=smoothstep(.16,.2,vUv.x)*smoothstep(.84,.8,vUv.x)*smoothstep(.52,.55,v)*smoothstep(.98,.95,v)*(1.-smoothstep(.715,.73,v)*smoothstep(.785,.77,v));
   vec2 q=vec2((vUv.x-.18)*30.,(v-.52)*22.),led=fract(q*3.)-.5;float cell=smoothstep(.5,.28,max(abs(led.x),abs(led.y))),k=mod(floor(uT*.12),3.),p;
   if(k<.5)p=smoothstep(.2,.06,abs(fract(q.x*.8-uT*.3+abs(fract(q.y*.2)-.5)*2.2)-.5));
@@ -681,6 +681,7 @@ void main(){vec2 suv=gl_FragCoord.xy/uRes;float Zv=1./gl_FragCoord.w,o=hid(suv,Z
   vec3 sc=mix(vec3(1.,.15,.6),vec3(.2,.9,1.),.5+.5*sin(q.x*.25+uT*.4)),em=sc*p*cell*sm*1.05+sc*sm*.07;
   em+=vec3(1.,.1,.05)*3.*step(.6,fract(uT*.7))*smoothstep(.975,.995,vUv.x)+vec3(1.)*2.*step(.7,fract(uT*.7+.4))*smoothstep(.025,.005,vUv.x);            // red at the tail, white at the nose, blinking
   em+=vec3(1.,.9,.7)*.9*step(.5,fract(vUv.x*26.))*smoothstep(.735,.745,v)*smoothstep(.765,.755,v)*smoothstep(.3,.34,vUv.x)*smoothstep(.62,.58,vUv.x);   // the cabin's windows along the keel
+  em+=vec3(.6,.9,1.)*1.2*smoothstep(.3,.1,abs(fract(vUv.x*34.)-.5))*(smoothstep(.012,0.,abs(v-.505))+smoothstep(.012,0.,min(v,1.-v)))*smoothstep(.1,.16,vUv.x)*smoothstep(.9,.84,vUv.x);          // a row of small lights along each side
   float fa=exp(-Zv*.0021);gl_FragColor=vec4((mix(fc,body,fa)+em*mix(.45,1.,fa))*o,o);}`, side: THREE.DoubleSide, ...BLEND, depthTest: true, depthWrite: true }));
       SHIP.m.frustumCulled = false; SHIP.m.renderOrder = 56.3; scene.add(SHIP.m); }
     const shipStep = T => { SHIP.m.position.copy(SHIP.c).addScaledVector(shipAx, (T - 33) * 2.2); SHIP.m.position.z += 3 * Math.sin(T * .2); SHIP.m.updateMatrixWorld(); };
@@ -699,7 +700,7 @@ void main(){vec2 suv=gl_FragCoord.xy/uRes;float Zv=1./gl_FragCoord.w,o=hid(suv,Z
     { // the light each one throws into the wet air round it
       const m = new THREE.Mesh(sgeo(1.6), new THREE.ShaderMaterial({ uniforms: { ...U, ...occU }, vertexShader: SVS, fragmentShader: `varying vec2 vUv;varying vec4 vS;${COMMON}${OCC}${PAL}
 void main(){vec2 d=max(abs(vUv-.5)-(.5-vS.w),0.)/vS.w;float g=max(0.,1.-length(d));g=g*g*g;float Zv=1./gl_FragCoord.w;
-  gl_FragColor=vec4(pal(vS.z)*g*.3*hid(gl_FragCoord.xy/uRes,Zv)*exp(-Zv*.002)*(.85+.15*step(.08,h11(floor(uT*9.)+vS.x*31.))),0.);}`, side: THREE.DoubleSide, ...BLEND, depthTest: true })); m.frustumCulled = false; m.renderOrder = 56.35; scene.add(m);
+  gl_FragColor=vec4(pal(vS.z)*g*.42*hid(gl_FragCoord.xy/uRes,Zv)*exp(-Zv*.002)*(.85+.15*step(.08,h11(floor(uT*9.)+vS.x*31.))),0.);}`, side: THREE.DoubleSide, ...BLEND, depthTest: true })); m.frustumCulled = false; m.renderOrder = 56.35; scene.add(m);
       const f = new THREE.Mesh(sgeo(0), new THREE.ShaderMaterial({ uniforms: { ...U, ...occU }, vertexShader: SVS, fragmentShader: `varying vec2 vUv;varying vec4 vS;${COMMON}${OCC}${PAL}
 void main(){vec2 suv=gl_FragCoord.xy/uRes;float Zv=1./gl_FragCoord.w,o=hid(suv,Zv);if(o<.02)discard;
   vec2 q=vec2(vUv.x,vUv.y*vS.w);float t=uT*(.4+.5*fract(vS.x*7.3)),k=vS.y,tube=step(.5,fract(vS.x*3.7)),v=0.,p=0.,m=1.;
