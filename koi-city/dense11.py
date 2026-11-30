@@ -1,4 +1,5 @@
-# LAYER RULE (the page draws far < mid < near < fg, each rendered alone): nothing in the mid / near layer may stand BEHIND a far-layer thing (the round towers) as seen from the camera, or it is drawn over it.
+# LAYER RULE (the page draws far < mid < near < fg, each rendered alone): nothing in the mid / near layer may stand BEHIND a far-layer thing (the round towers) as seen from the camera, or it is drawn over it;
+# and nothing in the far layer may stand IN FRONT of a mid / near thing, or that thing is drawn over it (the rail in the far layer was hidden by a block that stands behind it).
 # V11 redesign (30 Nov): density, from the user's picks on reference board 1 (refs/v11/board.json: 1, 2 expressways threading between packed blocks; 3 packed towers in haze;
 # 6 a highway going into a round tower; 7 a train line through a block of flats; 18 layer behind layer). Built like the rest of the city (concrete, lived-in flats, light from lamps
 # and windows): no sign boards, no bracing, no screens. Called from sides6.build() when v11=1. Names viaduct_* / L2_* / R2_* land in the mid layer (build.py layer_of).
@@ -19,18 +20,28 @@ def frame(P,i):
     d=(P[min(i+1,len(P)-1)]-P[max(i-1,0)]); d.z=0; d.normalize(); return d,Vector((-d.y,d.x,0))
 def inside(p,m=0.):
     return any((p.x-x)**2+(p.y-y)**2<((Rb if p.z<zt else R)+m)**2 for x,y,R,Rb,zt in TW)
+EYE=Vector((0,0,2.2))          # the camera (set in build() from cam=)
+def hidden(p):
+    """a round tower's drum stands between the eye and p (so p is never seen, and must not be built in a layer the page draws over the towers)"""
+    d=Vector((p.x-EYE.x,p.y-EYE.y)); L2=d.length_squared
+    for x,y,R,Rb,zt in TW:
+        t=((x-EYE.x)*d.x+(y-EYE.y)*d.y)/L2
+        if 0<t<1 and math.hypot(EYE.x+t*d.x-x,EYE.y+t*d.y-y)<R-.5: return True
+    return False
 def portal(mb,P,i,w,K,lamp,h=8.5):
     """where a road or a line goes into a building: a concrete collar round the mouth and a strip of light under its lintel"""
     d,n=frame(P,i); p=P[i]
     for sg in (-1,1): q=p+n*sg*(w/2+1.1); mb.box(q.x-1.1,q.x+1.1,q.y-1.1,q.y+1.1,p.z-2.5,p.z+h,K['deck'],4)
     a=p+n*(w/2+2.2)+Vector((0,0,h+1.)); b=p-n*(w/2+2.2)+Vector((0,0,h+1.)); mb.bar(a,b,3.2,K['deck'],2.)
     a=p+n*(w/2-.4)+Vector((0,0,h-.15)); b=p-n*(w/2-.4)+Vector((0,0,h-.15)); mb.bar(a,b,.5,lamp,.12)
-def viaduct(name,pts,w,K,C,r,E,rail=False,pier=32.,portals=(),edge=None,deep=1.,gates=True):
+def viaduct(name,pts,w,K,C,r,E,rail=False,pier=32.,portals=(),edge=None,deep=1.,gates=True,cut=False):
     """edge = a line of light built in under each edge of the deck (a key of E). Nothing is built inside a round tower: the page stacks the layers, and a road inside a far tower would be drawn over it"""
     mb=MB(name); P=crm(pts); th=1.4 if rail else 1.7; up=Vector((0,0,1)); dist=0.; nxt=8.
     for i in range(len(P)-1):
         a,b=P[i],P[i+1]; d,n=frame(P,i); e=(b-a).normalized()*.2; dist+=(b-a).length
-        if inside(a,-deep) and inside(b,-deep): continue
+        if (inside(a,-deep) and inside(b,-deep)) or (cut and hidden((a+b)/2)):
+            while nxt<=dist: nxt+=pier
+            continue
         mb.bar(a-e,b+e,w,K['deck'],th)                                                                                             # the deck
         for sg in (-1,1):
             o=n*sg*(w/2-.2)+up*(th/2+(.35 if rail else .3)); mb.bar(a+o-e,b+o+e,.3,K['deck'],.7 if rail else .6)                  # parapets
@@ -54,16 +65,20 @@ def viaduct(name,pts,w,K,C,r,E,rail=False,pier=32.,portals=(),edge=None,deep=1.,
     for i in range(1,len(P)):                                                                                                      # where it goes into / comes out of a round tower
         if gates and inside(P[i-1])!=inside(P[i]): portal(mb,P,i,w,K,E['gate'])
     return mb.build(c=C),P
-def train(name,P,i0,cars,K,C,E,car=22.,w=3.8,h=4.4,z=1.9):
-    mb=MB(name); up=Vector((0,0,1)); step=(P[1]-P[0]).length; k=max(1,int(car/step)); i=i0
+def train(name,P,i0,cars,K,C,E,car=5,w=3.8,h=4.4,z=1.9):
+    """built step by step along the path (car = steps per car), so it follows the curve; what a round tower hides from the eye is left out"""
+    mb=MB(name); up=Vector((0,0,1)); i=i0
     for c in range(cars):
-        a,b=P[i]+up*(z+h/2),P[min(i+k,len(P)-1)]+up*(z+h/2); e=(b-a).normalized(); a=a+e*.5; b=b-e*.5; n=Vector((-e.y,e.x,0)).normalized()
-        mb.bar(a,b,w,K['metal27'],h)
-        for sg in (-1,1):
-            q=a+n*sg*(w/2+.04)+up*(h*.14); mb.bar(q+e*.9,q+(b-a)-e*.9,.08,E['win'],1.25)          # the lit window band
-            q=a+n*sg*(w/2+.04)-up*(h*.3); mb.bar(q,q+(b-a),.08,E['stripe'],.28)                   # a line of light along each car
-        if c==cars-1: q=b+e*.05; mb.bar(q+n*.9-up*.9,q+n*.9-up*.9+e*.1,.5,E['lamp'],.5); mb.bar(q-n*.9-up*.9,q-n*.9-up*.9+e*.1,.5,E['lamp'],.5)   # head lamps
-        i+=k+1
+        for q in range(car):
+            if i+1>=len(P): break
+            a,b=P[i]+up*(z+h/2),P[i+1]+up*(z+h/2); i+=1
+            if hidden((a+b)/2): continue
+            e=(b-a).normalized(); n=Vector((-e.y,e.x,0)).normalized(); a2=a+e*(.6 if q==0 else -.1); b2=b-e*(.6 if q==car-1 else -.1)
+            mb.bar(a2,b2,w,K['metal27'],h)
+            for sg in (-1,1):
+                s0=a2+n*sg*(w/2+.04)+up*(h*.14)
+                for k2 in range(max(1,int((b2-a2).length/2.))): mb.bar(s0+e*(.3+k2*2.),s0+e*(1.7+k2*2.),.08,E['win'],1.)          # lit windows, one every 2 m
+                s0=a2+n*sg*(w/2+.04)-up*(h*.3); mb.bar(s0,s0+(b2-a2),.08,E['stripe'],.28)                                                      # a line of light along each car
     return mb.build(c=C)
 def gate(name,P,w,K,C,E,T=0,span=32.,z1=26.5):
     """the road goes INTO the tower's foot: a concrete wall hugging the round base either side of the mouth, a lintel above it with a strip of light, and a lit tunnel behind the mouth. Near layer (it stands on the side that faces us)"""
@@ -100,10 +115,10 @@ def haze(arg,C,r):
         if r.random()<.35: mb.box(x-.6,x+.6,y-.6,y+.6,top,top+1.2,red,1)
     print('DENSE11 haze towers',n); return mb.build(c=C)
 def build(arg,K,C,r,UP,cluster,street):
-    r=random.Random(int(arg('seed11','11')))
+    global EYE; EYE=Vector([float(v) for v in arg('cam','0,0,2.2,33,-3,18').split(',')][:3]); r=random.Random(int(arg('seed11','11')))
     E=dict(lamp=emissive('v11_lamp',(1.,.86,.62),float(arg('d11lamp','45'))),trw=emissive('v11_trw',(1.,.9,.75),float(arg('d11tr','14'))),trr=emissive('v11_trr',(1.,.07,.03),float(arg('d11tr','14'))*.8),
-           win=emissive('v11_win',(1.,.9,.72),24.),stripe=emissive('v11_stripe',(.06,.8,1.),16.),rail=emissive('v11_rail',(1.,.5,.08),13.),tun=emissive('v11_tun',(1.,.62,.28),5.),
-           uc=emissive('v11_uc',(.06,.8,1.),7.),uv=emissive('v11_uv',(.45,.4,1.),7.),ua=emissive('v11_ua',(1.,.5,.08),9.),gate=emissive('v11_gate',(1.,.55,.15),30.))
+           win=emissive('v11_win',(1.,.9,.72),9.),stripe=emissive('v11_stripe',(.06,.8,1.),7.),rail=emissive('v11_rail',(1.,.5,.08),6.),tun=emissive('v11_tun',(1.,.62,.28),5.),
+           uc=emissive('v11_uc',(.06,.8,1.),7.),uv=emissive('v11_uv',(.45,.4,1.),7.),ua=emissive('v11_ua',(1.,.5,.08),4.),gate=emissive('v11_gate',(1.,.55,.15),30.))
     D=[dict(name='L2_d1',side='L',xf=-46,y0=160,fl=3.1,bay=3.2,shafts=[S(14,24,0.,22,wall=1,conc='c1',stacks=2),S(12,34,1.,24,wall=0,conc='c3',stacks=3,lit=.3),S(15,20,0.,20,wall=2,conc='brown',stacks=1),S(13,40,2.,26,wall=4,conc='c0',stacks=3,lit=.3)]),
        dict(name='R2_d1',side='R',xf=72,y0=172,fl=3.1,bay=3.2,shafts=[S(13,28,0.,22,wall=2,conc='c0',stacks=2),S(14,38,1.5,26,wall=1,conc='c2',stacks=3,lit=.3),S(12,22,0.,20,wall=3,conc='pale',stacks=1),S(15,32,1.,24,wall=0,conc='c1',stacks=3)]),
        dict(name='L2_d2',side='L',xf=-140,y0=205,fl=3.0,bay=3.2,shafts=[S(14,30,0.,22,wall=0,conc='c2',stacks=2,lit=.3),S(16,46,1.,22,wall=4,conc='c0',stacks=4,lit=.3),S(13,26,0.,20,wall=1,conc='c3',stacks=2)]),
@@ -129,10 +144,10 @@ def build(arg,K,C,r,UP,cluster,street):
         if only and c['name'] not in only.split('+'): continue
         cluster(c,K,C,r); street(c,cols[i%3],UP*4,C,UP*5)
     viaduct('viaduct_e1',[(330,120,30),(220,96,26),(150,90,22),(105,92,18),(72,101,16),(46,111,15),(16,113,15),(-14,111,15),(-50,104,16),(-90,99,18),(-125,95,21),(-200,98,25),(-330,120,30)],16.,K,C,r,E,edge='uv')          # the cross road, through the main tower's glass base (below z 26). Mid layer
-    _,P=viaduct('g11_rail',[(330,150,88),(220,128,85),(191,126,84),(165,123,84),(147,121,83),(124,122,83),(110,142,82),(90,165,82),(55,180,82),(16,184,82),(-25,174,82),(-50,154,82),(-72,143,82),(-104,139,82),(-126,137,82),(-150,134,83),(-176,133,83),(-240,136,85),(-330,150,88)],
-                8.5,K,C,r,E,rail=True,pier=42.,portals=(191,165,147,124,-104,-125.5,-150,-176),edge='ua')          # a rail of light 82 m up. FAR layer (it passes behind the main tower, so it must be rendered with the towers)
-    i0=min(range(len(P)),key=lambda i:abs(P[i].x-5)+(0 if P[i].y>150 else 999)); train('g11_train',P,i0,8,K,C,E)
+    _,P=viaduct('viaduct_r1',[(330,150,88),(220,128,85),(191,126,84),(165,123,84),(147,121,83),(124,122,83),(110,142,82),(90,165,82),(55,180,82),(16,184,82),(-25,174,82),(-50,154,82),(-72,143,82),(-104,139,82),(-126,137,82),(-150,134,83),(-176,133,83),(-240,136,85),(-330,150,88)],
+                8.5,K,C,r,E,rail=True,pier=42.,portals=(191,165,147,124,-104,-125.5,-150,-176),edge='ua',cut=True)          # a rail of light 82 m up. MID layer; the stretch the main tower hides from the eye is not built
+    i0=min(range(len(P)),key=lambda i:(P[i].x-92)**2+(P[i].y-163)**2); train('viaduct_t1',P,i0,11,K,C,E)          # from right of the main tower, round behind it, out on the left
     _,P2=viaduct('L1_road',[(-120,-140,26),(-70,-70,24),(-36,-10,22),(-20,35,20),(-8,70,17),(2,88,15),(8,96,14),(12,110,14)],16.,K,C,r,E,edge='uc',deep=8.,gates=False)          # along the view, over the street, into the main tower's glass base (ref 6). NEAR layer (it passes in front of L1_a)
     gate('L1_gate',P2,16.,K,C,E)
     haze(arg,C,r)
-    print('DENSE11 built',len(D),'clusters, 3 viaducts, 1 train (rough 7)')
+    print('DENSE11 built',len(D),'clusters, 3 viaducts, 1 train (rough 9)')

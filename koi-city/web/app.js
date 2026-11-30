@@ -9,6 +9,7 @@ const Q = new URLSearchParams(EMB ? EMB.query || '' : location.search), FILM = Q
 const hostW = () => EMB && EMB.el.clientWidth || innerWidth, hostH = () => EMB && EMB.el.clientHeight || innerHeight;
 let W = FILM ? +(Q.get('w') || 1920) : hostW(), H = FILM ? +(Q.get('h') || 1080) : hostH();
 const num = (k, d) => Q.has(k) ? +Q.get(k) : d;
+if (Q.has('shpts')) window.SHOALPTS = Q.get('shpts').split(';').map(s => s.split(',').map(Number));          // V11: the shoal's loop from the address (x,y,z;x,y,z;...)
 const CAMQ = (Q.get('cam') || '0,0,2.2,33,-3,18').split(',').map(Number), LK = 18 / CAMQ[5];          // V11: cam=x,y,z,pitch,yaw,lens in the address (the same six numbers as build.py's cam=). The default is the camera of V1-V10
 const ZREF = 6, TPX = 1.2 * LK, TPY = 0.675 * LK;            // plate half-extent in tan units (15 mm lens on 36x20.25)
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: FILM });
