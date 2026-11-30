@@ -129,6 +129,7 @@ test.describe('the look', () => {
 
   test('the launcher over the desk', async ({ page, errors }) => {
     await quiet(page);
+    await expect.poll(async () => (await page.evaluate(() => window.ossuary.desk())).name, { timeout: 15000 }).toBe(0);   // the desk at rest behind it
     await key(page, 'Alt+Enter');
     await expect(page.locator('#launcher')).toBeVisible();
     await still(page);
