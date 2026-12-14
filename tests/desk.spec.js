@@ -1,4 +1,4 @@
-/* Workspace 1, the MIMEI desk: the koi city, live (desk/koi.js), with nothing over it.
+/* Workspace 1, the MIMEI desk: the city at night (desk/city.js), with nothing over it.
    On the picture there is only the clock (always), the 未 mark with the four
    workspaces (up with the mouse, Esc or Tab) and the lesson's button: a bracket of
    light on its unit's window and the name beside it (#cr-sign, "the sign" in these
@@ -64,8 +64,8 @@ test.describe('the desk', () => {
     let r = await desk(page);
     expect(r.world.missing).toEqual([]);
     expect(r.held).toBe(false);
-    await expect(page.locator('#desk .koi-host canvas')).toHaveCount(1);          // the koi city, live (desk/koi.js)
-    await expect(page.locator('#desk .koi-br')).toHaveCount(1);                   // the bracket on the unit's window
+    await expect(page.locator('#desk .city-host canvas')).toHaveCount(1);         // the city (desk/city.js)
+    await expect(page.locator('#desk .city-br')).toHaveCount(1);                  // the bracket on the unit's window
     await expect.poll(async () => (await desk(page)).fade).toBe(0);               // the fade-in is over
     await key(page, 'Alt+Digit2');
     expect(await activeWs(page)).toBe(2);
@@ -80,6 +80,82 @@ test.describe('the desk', () => {
     r = await desk(page);
     expect(r.held).toBe(false);
     expect(r.entered).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  test('the lamps: finished units burn cold, the unit you are in is the one warm lamp, and the light is in the picture', async ({ page, errors }) => {
+    const all = await (async () => { await boot(page); return written(page); })();
+    const units = [...new Set(all.map(l => l.g))];
+    const firstTwo = all.filter(l => units.indexOf(l.g) < 2).map(l => l.id);
+    /* what the picture holds where a unit's window is: the mean of its pixels' red, green and blue */
+    const glow = (p, unit) => p.evaluate(async unit => {
+      const { CITY } = await import('/src/data/city.js');
+      const c = document.querySelector('#desk .city-host canvas'), box = c.getBoundingClientRect(), k = c.width / box.width;
+      const s = Math.max(box.width / CITY.w, box.height / CITY.h), ox = (box.width - CITY.w * s) / 2, oy = (box.height - CITY.h * s) / 2;
+      const q = CITY.units[unit].quad, xs = q.map(p => (ox + p[0] * s) * k), ys = q.map(p => (oy + p[1] * s) * k);
+      const x = Math.floor(Math.min(...xs)), y = Math.floor(Math.min(...ys)), w = Math.ceil(Math.max(...xs)) - x, h = Math.ceil(Math.max(...ys)) - y;
+      const d = c.getContext('2d').getImageData(x, y, w, h).data, m = [0, 0, 0];
+      for (let i = 0; i < d.length; i += 4) { m[0] += d[i]; m[1] += d[i + 1]; m[2] += d[i + 2]; }
+      return m.map(v => v / (d.length / 4));
+    }, unit);
+    await up(page);
+    const dark = [await glow(page, 0), await glow(page, 1), await glow(page, 2), await glow(page, 5)];
+    let w = (await desk(page)).world;
+    expect(w.here, 'a fresh save is in unit I').toBe(0);
+    expect(w.lamps.warm).toEqual([1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    expect(w.lamps.cold, 'nothing is finished').toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    expect(w.drawn[0], 'drawn at the screen\'s own pixels').toBe(Math.round(page.viewportSize().width * await page.evaluate(() => devicePixelRatio)));
+    expect(dark[0][0], 'unit I is the warm lamp: more red than blue').toBeGreaterThan(dark[0][2] + 25);
+    await key(page, 'Alt+Digit2');                                                    // this page's desk holds while the other one is looked at
+
+    const ctx = await page.context().browser().newContext({ viewport: { width: 1600, height: 1000 }, baseURL: page.url().replace(/\/index\.html.*$/, '') });
+    const p2 = await ctx.newPage();
+    const errs = [];
+    p2.on('pageerror', e => errs.push(e.message));
+    p2.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+    await seed(p2, { done: firstTwo, mimei: 1, unitsSeen: units.slice(0, 2) });
+    await boot(p2);
+    await up(p2);
+    w = (await desk(p2)).world;
+    expect(w.done).toEqual([0, 1]);
+    expect(w.here).toBe(2);
+    expect(w.lamps.cold).toEqual([1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    expect(w.lamps.warm).toEqual([0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    const lit = [await glow(p2, 0), await glow(p2, 1), await glow(p2, 2), await glow(p2, 5)];
+    for (const u of [0, 1]) {
+      expect(lit[u][2], `unit ${u + 1} burns cold: more blue than red`).toBeGreaterThan(lit[u][0] + 15);
+      expect(lit[u][2], `unit ${u + 1} is lit`).toBeGreaterThan(dark[1][2] + 40);
+    }
+    expect(lit[2][0], 'unit III is the warm lamp').toBeGreaterThan(lit[2][2] + 25);
+    expect(lit[2][0]).toBeGreaterThan(dark[2][0] + 60);
+    for (const c of [0, 1, 2]) expect(Math.abs(lit[3][c] - dark[3][c]), 'a unit not reached is left as the city has it').toBeLessThan(3);
+    expect(errs).toEqual([]);
+    await ctx.close();
+    expect(errors).toEqual([]);
+  });
+
+  test('a city that finishes loading while another workspace is up is there on coming back', async ({ page, errors }) => {
+    let hold = true;
+    await page.route(/\/assets\/city\/.*\.(avif|webp)$/, async r => {
+      while (hold) await sleep(50);
+      await r.continue().catch(() => {});
+    });
+    await boot(page);
+    await key(page, 'Alt+Digit4');                                                    // away before the picture has come
+    await expect(page.locator('#win-settings')).toBeVisible();
+    hold = false;
+    await up(page);                                                                   // it arrives with the desk hidden
+    await key(page, 'Alt+Digit1');
+    await expect(page.locator('#cr-sign')).toBeVisible();
+    const vp = page.viewportSize(), dpr = await page.evaluate(() => devicePixelRatio);
+    expect((await desk(page)).world.drawn, 'fitted to the screen').toEqual([Math.round(vp.width * dpr), Math.round(vp.height * dpr)]);
+    const lit = await page.evaluate(() => {
+      const c = document.querySelector('#desk .city-host canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      let n = 0;
+      for (let i = 0; i < d.length; i += 4 * 97) if (d[i] + d[i + 1] + d[i + 2] > 24) n++;
+      return n / (d.length / (4 * 97));
+    });
+    expect(lit, 'the picture is on the canvas, not black').toBeGreaterThan(.5);
     expect(errors).toEqual([]);
   });
 
@@ -353,7 +429,7 @@ test.describe('the desk', () => {
   });
 
   test('without the city the sign is a plain button that still opens the lesson', async ({ page, errors }) => {
-    await page.route('**/src/desk/koi.js', route => route.fulfill({ status: 200, contentType: 'text/javascript', body: 'throw new Error("no city tonight");' }));
+    await page.route('**/src/desk/city.js', route => route.fulfill({ status: 200, contentType: 'text/javascript', body: 'throw new Error("no city tonight");' }));
     await boot(page);
     await expect(page.locator('#desk')).toHaveClass(/no-world/);
     await expect(page.locator('#cr-sign')).toBeVisible();

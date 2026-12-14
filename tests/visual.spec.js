@@ -40,6 +40,14 @@ const shot = (page, name) => expect(page).toHaveScreenshot(name, {
 /** Nothing on screen may still be arriving: fonts, every visible image, the
     wallpaper, the layout, and two frames' worth of calm. */
 async function still(page) {
+  /* macOS draws scrollbars over the page with a trackpad and beside it (11px wide) once a mouse is plugged in, and
+     the manual's page then stands 6px further left. The baselines are of the first; this holds every shot to it. */
+  await page.evaluate(() => {
+    if (document.getElementById('shot-bars')) return;
+    const st = document.createElement('style');
+    st.id = 'shot-bars'; st.textContent = '* { scrollbar-width: none !important; }';
+    document.head.append(st);
+  });
   await page.evaluate(() => document.fonts.ready.then(() => true));
   const ws = await page.evaluate(() => document.body.dataset.ws);   // the desk and the study have their own pictures, not the wall
   if (ws === '1') await expect.poll(async () => (await page.evaluate(() => window.ossuary.desk())).started, { timeout: 8000 }).toBe(true);

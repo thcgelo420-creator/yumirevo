@@ -59,7 +59,7 @@ export function lessonPage(l) {
     : kind === 'resume' ? (cps ? `checkpoint ${at} of ${cps} next` : 'in progress')
       : `not started, ${cps} ${cps === 1 ? 'checkpoint' : 'checkpoints'}`;
   const say = `${ACT[kind][0]}${ACT[kind].slice(1).toLowerCase()} ${l.n}, ${l.title}. Unit ${ROMAN[i]}, ${u.label}: ${where}${l.mins ? `, about ${l.mins} minutes` : ''}.`;
-  /* the koi desk (desk/koi.js): which unit's window, the title, and the facts on one line */
+  /* the desk (desk/city.js): which unit's window, the title, and the facts on one line */
   const tag = { unit: i, t: l.title, m: `${ROMAN[i]} · ${u.label} · ${l.n} · ${third.toLowerCase()} · ${ACT[kind].toLowerCase()}${l.mins ? ` · ${l.mins} min` : ''}` };
   return { kind, id: l.id, lines, say, tag };
 }

@@ -1,7 +1,22 @@
 # Handoff — MIMEI
 
-**Updated:** 29 November (the rice round)
+**Updated:** 14 December (the new city)
 **Status:**
+- **The new city (14 Dec):** workspace 1 is a new city, one rendered picture
+  made in the koi-kit project (outside this repository) and approved by the
+  owner at 95% (`kit_city17_B3`). The koi city is out of the site: he said
+  "we're starting over". `src/desk/city.js` replaces `koi.js` with the same
+  interface; `tools/citydesk.py` brings the picture and the unit windows'
+  lights in (`assets/city/`, `src/data/city.js`); `assets/koi/`,
+  `tools/koidesk.py` and `src/desk/koi.js` are deleted; the walls of
+  workspaces 2 to 4 are made from the new picture (`tools/citywall.py`).
+  The twelve units are one column of windows on the dark tower right of the
+  centre; the lesson's name stands under that tower. See "The city desk" in
+  §6 and DESIGN.md §4. **Not built yet, and agreed with the owner:** the
+  sharks swim and the traffic flows; a smooth, minimal way into a lesson;
+  a final, larger render (the picture is 1920 × 1080 and is stretched on a
+  Retina screen). Wherever an older entry below says "the koi city", read
+  "the city".
 - **Workspaces 2, 3 and 4 are a riced tiling desktop over the koi city**
   (`styles/45-rice.css`, loaded after `44-mist.css`; DESIGN.md §5, first
   block). See-through square tiles with 14px gaps, a title strip on each, the
@@ -11,7 +26,7 @@
   workspace 4 became four tiles; the lesson page draws its number as cells,
   its facts, step rules and a map tile. The older entries below describe the
   layers underneath, which still load.
-- **The koi desk (30 Nov):** workspace 1 is now the koi city, live
+- **The koi desk (30 Nov; replaced on 14 Dec, see above):** workspace 1 is now the koi city, live
   (`src/desk/koi.js`, scene files in `assets/koi/scene/`, copied by
   `tools/koidesk.py` from `koi-city/web`). Each unit is a window on the near
   building at the right: finished units burn cold, the unit you are in is the
@@ -108,19 +123,20 @@ agreed on 5 Nov 2026, and `moodboard/v10-study/BUILD.md` has the lessons'
   - the scene and the wall: `src/ui/cab.js` (`paintCab()`: `data-scene` on
     `<html>` and `<body>`, the 未 mark, the soft city through
     `core/walls.js`). The walls are `assets/walls/city-{night,late}.webp`,
-    made by `tools/assets.py` (its `koi` picks) from `assets/koi/city-v10.webp`.
+    made by `tools/assets.py` (its `city` picks) from `assets/city/city.avif`.
   - the bar: `src/ui/bar.js` (workspaces `01`–`04`, this workspace's windows
     as words in `#bar-task`, the readouts). There is no rail.
   - settings has no scene control (Ice is gone); it has the `to revisit` row.
 - **The desk** (DESIGN.md §4):
-  - the picture: `src/desk/koi.js` + `assets/koi/scene/` (one WebGL canvas,
-    4.7 MB, loaded the first time the desk is seen), never under
-    1920 × 1080 drawn pixels. The same city at Night and Late; nothing lies over it.
+  - the picture: `src/desk/city.js` + `assets/city/` (one 2D canvas, one
+    picture of 580KB and 46KB of lights, loaded the first time the desk is
+    seen), drawn at the screen's own pixels. The same city at Night and
+    Late; nothing lies over it.
   - the lesson's button is a real `<button id="cr-sign">` over the bracket
     and the name: `←`/`→` go through every written lesson, `Enter` or a click
     opens it on workspace 2 with a short fade, `m` opens its manual.
   - the bracket and the name show only after the mouse moved or a key was
-    pressed (`ui.nk` in `desktop.js` → `world.wake` in `koi.js`).
+    pressed (`ui.nk` in `desktop.js` → `world.wake` in `city.js`).
   - the workspace switch (mouse, `Esc` pins it, `Tab`): the 未 mark and
     01–04. Nothing else: sound, motion, the goal and revisit are in Settings.
   - DOM, keys and the switch: `src/ui/desktop.js` + `styles/35-desk.css`. Tonight:
@@ -171,7 +187,7 @@ loop.
 | a predict question | a **probe** |
 | a folded solution | `solution.lua` |
 | progress | **checkpoints** reached (210 in the course); tonight's study time and the week |
-| the desktop | the **desk**: the koi city, each unit a lit window |
+| the desktop | the **desk**: a city at night, each unit a lit window on one tower |
 
 The whole course is real content in `content/*.md`, merged into
 `src/data/course.js` (52 written lessons in 12 units).
@@ -244,7 +260,7 @@ Current status:
 - The suite uses the **system Chrome** (`channel: 'chrome'`); browser
   binaries are not installed. A one-off script should launch
   `chromium.launch({ channel: 'chrome' })`.
-- Config: `playwright.config.js`, 1 worker (since 30 Nov: two live koi cities at full HD on one graphics card made a different test lose each run; one worker was also faster here, 11 min against 14), 1 retry, viewport 1600×1000,
+- Config: `playwright.config.js`, 1 worker (set on 30 Nov, when two live koi cities at full HD on one graphics card made a different test lose each run; not tried with more since the new city), 1 retry, viewport 1600×1000,
   autostarts a python http.server on 8928.
 - Visual shots: `?noboot&fx=0`, reduced motion, the bar clock fixed, the
   desk pinned with `?time=23:47`, the desk's rain and snow canvases masked.
@@ -280,7 +296,7 @@ src/core/
   wm.js                    tiling window manager (workspace 1 keeps no windows)
   effects.js, keys.js, journal.js, rice.js, walls.js, md.js, find.js
 src/desk/                  the desk's picture
-  koi.js                   the koi city, live: the unit windows, the bracket and the name
+  city.js                  the city: the picture, the unit windows, the bracket and the name
   scenes.js                Night or Late (by the hour)
   roads.js                 the road lines the traffic of workspaces 2 to 4 follows (ui/drift.js)
   ledfont.js pages.js      what the lesson's name says (pages.js measures with ledfont.js)
@@ -349,7 +365,7 @@ pixel size.
 
 From `DESIGN.md`:
 
-- **One look.** The desk is the koi city; the lessons (the
+- **One look.** The desk is the city; the lessons (the
   study) and the manual and settings (the cab) are panes
   of glass over the same city, out of focus. Night and Late, both dark,
   warm light only at the lamp. No theme picker, no wall picker, no accent
@@ -360,7 +376,7 @@ From `DESIGN.md`:
   learner's saved state. The ambience is mood and never pretends
   otherwise: it is made in the browser.
 - **Content is truth.** Never edit `content/*.md` to fit the design.
-- **The desk is the first screen**: the koi city, its unit windows and the corner clock;
+- **The desk is the first screen**: the city, its unit windows and the corner clock;
   the workspace switch and the lesson's name come with the mouse. Nothing lies over the picture: no bar, no windows, no panels, no halo, no bands. It
   fits without scrolling from 1280×800 to 1920×1080.
 - **A lesson is the study**: one at a time on one pane of glass under the
@@ -388,8 +404,8 @@ Read `DESIGN.md` for anything visual; this summary is not enough.
   count in `.qh-have` is kept in `paintOutline`); `#bar-win`, `.mod-word`
   and `.mod-key` in `index.html` + `src/ui/bar.js` (`paintWin`);
   `.set-meter` in `src/ui/settings.js` (`meter`).
-- **Walls.** `tools/assets.py` picks are flagged `koi=<recipe>` and made by
-  `tools/koiwall.py` from `assets/koi/city-v10.webp` (the koi city still).
+- **Walls.** `tools/assets.py` picks are flagged `city=<recipe>` and made by
+  `tools/citywall.py` from `assets/city/city.avif` (the desk's picture).
   Run `python3 tools/assets.py --force` after changing a recipe; each wall
   must stay under 64 KB (`tests/perf.spec.js`). `tools/mist.py` is no longer
   called by any pick.
@@ -526,44 +542,52 @@ What it looks like is in DESIGN.md §2–§3 and §5; why, in
   JPEG stays in `assets/`), the terminal's PETSCII mark, the old peek wording
   ("wallpaper only" is "the city only").
 
-### The koi desk (workspace 1)
+### The city desk (workspace 1)
 
 What it does is in DESIGN.md §4. How it hangs together:
 
-- **The scene is made elsewhere.** `koi-city/` holds the scene's source
-  (`web/app.js`), its notes (`STATE.md`) and its checks (`./verify.sh`).
-  `python3 tools/koidesk.py` copies the bundle and the V10 layers to
-  `assets/koi/scene/`; run it again after the scene changes. The site never
-  loads from `koi-city/`.
-- **Hosting.** `koi.js` sets `window.KOI_EMBED = { el, query }` and imports
-  the bundle; the scene then draws into `el`, takes no keys or pointer of its
-  own and hands back `KOI_EMBED.api` (`step`, `seek`, `resize`, `ptr`,
-  `win`). `koi.js` steps it from the desk clock, so a desk nobody is looking
-  at costs nothing.
-- **Same interface as the crane view.** `koi.js` exports `World` with what
-  `ui/desktop.js` used before (`start`, `setScene`, `setMotion`, `show`,
-  `blink`, `face`, `keepClear`, `act`, `blank`, `scene`, `missing`,
-  `report`), plus `units(done, here)` for the lamps. `show()` takes the page
-  from `desk/pages.js`, whose `tag` says which unit, the title and the facts.
-- **The windows** are `WINP` in `koi.js`: twelve rectangles in the near
-  plate's own pixels (`assets/koi/scene/near.webp`). The scene relights the
-  plate inside them, and `api.win.at(i)` says where each is on screen, so the
-  bracket, the name, the button and the focus ring follow the leaning view.
-  To check them: `cd koi-city/web && node desk_site_shot.mjs "" out.png 1920
-  1080 "" --mark` lights all twelve magenta.
-- **Fit.** `fit()` keeps the scene at least 16:10 wide and right-aligned;
-  `room()` wraps a long name (the desk has no bottom-left block any more, so `keepClear` is 0).
-  `node desk_meet.mjs` (same folder) measures the bracket and the name
-  against the switch, the clock and the screen edges at the six test sizes, with the view
-  leaning to each corner.
-- **Still** is one frame (`seek(33)`), drawn again only when a lamp, the name
-  or the size changes. **Calm** is half the speed and half the lean.
-- **Without WebGL** (or with a file missing) `start()` throws, the desk gets
-  `.no-world`: `assets/koi/city-v10.webp` as a picture and the plain button.
+- **The picture is made elsewhere.** The koi-kit project (a folder beside
+  this one on the owner's Mac, not in this repository; its notes are
+  `koi-kit/STATE.md`) builds the city in Blender and renders it on a cloud
+  machine. Three of its tools matter here: `units.py` renders the light of
+  each unit window alone, `unitcomps.sh` puts each one into the picture
+  (cold and warm), and this repository's `tools/citydesk.py` turns the
+  result into what the site loads:
+  `python3 tools/citydesk.py --kit ../koi-kit` writes `assets/city/city.avif`,
+  `city.webp`, `lights.webp` and `src/data/city.js`. The site never loads
+  from the kit.
+- **The lights.** `lights.webp` is one sheet of 24 cuts. Each is stored so
+  that `screen` over the picture gives back the city rendered with that
+  window lit. `citydesk.py --verify <picture> --state ccccccw` measures the
+  page's sum against a picture rendered with several windows lit
+  (`c` cold, `w` warm, `-` dark, one letter per unit).
+- **Same interface as the views before it.** `city.js` exports `World` with
+  what `ui/desktop.js` used of `koi.js` (`start`, `setScene`, `setMotion`,
+  `units`, `show`, `blink`, `face`, `keepClear`, `act`, `blank`, `scene`,
+  `missing`, `wake`, `report`). `report()` adds `lamps` (each unit's cold
+  and warm light, 0 to 1) and `drawn` (the canvas's pixels).
+- **The windows** are `CITY.units` in `src/data/city.js`: each unit's four
+  corners in the picture's pixels and where its two lights lie on the
+  sheet. Generated; do not edit.
+- **The name** stands under the tower: `NAME_Y` in `city.js` is its line in
+  the picture's pixels, `foot()` says where the fine line from the bracket
+  meets it, `room()` wraps a long name. The place was measured, not guessed
+  (DESIGN.md §4, "Why there"); if the picture changes, measure again.
+- **Fit.** `fit()` keeps the picture at least 16:10 wide and right-aligned.
+- **Paint.** The canvas is painted when a lamp or the size changes, not
+  every frame; a frame only places the bracket, the line, the name and the
+  button. Still changes a lamp at once.
+- **Without the picture** (a missing or broken file) `start()` throws, the
+  desk gets `.no-world`: the plain button, over `assets/city/city.webp` as
+  a background where the browser can load it.
 - **Opening** is `desk/leap.js` with motion forced to `still`: the plain
-  fade. The tip-and-fall of the crane desk is not used.
+  fade. The owner wants a smooth, minimal way in that fits the city; it is
+  not built.
+- **To look at it:** `tools/_out/shot.mjs` (not committed) takes the desk
+  at several sizes and states with a local server; the committed check is
+  `tests/desk.spec.js` ("the lamps" reads the canvas's own pixels).
 
-### The crane desk (workspace 1, replaced by the koi desk on 30 Nov)
+### The crane desk (workspace 1, replaced by the koi desk on 30 Nov, itself replaced on 14 Dec)
 
 The crane view's files were deleted on 30 Nov (`src/desk/world.js`,
 `stage.js`, `atmos.js`, `weather.js`, `life.js`, `led.js`, the plates in
@@ -741,18 +765,19 @@ When changing the desk:
 
 ## 11. Suggested next steps
 
-1. **Move the climb's specs to the study** (§9), then on the Mac run
-   `npx playwright test`, write and review the visual baselines (§3;
-   `ws2-lesson` is the study now; `ws3-man`, `ws4-settings` and
-   `launcher` are the cab), then commit.
-2. Live with the study for a few evenings: is the drawer ever in the way,
-   does the outline's lamp keep up, is the drift calm enough behind the
-   words?
-3. Live with the cab for a few evenings: is the city too faint or too busy
-   behind the panes, does Ice read in daylight, is the lamp edge enough to
-   find the window in front?
-4. Optional: a pipeline script for `assets/crane/` like `tools/assets.py`,
-   so a new picture is one command.
+Agreed with the owner on 14 December, in this order:
+
+1. **Motion on the desk:** the sharks swim and the traffic flows. He did not
+   pick a view that leans with the pointer. The picture then needs its
+   sharks as layers of their own (the kit's compositor keeps them apart).
+2. **The way into a lesson:** smooth and minimal, fitting the city
+   (`desk/leap.js` is still the plain fade).
+3. **A final render:** more samples, and larger than 1920 × 1080 so a Retina
+   screen is not stretched; then `tools/citydesk.py` again.
+4. Parked by the owner: windows on the other towers, the sky, and small
+   things in the picture (a dark station roof, no train, faint far towers).
+5. `assets/og/og.jpg` (the picture a shared link shows) is from a much
+   older version of the site.
 
 ---
 

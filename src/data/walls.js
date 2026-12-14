@@ -2,8 +2,8 @@
    One entry per wallpaper; lqip is a 24px WebP data-URI so the deck can
    paint something true before the real image arrives. */
 export const WALLS = [
-  { id: "city-night", label: "the koi city at night, out of focus", src: "assets/walls/city-night.webp", thumb: "assets/walls/city-night@320.webp", w: 1600, h: 900, avg: "#3c4a5e", lqip: "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAACQBACdASoYAA4APwlurk+rpiQiMAgBcCEJYgCdMoCGACPPnt/3pU++7uWw9gAA/uk9EY4Zyik09ySP4COWczNogQ/8qYDWL3yt9xLtdGfspQroM2rtzUyd4Nvhzm7C0uL+MmycWx7W5vpi+Dm3vBBZDLqYivxtAajtfo7oa5BUQgAA", px: false, anim: false, fit: "cover" },
-  { id: "city-late", label: "the koi city, late", src: "assets/walls/city-late.webp", thumb: "assets/walls/city-late@320.webp", w: 1600, h: 900, avg: "#28354a", lqip: "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAACQAwCdASoYAA4APwlur0+rpiQiMAgBcCEJQBOgBCnfcNKV36rQAP7sPDgId2LMRYRuNMKLsIbVejJUXdhOu40Rubl99fQSjNX/Wa5CDt0vVUCqi5ygTfIIiHljr98OjJDNQP2BAAA=", px: false, anim: false, fit: "cover" },
+  { id: "city-night", label: "the city at night, out of focus", src: "assets/walls/city-night.webp", thumb: "assets/walls/city-night@320.webp", w: 1600, h: 900, avg: "#3a3f46", lqip: "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAAAQBACdASoYAA4APwlur0+rpiQiMAgBcCEJZwC+SBjrm/EU89u/EE8sYAD+z2fH8fh3UrYmBij2FWJWo5Eu5grKQFpUIxB7s6mAG2RuVuDw7WurpEq3/gbHkTWUzMgpIkJDVgwPwf+O/w62g1XdAAAA", px: false, anim: false, fit: "cover" },
+  { id: "city-late", label: "the city, late", src: "assets/walls/city-late.webp", thumb: "assets/walls/city-late@320.webp", w: 1600, h: 900, avg: "#262d38", lqip: "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAACQAwCdASoYAA4APwlur0+rpiQiMAgBcCEJZUwAUI8VAOMg47AAAP7tH9GcDAzyV7EtINwo9ML1su8yDs8Jzj8ONhlMfvbyS/7RmoymXeQJ5wHRuBmDyQqF2ouWeAAA", px: false, anim: false, fit: "cover" },
 ];
 
 export const WALL_BY_ID = Object.fromEntries(WALLS.map(w => [w.id, w]));

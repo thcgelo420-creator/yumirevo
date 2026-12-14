@@ -26,7 +26,7 @@ that loop.
 | a folded solution | `cat solution.lua` |
 | progress | **checkpoints** reached (210 in the course), nothing else: no XP, no ranks; tonight's study time and the week |
 | finishing a unit | a chime in the journal: `[ OK ] unit-03 done` |
-| the desktop | the **desk**: the koi city, live, where each unit of the course is a lit window |
+| the desktop | the **desk**: a city at night, where each unit of the course is a lit window on one tower |
 
 Copy is **plain English** ("Begin", "Resume", "course index"). The Linux
 flavour lives in the chrome, the terminal, tooltips and the man pages. A
@@ -91,8 +91,8 @@ accent colour. The only warm light is the lamp (`#ffb46b`), and it marks
     fallbacks; nothing on screen depends on them.
 - **The wall.** The desk's city, out of focus and dimmed, in tonight's scene:
   `assets/walls/city-night.webp` and `city-late.webp`, made
-  by `tools/assets.py` from one frame of the koi city (`assets/koi/city-v10.webp`:
-  768px wide, blurred in the file, about 6KB each), under a veil so the panes
+  by `tools/assets.py` from the desk's picture (`assets/city/city.avif`:
+  1600px wide, blurred in the file, about 20KB each), under a veil so the panes
   stay readable. Only tonight's city loads. There is no wall picker and no
   theme picker. `window.ossuary.rice` remains a compatibility surface with
   one entry, `ossuary`; the old rice ids, including `komorebi`, return
@@ -106,9 +106,10 @@ accent colour. The only warm light is the lamp (`#ffb46b`), and it marks
   - Shell transitions run 110–280ms, ease-out.
   - The bar's glass is the cab's one live blur; it follows the effects level
     (none at 2 and below). The wall is blurred in the file, not by CSS.
-  - The desk moves as one picture (§4): rain, traffic, the swaying sign.
-    It holds when the tab is hidden or another workspace is up, and it is
-    still under reduced motion or fx 0.
+  - The desk's picture does not move yet (§4): a lamp fades when a unit is
+    finished and the bracket glides to another unit, and that is all. Its
+    sharks and its traffic are to come. The desk holds when the tab is hidden
+    or another workspace is up, and it is still under reduced motion or fx 0.
 
 ## 3. The shell
 
@@ -144,7 +145,7 @@ accent colour. The only warm light is the lamp (`#ffb46b`), and it marks
   width. The bar's words, the apps button (`#mod-apps`: the launcher's
   windows mode), the launcher (`Alt+Enter`) and the keys reach every window.
 - **Workspaces:**
-  1. *desk*: the koi city, §4. It holds no windows.
+  1. *desk*: the city, §4. It holds no windows.
   2. *lessons*: the study, one lesson at a time (§5); the goals/journal
      window floats over it.
   3. *manual*: the cheatsheet at full width; the terminal and the file
@@ -167,30 +168,35 @@ accent colour. The only warm light is the lamp (`#ffb46b`), and it marks
 
 ## 4. The desk (workspace 1)
 
-The first screen is the koi city, live: round screen towers in the rain, a
-big wet koi swimming between them, a shoal of small koi of light, a dancer
-and a willow thrown on the mist. The city is the course: each unit is one
-window on the near building at the right. It is the whole screen and
-**nothing lies over it**: no bar, no windows, no halo, no dark bands, no
-panels (the owner's order of 30 Nov: clean, the city is the focus). How the
-scene is made and checked is in `koi-city/STATE.md`.
+The first screen is a city at night, seen from a high roof: blue-grey towers
+in haze, a pink tower with a picture of two hands, amber streets, and two
+great sharks of light in the air. The city is the course: each unit is one
+window on the dark tower right of the centre, one above the other from the
+street. It is the whole screen and **nothing lies over it**: no bar, no
+windows, no halo, no dark bands, no panels (the owner's order of 30 Nov:
+clean, the city is the focus). The picture is made and checked in the
+koi-kit project, which is not in this repository (`koi-kit/STATE.md`); the
+koi city that was here before is gone (the owner, December: "we're starting
+over").
 
 ```
  at rest:                                                  23:47
 
-            (the koi city, live)
-                                                        ▫ ▫ ▫   X  XI  XII
-                                                        ▫ ▫ ▫   VII VIII IX
-                                                        ▫ ▫     V   VI
-                                                        ▪ ▫     III IV    ← the unit windows
-                                                        ▪ ▪     I   II      are always lit
+            (the city)                       ▫   XII
+                                             ▫   …
+                                             ▪   III       ← the unit windows: one column
+                                             ▪   II          on one tower, always lit
+                                             ▪   I
 
  with the mouse (or Esc, or Tab):
  未 MIMEI                                                  23:47
  01 desk 02 03 04
-                       Comparing values
-     III · DECISIONS · 3.1 · 4 CHECKPOINTS · BEGIN ─── ⌜▪⌟      ← the bracket and
-                                                                  the name: a real button
+                                            ⌜▪⌟            ← the bracket on the unit
+                                            /
+                               ────────────┴────────────
+                                    Comparing values       ← the name under the tower:
+                        III · DECISIONS · 3.1 · 4 CHECKPOINTS · BEGIN · 12 MIN
+                                                             a real button
 ```
 
 - **What is on the picture.** Three things, and no others:
@@ -206,43 +212,60 @@ scene is made and checked is in `koi-city/STATE.md`.
   Sound, motion, tonight's goal, the study week, `N to revisit` and the
   older-copy download are in Settings (workspace 4), not on the desk. There
   is no weather word, no date and no line for strangers on the desk.
-- **The picture** (`src/desk/koi.js`): the scene from `koi-city/web`, copied
-  to `assets/koi/scene/` by `tools/koidesk.py` (the bundle and the V10
-  layers, 4.7 MB, loaded the first time the desk is seen). It draws into the
-  desk and runs on the desk clock. The view leans with the pointer.
-  - **Full HD.** The desk asks the scene for `full` (`KOI_EMBED.full`): it is
-    never drawn with fewer than 1920 × 1080 pixels, or the screen's own
-    where it has fewer. A slow machine loses frames, not sharpness. (On its
-    own page the scene still sheds pixels to hold its frame rate.)
-  - The scene's own lens grade (a soft darkening towards the corners, part
-    of the approved V10 picture) is the only thing that shades it.
+- **The picture** (`src/desk/city.js`): one rendered picture, 1920 × 1080,
+  `assets/city/city.avif` (580KB; `city.webp` for a browser that cannot read
+  AVIF), loaded the first time the desk is seen. `tools/citydesk.py` brings
+  it in from the koi-kit project.
+  - It is drawn on one 2D canvas at the screen's own pixels (up to 3840
+    across), and drawn again only when a lamp or the size changes. On a
+    screen with more pixels than the picture (a Retina Mac) it is stretched;
+    a larger render would be sharper there.
+  - Nothing in it moves yet, and the view does not lean with the pointer.
+    The owner picked what is to move: the sharks swim and the traffic flows.
   - Night and Late show this one city; only the sound follows the hour.
   - Narrower than 16:10 the left of the city is cropped, so the windows keep
-    their place from the right edge.
-- **The windows** (`koi.js`, `WINP`): twelve, one per unit, climbing from
-  the street (2, 2, 2, 3, 3 to a floor). A finished unit's window burns
-  cold, the unit you are in is the one warm lamp (`#ffb46b`), the rest are
-  left as the city has them. They are always lit, with or without the
-  lesson's name. The scene lights them itself, so the light stays on the
-  wall when the view leans.
+    their place from the right edge. Wider than 16:9 its top and bottom are
+    cropped, and the name comes up as far as it must to stay whole.
+- **The windows** (`src/data/city.js`, written by `tools/citydesk.py`):
+  twelve, one per unit, one above the other on the dark tower in front of
+  CRYPTO SAFE: three panes of glass between the tower's fins, two storeys
+  high, one unit every 10.3 m. A finished unit's window burns cold, the unit
+  you are in is the one warm lamp, the rest are left dark as the city has
+  them. They are always lit, with or without the lesson's name.
+  - Each light is rendered with the city, so its glow in the haze and on the
+    fins is real. `assets/city/lights.webp` (46KB) holds all 24 (twelve cold,
+    twelve warm), and the page lays the ones it needs over the picture with
+    the `screen` blend. Against the city rendered with seven windows lit
+    this is within 18 of 255 (plain adding was up to 54 too bright where
+    two lights meet).
+  - A lamp fades in 0.7 s when a unit is finished (1.4 s at Calm, at once at
+    Still). The desk comes out of the dark with its lamps already lit.
 - **The lesson's button** (`pages.js` gives the words): a four-corner
-  bracket of light on the unit of the lesson shown, and beside it, on a fine
-  line, the lesson's title and its facts on one line: the unit, the number,
-  the checkpoints, `begin` / `resume` / `review` and the minutes. The first
-  time you come back after finishing a unit it says `Unit III complete`,
-  once (`state.unitsSeen`). The bracket and the name are one real
-  `<button id="cr-sign">`, with the same words as a sentence for screen
-  readers and a ring on keyboard focus; under the pointer or the keyboard
-  the bracket takes the lamp's colour. The button is always there for the
-  keyboard and a screen reader, also while its picture has faded.
+  bracket of light on the unit of the lesson shown. A fine line runs from it
+  down the edge of the windows to a line under the tower, and under that
+  line, centred, stand the lesson's title and its facts: the unit, the
+  number, the checkpoints, `begin` / `resume` / `review` and the minutes.
+  The higher the unit, the longer the line.
+  - **Why there.** Nothing may lie behind the words, so the place has to
+    carry them. The roofs at the tower's foot are the one calm, dark place
+    beside it: 4% of that area is too bright for white words at 4.5:1,
+    against 29% to 56% over the avenue left of the tower, where the name
+    was first tried and its small line could not be read.
+  - The first time you come back after finishing a unit it says
+    `Unit III complete`, once (`state.unitsSeen`).
+  - The bracket, the line and the name are one real `<button id="cr-sign">`,
+    with the same words as a sentence for screen readers and a ring on
+    keyboard focus; under the pointer or the keyboard the bracket and the
+    two lines take the lamp's colour. The button is always there for the
+    keyboard and a screen reader, also while its picture has faded.
   - `←`/`→` go through every written lesson, in course order, wrapping. The
-    name changes; the bracket hops only when the unit changes. A screen
+    name changes; the bracket glides only when the unit changes. A screen
     reader hears the new page.
   - `Enter` or a click opens the lesson with a short fade through black,
     then workspace 2 opens on the lesson. The real way into the city is
-    still to be designed with the owner.
+    still to be built (the owner: smooth and minimal, fitting the city).
   - `m` opens the manual for the lesson shown.
-  - A long title wraps.
+  - A long title wraps; the facts break only at their dots.
 - **Tonight** (`src/core/nights.js`): time counts while a lesson is open on
   workspace 2 and the page has been used in the last 15 minutes (reading,
   scrolling, ticking; a tab behind Roblox Studio keeps counting until then).
@@ -251,8 +274,9 @@ scene is made and checked is in `koi-city/STATE.md`.
   tabs open only the one used last counts. The seconds are progress: export
   and import carry them. The desk does not show them; the lesson's bar does.
 - **Motion** is the effects setting seen from the desk: Full is fx 2–3, Calm
-  is fx 1 (half the speed and half the lean), Still is fx 0 (one frame). It
-  is set in Settings. Reduced motion is always Still.
+  is fx 1, Still is fx 0. It is set in Settings. Reduced motion is always
+  Still. Until the picture moves it only decides how a lamp changes (a fade,
+  a slower fade, at once) and whether the bracket glides or jumps.
 - **Sound** (`src/core/ambience.js`, `sound.js`): the city at night and soft
   clicks, made in the browser (no audio files). It starts on for everyone
   since MIMEI; the browser still waits for the first click or key. It plays
@@ -268,9 +292,10 @@ scene is made and checked is in `koi-city/STATE.md`.
   `?fx=0..3` pins the motion.
 - **Lifecycle.** The desk draws only on workspace 1 with the tab shown; on
   every other workspace, and in a hidden tab, it holds. If the city cannot
-  load (no WebGL, a missing file), the desk says so in the journal and shows
-  one frame of it as a picture (`assets/koi/city-v10.webp`) behind a plain
-  text button (`.no-world`); the switch still works.
+  load (a missing or broken picture), the desk says so in the journal and
+  shows a plain text button (`.no-world`), over the picture as a plain
+  background where the browser can still load it (`assets/city/city.webp`);
+  the switch still works.
 - **Fit.** Nothing meets or clips at 1280×800, 1366×768, 1440×900,
   1600×1000, 1920×1080 or 900×700. Phones and tablets are not a target;
   small screens keep working. `tests/desk.spec.js` asserts it.
@@ -287,8 +312,8 @@ scene is made and checked is in `koi-city/STATE.md`.
 >   title strip, and all gaps are 14px. Tiles reach the screen edges; nothing is
 >   centred as a group. The tile in focus has a tower-pink strip, a 2px pink
 >   border and a glow; the others have a thin sage line.
-> - **Wall.** The koi city out of focus, one wall per scene
->   (`tools/koiwall.py` through `tools/assets.py`; plate `assets/koi/city-v10.webp`;
+> - **Wall.** The desk's city out of focus, one wall per scene
+>   (`tools/citywall.py` through `tools/assets.py`; plate `assets/city/city.avif`;
 >   the slugs are `city-night` and `city-late`; the snow-day wall `city-ice`
 >   was deleted with Ice on 30 Nov).
 > - **One face.** M PLUS 1 Code (`assets/fonts/mplus-1-code.woff2`, weights
@@ -447,7 +472,7 @@ scene is made and checked is in `koi-city/STATE.md`.
   violations.
 - `prefers-reduced-motion` forces effects level 0: no rain, parallax, typing
   or window transitions.
-  - The desk is Still: the koi city is one frame, the bracket and the name
+  - The desk is Still: a lamp changes at once, and the bracket and the name
     change in place.
   - Opening a lesson from the desk is a short fade at every motion setting.
 - Opening announces "Opening 1.0 …" in the live region as it starts. Its
@@ -487,15 +512,16 @@ always wins.
 - First load: shell CSS + JS + self-hosted fonts and tonight's soft city
   (about 6KB of WebP and its LQIP data-URI, both generated by
   `tools/assets.py`). Fonts never call a third party.
-- The desk (`src/desk/`, about 80KB of JS) is a dynamic import, and it loads
-  only the scene on screen: about 1MB of WebP for Night (the city plate is
-  850KB of that), less for Late. The start-up's dark
+- The desk's picture (`src/desk/city.js`, 17KB of JS) is a dynamic import,
+  and it loads two files: the picture (580KB) and the lights (46KB);
+  `tools/citydesk.py` refuses a picture over 700KB or lights over 150KB.
+  The start-up's dark
   covers that first load and never waits more than 2.5 s. A link to a lesson
   loads none of it until the desk is shown.
 - The desk draws only while it is on screen: another workspace or a hidden
-  tab holds every loop. The koi city is one WebGL canvas; if the machine
-  cannot hold about 30 frames a second it draws fewer pixels instead of
-  stuttering, and Still draws one frame.
+  tab holds every loop. The city is one 2D canvas, painted again only when
+  a lamp or the size changes; a frame otherwise only places the bracket and
+  the name.
 - Effects sit behind `data-fx` and a **watchdog**: if frame time stays over
   26ms, the machine drops a level and says so in the journal. Levels:
   `3` everything · `2` no blur/parallax · `1` no scanline/grain/glitch/rain ·
@@ -528,14 +554,15 @@ index.html            shell markup only; every window is built by js
 styles/*.css          fonts → tokens → chrome → content → effects
 assets/fonts/         self-hosted WOFF2 faces + OFL licences
 assets/walls/         city-night / city-late .webp + @320 thumbs: the desk's
-                      koi city, out of focus (made by tools/assets.py + tools/koiwall.py from assets/koi/)
-assets/koi/           the desk: scene/ (the live koi city: bundle + V10 layers, copied by
-                      tools/koidesk.py from koi-city/web) and city-v10.webp (one frame:
-                      the fallback, and the source of the soft cities)
+                      city, out of focus (made by tools/assets.py + tools/citywall.py from assets/city/)
+assets/city/          the desk: city.avif and city.webp (the picture; also the fallback and the
+                      source of the soft cities) and lights.webp (every unit window's light,
+                      cold and warm), written by tools/citydesk.py from the koi-kit project
 assets/crane/         the 未 mark (mark-snow.webp) and the 256px icon; the old crane desk's
                       pictures were deleted on 30 Nov (they are in git history)
 src/data/course.js    GROUPS LESSONS GOALS TASKS PREDICTS (+ /*@@*/ markers)
-src/data/walls.js     generated by tools/assets.py (the three soft cities)
+src/data/walls.js     generated by tools/assets.py (the two soft cities)
+src/data/city.js      generated by tools/citydesk.py (the picture, each unit's window and its lights)
 src/core/*.js         state, rice (one look), walls, md, wm, keys, effects,
                       sound + ambience (the city at night), nights (tonight's
                       study time), journal, find
@@ -546,10 +573,10 @@ src/ui/*.js           bar, cab (the scene and the wall on 3–4), window (kit + 
                       session (the lesson itself: body, place, scripts, ticks),
                       margins (the weather around the glass) and drift (the
                       city's traffic behind the glass on 2–4)
-src/desk/*.js         the desk: koi (the live city, the unit windows, the bracket and
+src/desk/*.js         the desk: city (the picture, the unit windows, the bracket and
                       the name), pages (the words), scenes, leap (the fade), clock;
-                      world, stage, atmos, weather, life, roads, led + ledfont are the
-                      old crane desk (kept, not loaded)
+                      roads and ledfont are left from the old crane desk (roads is read by
+                      ui/drift.js, which the look keeps hidden; ledfont is not loaded)
 src/main.js           boot the machine + the `window.ossuary` test surface
 content/*.md          the course, untouched by design work
 tools/                content/asset pipelines, lint, probe, browser check,
@@ -557,7 +584,7 @@ tools/                content/asset pipelines, lint, probe, browser check,
 tests/                Playwright: shell, desk, wm, course, lesson, man,
                       wallpaper (look + wall + settings), goals, a11y, perf, visual
 moodboard/v7-crane/   the old crane desk's brief and build plan (BRIEF.md, BUILD.md)
-koi-city/             where the koi city is made and checked (STATE.md, verify.sh)
+koi-city/             the koi city that was the desk until December: no longer loaded by the site
 moodboard/v8-climb/   the climb's decisions (retired in v10), mast photos, prototype CSS
 moodboard/v9-cab/     the cab's decisions (BUILD.md) and its stills
 moodboard/v10-study/  the study's decisions (BUILD.md) and its stills
@@ -604,6 +631,7 @@ npx playwright test tests/visual.spec.js --update-snapshots   # after a look cha
 python3 tools/lint_lessons.py            # content markers + structure
 python3 tools/extract_cases.py           # predicts → cases.json
 python3 tools/merge_parts.py             # regenerate src/data/course.js
+python3 tools/citydesk.py --kit ../koi-kit   # bring the desk's picture and lights in from the koi-kit project
 python3 tools/assets.py                  # rebuild the wall + LQIP + thumb
 python3 tools/lint_css.py                # token integrity + one-look contrast
 python3 tools/browsercheck.py --fires    # keyboard + click smoke over every action
@@ -683,7 +711,7 @@ python3 tools/shots.py                   # each workspace + contact sheet
 2. One look, one contract. Do not add a theme picker, a wall picker, a rice
    stylesheet or an accent colour. One voice (§2): Inter and IBM Plex Mono,
    white and city blue at Night and Late, warm light only at
-   the lamp. The desk is the koi city (§4), the lessons are the study
+   the lamp. The desk is the city (§4), the lessons are the study
    (§5), and the manual and settings are the cab (§3).
 3. No fake data. If the course, the clock or the learner has not produced a
    number, the UI does not show one.
@@ -693,7 +721,7 @@ python3 tools/shots.py                   # each workspace + contact sheet
    `tools/merge_parts.py`: the `const` names and `/*@@*/` markers stay.
 6. Every visual change lands with a test or a probe number. A look change also
    lands with fresh baselines — after reading the new pixels, never before.
-7. The first screen is the desk: the koi city, its unit windows, the corner
+7. The first screen is the desk: the city, its unit windows, the corner
    clock and a menu that comes with the mouse, with no bar and no windows on it. It fits
    without scrolling from 1280×800 to 1920×1080. Do not add panels, a second
    dashboard or duplicate counts; the desk names one lesson at a time.

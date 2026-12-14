@@ -1,9 +1,9 @@
 /* ════════════════════════════════════════════════════════════════════════════
    MIMEI · UI/DESKTOP
-   Workspace 1 is the desk: the koi city, live, and nothing over it. The
-   city is the course: each unit is a window on the near building at the
-   right. A finished unit's window burns cold, the unit you are in is the
-   one warm lamp; those are always lit.
+   Workspace 1 is the desk: the city at night, and nothing over it. The
+   city is the course: each unit is a window on the dark tower right of the
+   centre, climbing floor by floor. A finished unit's window burns cold, the
+   unit you are in is the one warm lamp; those are always lit.
 
    On the picture there is only:
      · the clock, top right, always;
@@ -17,7 +17,7 @@
        out, and keyboard focus keeps it up.
 
    Sound, motion and tonight's goal are in Settings (workspace 4). The scene
-   (desk/koi.js) loads the first time the desk is seen, and the desk clock
+   (desk/city.js) loads the first time the desk is seen, and the desk clock
    holds whenever it is not on screen. Every fade here runs on that clock,
    so a film of the desk (?manual) is frame-exact.
    ════════════════════════════════════════════════════════════════════════════ */
@@ -140,7 +140,7 @@ function setPage(page, kind = 'auto', { say = false } = {}) {
   shown = page;
   if (!page) return;
   els.say.textContent = page.say;
-  if (world && !leaping) world.show(page, kind);              // the bracket hops to the lesson's unit and the name changes (desk/koi.js)
+  if (world && !leaping) world.show(page, kind);              // the bracket hops to the lesson's unit and the name changes (desk/city.js)
   if (say) announce(page.say);
 }
 
@@ -213,7 +213,7 @@ const uScale = () => clamp(innerHeight / 1080, .8, 1.2);
 
 function ensureWorld() {
   if (worldP) return worldP;
-  worldP = import('../desk/koi.js').then(async ({ World }) => {
+  worldP = import('../desk/city.js').then(async ({ World }) => {
     /* the button and its ring lie over the bracket and the name, wherever the view puts them */
     const w = new World(q('.cr-world'), { motion: motionNow(), onEvent: e => sound.event(e), sign: els.sign, ring: els.ring });
     await w.start(sceneNow());
@@ -387,7 +387,7 @@ function paintAll() {
   if (entered) refreshSign();
 }
 
-/** The city's windows: one per unit. Finished units burn cold, the one you are in is the warm lamp (desk/koi.js). */
+/** The city's windows: one per unit. Finished units burn cold, the one you are in is the warm lamp (desk/city.js). */
 function paintUnits() {
   if (!world) return;
   const l = hereStop();

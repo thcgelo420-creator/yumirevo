@@ -1,7 +1,7 @@
-"""The koi city behind workspaces 2, 3 and 4: the desk's own city, out of focus, one wall per scene.
+"""The city behind workspaces 2, 3 and 4: the desk's own city, out of focus, one wall per scene.
 
-Called by tools/assets.py for picks flagged `koi=<recipe>`. The plate is the koi city still
-(assets/koi/city-v10.webp). The windows in front are see-through and blur it further, so the wall
+Called by tools/assets.py for picks flagged `city=<recipe>`. The plate is the desk's picture
+(assets/city/city.avif). The windows in front are see-through and blur it further, so the wall
 itself is only softly out of focus. Night keeps the city's own colours, a little dimmed; Late is
 darker and colder; Ice is a snow day: the city as slate shapes in white fog, with soft flakes.
 Deterministic: same plate, same wall.
@@ -11,7 +11,7 @@ from __future__ import annotations
 import numpy as np
 from PIL import Image, ImageFilter
 
-KOI_W = 1600   # with the per-recipe quality below, a wall stays inside the 64 KB budget (tests/perf.spec.js)
+CITY_W = 1600   # with the per-recipe quality below, a wall stays inside the 64 KB budget (tests/perf.spec.js)
 
 RECIPES = {
     "night": dict(q=46),
@@ -27,9 +27,9 @@ def _sat(a: np.ndarray, k: float) -> np.ndarray:
     return l[..., None] + (a - l[..., None]) * k
 
 
-def koiwall(raw: Image.Image, recipe: str) -> Image.Image:
+def citywall(raw: Image.Image, recipe: str) -> Image.Image:
     img = raw.convert("RGB")
-    img = img.resize((KOI_W, round(img.height * KOI_W / img.width)), Image.Resampling.LANCZOS)
+    img = img.resize((CITY_W, round(img.height * CITY_W / img.width)), Image.Resampling.LANCZOS)
     a = np.asarray(img.filter(ImageFilter.GaussianBlur(5))).astype(np.float32) / 255
     h, w = a.shape[:2]
     if recipe == "night":
@@ -53,5 +53,5 @@ def koiwall(raw: Image.Image, recipe: str) -> Image.Image:
             flakes[y0:y1, x0:x1] += np.exp(-((yy - fy) ** 2 + (xx - fx) ** 2) / (2 * r * r)) * rng.uniform(.08, .2)
         out = out + (1 - out) * np.clip(flakes, 0, .5)[..., None]
     else:
-        raise ValueError(f"unknown koi wall recipe {recipe!r}")
+        raise ValueError(f"unknown city wall recipe {recipe!r}")
     return Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
