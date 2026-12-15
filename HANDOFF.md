@@ -1,6 +1,6 @@
 # Handoff — MIMEI
 
-**Updated:** 14 December (the new city)
+**Updated:** 15 December (the city moves)
 **Status:**
 - **The new city (14 Dec):** workspace 1 is a new city, one rendered picture
   made in the koi-kit project (outside this repository) and approved by the
@@ -12,11 +12,17 @@
   workspaces 2 to 4 are made from the new picture (`tools/citywall.py`).
   The twelve units are one column of windows on the dark tower right of the
   centre; the lesson's name stands under that tower. See "The city desk" in
-  §6 and DESIGN.md §4. **Not built yet, and agreed with the owner:** the
-  sharks swim and the traffic flows; a smooth, minimal way into a lesson;
-  a final, larger render (the picture is 1920 × 1080 and is stretched on a
-  Retina screen). Wherever an older entry below says "the koi city", read
-  "the city".
+  §6 and DESIGN.md §4. **Not built yet, and agreed with the owner:** a
+  smooth, minimal way into a lesson; a final, larger render (the picture is
+  1920 × 1080 and is stretched on a Retina screen). Wherever an older entry
+  below says "the koi city", read "the city".
+- **The city moves (15 Dec, not yet rated by the owner):** both sharks of
+  light swim round the city in slow circles (one round in 80 s), passing
+  behind the towers, with their light travelling over the roofs and
+  streets, and the traffic flows. He had turned down a first version in
+  which the sharks only swam where they were. Everything that moves was
+  rendered in the kit and comes as two looping films laid over the city
+  without sharks and cars. See "What moves" in §6.
 - **Workspaces 2, 3 and 4 are a riced tiling desktop over the koi city**
   (`styles/45-rice.css`, loaded after `44-mist.css`; DESIGN.md §5, first
   block). See-through square tiles with 14px gaps, a title strip on each, the
@@ -267,6 +273,12 @@ Current status:
 - Under heavy CPU load a few timing tests (the LCP budget, the longest
   blocking task at a cold start, the cold-link keys) can miss, even on the
   retry; they pass alone. Do not chase them unless they fail alone.
+- On an idle machine the opposite happens: a test can read the page before
+  it has settled. Two did, every time, on 15 Dec, and now wait for what
+  they measure: axe on the launcher ran inside its 160 ms fade-in (dark
+  words on half-faded pink), and the terminal's place at phone width was
+  read before the stacked machine had brought the window into view (it
+  does that on the next frame, `wm.js`). Neither had to do with the city.
 
 ### Screenshots
 
@@ -554,8 +566,72 @@ What it does is in DESIGN.md §4. How it hangs together:
   (cold and warm), and this repository's `tools/citydesk.py` turns the
   result into what the site loads:
   `python3 tools/citydesk.py --kit ../koi-kit` writes `assets/city/city.avif`,
-  `city.webp`, `lights.webp` and `src/data/city.js`. The site never loads
-  from the kit.
+  `city.webp`, `lights.webp`, `stage.avif`, `traffic.mp4`, `sharks.mp4`
+  and `src/data/city.js`. The site never loads from the kit.
+- **What moves.** The sharks circling the city and the traffic are made in
+  the kit and come to the site as two films. The kit's tools, in order:
+  - `orbit.py` renders each shark alone on its circle, every frame of one
+    round (1920 frames, 80 s), hidden where the city is nearer. The near
+    shark's circle has a radius of 300 m and goes wide round the centre;
+    the far one's has 200 m and goes round the pink tower. Each circle
+    passes through the shark's place in the still, so a round begins and
+    ends as the picture.
+  - A cloud render of the city with the sharks' light at 36 places round
+    the two circles gives that light on the roofs and streets; `motion.py`
+    blends the two nearest places for each frame.
+  - `traffic.py` and `lanes.py` render the vehicles alone, flowing along
+    the kit's own lanes: one period of 640 frames (27 s), after which the
+    traffic is as it began.
+  - The stage is a cloud render of its own: the city without vehicles,
+    sharks and their light. (Taking them out of the still afterwards left
+    dirt on the walls.) `stagepage.py` packs it as `stage.avif`.
+  - `motion.py` puts each frame together in scene light on the stage, with
+    the stage's air and a glare of its own, and sends it through the
+    picture's colour treatment. It writes each frame as two layers, `dim`
+    and `add`: the stage times `dim`, with `add` laid over it as light, is
+    that frame. The traffic's `add` is simply added (`lighter`), which is
+    exact on the stage. The sharks' is laid with `screen`, because their
+    film lies over the traffic's (see the limits below). `film_cloud.sh`
+    runs it on the cloud with eight workers (both films take about 14
+    minutes) and joins the pieces.
+  - `citydesk.py` copies the stage and the films, holds what the page will
+    show against eight moments rendered whole and prints how far off it
+    is, and finds a block of the picture that no film touches, which the
+    tests hold against the still.
+  - `city.js`: `roll()` fetches the stage and both films once the picture
+    is up (not under Still, not with the data saver), each film whole, so
+    it loops from memory. `paint()` copies the stage, kept at the screen's
+    pixels, and lays each film's two layers over it (`multiply`, then the
+    blend `src/data/city.js` names for that film), the traffic's first.
+    The films stand while the desk is away. Measured in Chrome on the M1
+    with the city moving: 60 frames a second at 2880 × 1800.
+  - Two films, because the traffic repeats three times in one round of
+    the sharks: as one film it was several times as large. Both are H.264
+    (High profile, 1920 × 2176, 24 frames a second): `traffic.mp4` is
+    5.4MB (packed with finer colour than x264's default, so its red
+    lights stay red: `chroma=` in `motion.py`), `sharks.mp4` 6.0MB.
+  - Two things found by looking at the first films, both mended in
+    `motion.py`. Read them before changing the traffic.
+    - A vehicle's light shone through the towers in front of it (about
+      3,500 pixels of a frame, as loose sparks on dark walls). Cause: the
+      vehicles' render gives each pixel the distance of its first sample
+      alone, and where that sample missed the vehicle the distance says
+      nothing. Those pixels now take the vehicle's place from `lanes.py`.
+      It also halved the traffic's film, from 10.7MB.
+    - The gate of the pink tower was far darker than in the approved
+      picture. The still's vehicles are lamps too, and the avenue's head
+      lights lit that front; the stage has no vehicles. That light is put
+      back into the stage as it stands in the still (`vlight=d7,d9`: the
+      render with the vehicles less the same render without them, on that
+      tower alone). It does not move with the traffic.
+  - Known limits: the two films know nothing of each other, so where a
+    shark's light falls on the traffic the page is a little off the city
+    rendered whole (at the round's first moment 7 of 255 on average
+    there; with the sharks' light plainly added it was 13, and the avenue
+    under the near shark came out blue-white). A film holds colour at half
+    the sharpness, so the traffic's red lights, a pixel or two wide, are
+    about a seventh less red than rendered. The near shark is off the
+    picture for 16 s of its round.
 - **The lights.** `lights.webp` is one sheet of 24 cuts. Each is stored so
   that `screen` over the picture gives back the city rendered with that
   window lit. `citydesk.py --verify <picture> --state ccccccw` measures the
@@ -676,8 +752,9 @@ and below 620px the bar's words fold away (the apps button stays).
 
 ## 9. Testing state
 
-- `desk.spec.js` (19) is the desk: a fresh save, the city loading on sight
-  and holding off the desk, flips, Enter and click with the leap, reduced
+- `desk.spec.js` (23) is the desk: a fresh save, the city loading on sight
+  and holding off the desk, the lamps, the moving city (the films, the
+  picture under Still, a film missing), flips, Enter and click with the leap, reduced
   motion, the menu, Night/Ice, `?time=`, motion = effects, COMPLETE once, the
   move to MIMEI, tonight's time, the plain-button fallback, the six sizes,
   and the shell's own classes kept off the desk.
@@ -767,9 +844,9 @@ When changing the desk:
 
 Agreed with the owner on 14 December, in this order:
 
-1. **Motion on the desk:** the sharks swim and the traffic flows. He did not
-   pick a view that leans with the pointer. The picture then needs its
-   sharks as layers of their own (the kit's compositor keeps them apart).
+1. **Motion on the desk:** built (the sharks circle the city, the traffic
+   flows), waiting for his rating. He did not pick a view that leans with
+   the pointer.
 2. **The way into a lesson:** smooth and minimal, fitting the city
    (`desk/leap.js` is still the plain fade).
 3. **A final render:** more samples, and larger than 1920 × 1080 so a Retina

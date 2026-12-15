@@ -21,4 +21,11 @@ export const CITY = {
     {"quad": [[1521.5, 462.0], [1569.2, 460.3], [1563.2, 482.2], [1515.9, 484.0]], "cold": [384, 403, 175, 169, 1450, 381], "warm": [0, 0, 208, 197, 1435, 367]},
     {"quad": [[1530.9, 424.4], [1579.4, 422.9], [1573.2, 445.6], [1525.2, 447.2]], "cold": [0, 585, 174, 166, 1461, 349], "warm": [216, 0, 206, 197, 1443, 333]},
   ],
+  /* What moves: the traffic, and the sharks swimming round the city with their light on the roofs and streets. stage: the city without them.
+     films: laid over the stage in this order, each a loop of its own length, `fps` frames a second (type: what the browser is asked before
+     they are fetched). A frame is two pictures, one above the other: `dim` (what lies under it is multiplied by it) and, `gap` rows further
+     down, `add` (laid over that as light, with the blend the film names: `lighter` adds it, `screen` adds less the brighter it is there
+     already, which is what a shark's light does on the traffic). The first frame of both is the picture.
+     quiet: a block of the picture no film ever touches, [x, y, width, height]: the tests hold it against the still. */
+  motion: { stage: 'assets/city/stage.avif', films: [{ src: 'assets/city/traffic.mp4', add: 'lighter' }, { src: 'assets/city/sharks.mp4', add: 'screen' }], type: 'video/mp4; codecs="avc1.640032"', fps: 24, gap: 16, quiet: [1772, 12, 120, 120] },
 };

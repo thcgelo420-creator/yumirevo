@@ -16,15 +16,33 @@
        words can be read with nothing behind them (the roofs at its foot).
        The higher the unit, the longer the line. The real button (#cr-sign)
        and its focus ring lie over the bracket, the line and the name
-     · motion: 'full', 'calm' or 'still'. Nothing in the picture moves yet;
-       the setting decides whether a lamp fades or switches and whether the
-       bracket glides or jumps
+     · the city moves. The two sharks of light swim round it in slow circles
+       (the far one round the pink tower and behind it, the near one out over
+       the avenue, off the picture and back), their light travels over the
+       roofs and streets under them, and the traffic flows. All of it was
+       rendered with the city (its air, its glow, the towers that stand
+       before a shark) and comes as two films that play round and round: the
+       traffic's (a short loop) and, over it, the sharks' (a long one). A
+       film is not shown: each of its frames is two layers, one that the city
+       without sharks and cars (the stage) is multiplied by and one that is
+       laid over that as light (the traffic's is added; the sharks' with the
+       screen blend: where a shark's light falls on the traffic it adds less
+       the brighter it is there already, as it does in the rendered picture).
+       So whatever stands still is the picture
+       itself, as sharp as it was rendered, and only what moves went through
+       a film. The stage and the films are fetched after the picture is up,
+       and the moving city comes up over it. Where they cannot be had the
+       picture stays: it is the films' first frame
+     · motion: 'full', 'calm' or 'still'. Full: the city moves. Calm: it
+       moves slower. Still: the picture as it was rendered, nothing more
+       fetched, a lamp switches where it would fade and the bracket jumps
+       where it would glide
      · Night and Late show this one city
 
    It keeps the interface ui/desktop.js used of the views before it.
    ════════════════════════════════════════════════════════════════════════════ */
 
-import { clamp, clock, onFrame } from './clock.js';
+import { clamp, clock, clockRunning, onFrame } from './clock.js';
 import { CITY } from '../data/city.js';
 
 const MIN_ASPECT = 1.6;                 // the picture's box is never narrower than 16:10: on a narrower desk its left is cropped
@@ -32,6 +50,8 @@ const MAX_W = 3840;                     // the most pixels across the page draws
 const HOP = .38, FADE = .7;             // seconds: the bracket's glide to another unit, a lamp's fade
 const NAME_Y = 886;                     // the line the name stands under (picture px): just under the tower's foot, over the dark roofs
 const NAME_W = 640;                     // the widest the name may be (px at 1080 high); a longer one wraps
+const FILM_IN = 1.4;                    // seconds: the moving city comes up over the still picture
+const CALM = 1.4;                       // 'calm': whatever moves takes this much longer
 const UNITS = CITY.units.length;
 const SIGNS = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
 
@@ -55,6 +75,7 @@ export class World {
     this.lead = this.marks.querySelector('.city-lead'); this.tag = this.marks.querySelector('.city-tag');
     this.sign = sign; this.ring = ring; this.onEvent = onEvent;
     this.pic = null; this.lights = null; this.scene = null; this.missing = []; this.motion = motion;
+    this.film = null; this.asked = false; this.rest = null; this.bare = null; this.cut = false;
     this.w = 0; this.h = 0; this.s = 1; this.ox = 0; this.oy = 0;
     this.act = 0; this.wasAct = -1; this.wake = 1; this.frames = 0; this.dirty = true;
     this.page = null; this.next = null; this.unit = 0; this.from = 0; this.hopT = -9; this.k = 0; this.blank = true;
@@ -81,7 +102,7 @@ export class World {
     const r = Math.min(devicePixelRatio || 1, MAX_W / w), cw = Math.round(w * r), ch = Math.round(H * r);
     if (this.canvas.width !== cw || this.canvas.height !== ch) { this.canvas.width = cw; this.canvas.height = ch; }
     if (this.pic) this.room();
-    this.dirty = true; this.last = ''; this.lastBr = '';
+    this.dirty = true; this.cut = false; this.last = ''; this.lastBr = '';
   }
 
   /** Load the picture and draw it. Throws when this machine cannot show it (the desk then shows the plain button). */
@@ -96,7 +117,35 @@ export class World {
     this.fit();
     if (this.told) this.light(true);
     if (this.w) { this.paint(); this.place(clock.t); }      // not while the desk is away: fit() does both when it is shown
+    this.roll();                                            // not waited for: the desk is up with the picture
     return this;
+  }
+
+  /* ── what moves ─────────────────────────────────────────────────────────── */
+  /** Fetch the stage and the films (data/city.js `motion`), once, and only where something may move. A film is fetched whole before it
+      plays, so it runs from memory, round and round, without asking the server again. */
+  async roll() {
+    const m = CITY.motion, net = navigator.connection;
+    if (this.asked || !m || !this.pic || this.motion === 'still' || clock.manual || (net && net.saveData)) return;
+    this.asked = true;
+    try {
+      if (!document.createElement('video').canPlayType(m.type)) throw new Error('this browser does not play the films');
+      const [stage, ...blobs] = await Promise.all([load(m.stage), ...m.films.map(({ src }) => fetch(src).then(r => { if (!r.ok) throw new Error(`${src}: ${r.status}`); return r.blob(); }))]);
+      const f = { vs: [], stage, a: 0, fresh: true };
+      const vs = blobs.map(b => {
+        const v = document.createElement('video');
+        v.muted = true; v.loop = true; v.playsInline = true;
+        v.playbackRate = this.motion === 'calm' ? 1 / CALM : 1;
+        v.src = URL.createObjectURL(b);
+        v.ontimeupdate = () => { if (!clockRunning()) v.pause(); };      // off the desk the clock stands (ui/desktop.js), and so do the films
+        const seen = () => { f.fresh = true; v.requestVideoFrameCallback(seen); };
+        if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(seen);
+        return v;
+      });
+      await Promise.all(vs.map(v => v.play()));             // refused (a browser saving power) or not readable: the picture stays
+      f.vs = vs; this.film = f;
+      if (this.motion === 'still') vs.forEach(v => v.pause());
+    } catch (e) { this.missing.push('films'); console.warn('desk: the city stays still', e); }
   }
 
   /** Night and Late are one city: the scene is only remembered (the sound follows it). */
@@ -105,7 +154,12 @@ export class World {
     return Promise.resolve();
   }
 
-  setMotion(m) { this.motion = m; this.dirty = true; }
+  setMotion(m) {
+    this.motion = m; this.dirty = true;
+    const f = this.film;
+    if (f) for (const v of f.vs) v.playbackRate = m === 'calm' ? 1 / CALM : 1;
+    if (m !== 'still') this.roll(); else if (f) { f.a = 0; f.vs.forEach(v => v.pause()); this.cut = false; }      // still: the picture again, as it was rendered
+  }
 
   /* ── the windows ────────────────────────────────────────────────────────── */
   /** `done`: the indexes of the finished units; `here`: the unit you are in (-1: none). */
@@ -188,16 +242,48 @@ export class World {
       if (this.cold[i] !== c) { this.cold[i] = c > this.cold[i] ? Math.min(c, this.cold[i] + step) : Math.max(c, this.cold[i] - step); this.dirty = true; }
     }
     if (still) this.k = 1; else if (!this.blank) this.k = clamp(this.k + dt / .6);
+    const f = this.film;
+    if (f && !still) {
+      for (const v of f.vs) if (v.paused) v.play().catch(() => {});
+      /* drawn again when a film shows a new frame (24 a second), and with every frame of the page while it comes up */
+      if (f.fresh || f.a < 1 || !f.vs[0].requestVideoFrameCallback) this.dirty = true;
+      f.a = Math.min(1, f.a + dt / FILM_IN); f.fresh = false;
+    }
     if (this.dirty) this.paint();
     this.place(t);
   }
 
-  /** The picture, then each lit window's light over it. Drawn again only when a lamp or the size changed. */
+  /** The picture, and over it each lit window's light. Once the films run, the picture is the stage under each film's two layers, multiplied
+      by `dim` and then lit by `add`, laid with the blend the film names (the traffic's, then the sharks': a shark hangs before the cars
+      under it), and comes up over the still one. */
   paint() {
-    const c = this.ctx, r = this.canvas.width / this.w, s = this.s * r, ox = this.ox * r, oy = this.oy * r;
-    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+    const c = this.ctx, r = this.canvas.width / this.w, s = this.s * r, at = [this.ox * r, this.oy * r, CITY.w * s, CITY.h * s];
+    const f = this.film && this.film.a > 0 ? this.film : null;
+    c.save();
     c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
-    c.drawImage(this.pic, ox, oy, CITY.w * s, CITY.h * s);
+    if (!f) c.drawImage(this.pic, ...at);
+    else {
+      /* the still picture and the stage at the screen's own pixels, kept once per size: a frame only copies the stage and lays the film's
+         two layers over it (the page's finest scaling is slow on anything drawn with every frame) */
+      if (!this.cut) {
+        [this.rest, this.bare] = [this.pic, f.stage].map(pic => {
+          const cv = document.createElement('canvas'), x = cv.getContext('2d', { alpha: false });
+          cv.width = this.canvas.width; cv.height = this.canvas.height;
+          x.imageSmoothingQuality = 'high'; x.drawImage(pic, ...at);
+          return cv;
+        });
+        this.cut = true;
+      }
+      if (f.a < 1) c.drawImage(this.rest, 0, 0); else this.rest = null;
+      c.globalAlpha = f.a; c.drawImage(this.bare, 0, 0);
+      c.imageSmoothingQuality = 'medium';
+      f.vs.forEach((v, i) => {
+        c.globalCompositeOperation = 'multiply'; c.drawImage(v, 0, 0, CITY.w, CITY.h, ...at);
+        c.globalCompositeOperation = CITY.motion.films[i].add; c.drawImage(v, 0, CITY.h + CITY.motion.gap, CITY.w, CITY.h, ...at);
+      });
+      c.globalCompositeOperation = 'source-over';
+      c.imageSmoothingQuality = 'high';
+    }
     if (this.lights) {
       c.globalCompositeOperation = 'screen';
       CITY.units.forEach((u, i) => {
@@ -205,11 +291,11 @@ export class World {
           if (a < .004) continue;
           const [sx, sy, sw, sh, dx, dy] = cut;
           c.globalAlpha = a;
-          c.drawImage(this.lights, sx, sy, sw, sh, ox + dx * s, oy + dy * s, sw * s, sh * s);
+          c.drawImage(this.lights, sx, sy, sw, sh, at[0] + dx * s, at[1] + dy * s, sw * s, sh * s);
         }
       });
-      c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
     }
+    c.restore();
     this.dirty = false;
   }
 
@@ -262,6 +348,7 @@ export class World {
       face: this.pic ? this.face() : null, br: this.brBox.slice(), tag: this.tagBox.slice(), wake: this.wake, x0: this.x0, t: null,
       lamps: { cold: Array.from(this.cold, v => +v.toFixed(2)), warm: Array.from(this.warm, v => +v.toFixed(2)) },
       drawn: [this.canvas.width, this.canvas.height],
+      film: this.film ? { up: +this.film.a.toFixed(2), at: this.film.vs.map(v => +v.currentTime.toFixed(2)), on: this.film.vs.every(v => !v.paused) } : null,
     };
   }
 }

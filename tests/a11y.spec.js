@@ -94,6 +94,7 @@ test.describe('axe', () => {
     expect(await axe(page)).toEqual([]);
     await key(page, 'Alt+Enter');
     await expect(page.locator('#launcher')).toBeVisible();
+    await page.waitForTimeout(500);                     // the launcher fades in (160 ms): measure it at rest
     expect(await axe(page)).toEqual([]);
   });
 

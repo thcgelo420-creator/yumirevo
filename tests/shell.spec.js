@@ -293,6 +293,7 @@ test.describe('the shell', () => {
     await page.locator('#mod-apps').click();
     await page.locator('#row-win-tty').click();
     await expect(page.locator('#tty-form')).toBeVisible();
+    await expect(page.locator('#tty-form')).toBeInViewport({ ratio: 1 });      // a stacked machine brings the opened window into view on the next frame (wm.js)
     const fit = await page.evaluate(() => {
       const form = document.querySelector('#tty-form').getBoundingClientRect();
       const win = document.querySelector('#win-tty').getBoundingClientRect();

@@ -159,6 +159,96 @@ test.describe('the desk', () => {
     expect(errors).toEqual([]);
   });
 
+  /* what the picture holds in two places: where the near shark's tail is when the loop begins (it swims on from there), and a piece of
+     the sky that no shark, no light of theirs and no car ever comes near (tools/citydesk.py says which: `quiet`).
+     Read from a copy: Chrome draws a canvas that has been read a few times on the processor from then on, and scales a picture a touch
+     differently there (a dozen values in these places), so reading the desk's own canvas would change what it shows next */
+  const places = page => page.evaluate(async () => {
+    const { CITY } = await import('/src/data/city.js');
+    const c = document.querySelector('#desk .city-host canvas'), box = c.getBoundingClientRect(), k = c.width / box.width;
+    const s = Math.max(box.width / CITY.w, box.height / CITY.h), ox = (box.width - CITY.w * s) / 2, oy = (box.height - CITY.h * s) / 2;
+    const copy = new OffscreenCanvas(c.width, c.height).getContext('2d', { willReadFrequently: true });
+    copy.drawImage(c, 0, 0);
+    const px = (x, y, w, h) => Array.from(copy.getImageData(Math.round((ox + x * s) * k), Math.round((oy + y * s) * k), Math.round(w * s * k), Math.round(h * s * k)).data);
+    return { tail: px(880, 440, 90, 120), city: px(...CITY.motion.quiet) };
+  });
+  const differ = (a, b) => a.reduce((n, v, i) => n + (Math.abs(v - b[i]) > 6 ? 1 : 0), 0);
+  const film = async page => (await desk(page)).world.film;
+  const moving = page => expect.poll(async () => { const f = await film(page); return !!f && f.up === 1 && f.on; }, { timeout: 30000 }).toBe(true);
+  const fetched = page => page.evaluate(() => performance.getEntriesByType('resource').filter(r => /assets\/city\//.test(r.name)).map(r => ({ file: r.name.split('/').pop(), asked: r.startTime, came: r.responseEnd })));
+  const MOVES = /^(stage|traffic|sharks)\./;
+
+  test('the city moves: the films come after the picture, the sharks swim on, what nothing passes stays as it was, and off the desk it all holds', async ({ page, errors }) => {
+    await boot(page, { query: '?noboot&fx=3' });
+    await up(page);
+    const still = await places(page);                                                 // the picture, before anything moves
+    await moving(page);
+    const a = await places(page);
+    await sleep(1500);
+    const b = await places(page);
+    expect(differ(a.tail, b.tail), 'the near shark has swum on').toBeGreaterThan(200);
+    expect(differ(a.city, b.city), 'where nothing passes, nothing changes').toBe(0);
+    /* the picture and the stage are two files, packed apart: a few values in ten thousand sit a little apart (10 of 49,284 when this was written) */
+    expect(differ(still.city, b.city), 'and it is the picture that came first').toBeLessThan(still.city.length / 1000);
+    const w = (await desk(page)).world;
+    expect(w.missing).toEqual([]);
+    const files = await fetched(page), pic = files.find(f => /^city\./.test(f.file)), moves = files.filter(f => MOVES.test(f.file));
+    expect(moves.map(f => f.file).sort()).toEqual(['sharks.mp4', 'stage.avif', 'traffic.mp4']);
+    for (const f of moves) expect(f.asked, `${f.file} is asked for once the picture has come`).toBeGreaterThanOrEqual(pic.came);
+    /* off the desk the films hold their place, and go on from it */
+    await key(page, 'Alt+Digit2');
+    await expect.poll(async () => (await desk(page)).held).toBe(true);
+    await expect.poll(async () => (await film(page)).on, { message: 'the films stand while the desk is away' }).toBe(false);
+    const at = (await film(page)).at;
+    await sleep(600);
+    expect((await film(page)).at, 'nothing moves while the desk is away').toEqual(at);
+    await key(page, 'Alt+Digit1');
+    await expect.poll(async () => (await film(page)).at.every((t, i) => t > at[i]), { message: 'and go on from there' }).toBe(true);
+    expect((await fetched(page)).filter(f => MOVES.test(f.file)).length, 'nothing is fetched a second time').toBe(3);
+    expect(errors).toEqual([]);
+  });
+
+  test('standing still, the city is the picture as rendered and nothing more is fetched; set to Still while it moves, it is the picture again', async ({ page, errors }) => {
+    await boot(page, { query: '?noboot&fx=0' });
+    await up(page);
+    await sleep(700);
+    expect(await film(page), 'no films').toBe(null);
+    expect((await fetched(page)).filter(f => MOVES.test(f.file)), 'neither the stage nor a film is fetched').toEqual([]);
+    const rest = await places(page);
+    await boot(page, { query: '?noboot&fx=3' });
+    await up(page);
+    await moving(page);
+    await sleep(1500);
+    expect(differ((await places(page)).tail, rest.tail), 'the shark has left its place in the picture').toBeGreaterThan(200);
+    await key(page, 'Alt+Digit4');
+    await page.locator('#set-fx-static').click();
+    await key(page, 'Alt+Digit1');
+    await expect.poll(async () => (await desk(page)).world.motion).toBe('still');
+    await expect.poll(async () => differ((await places(page)).tail, rest.tail), { message: 'the picture as it was rendered' }).toBe(0);
+    expect(await film(page)).toMatchObject({ up: 0, on: false });
+    /* and back: the moving city comes up again over the picture */
+    await key(page, 'Alt+Digit4');
+    await page.locator('#set-fx-full').click();
+    await key(page, 'Alt+Digit1');
+    await moving(page);
+    expect(errors).toEqual([]);
+  });
+
+  test('where a film cannot be had the city stays the picture, and the desk goes on', async ({ page, errors }) => {
+    await page.route(/\/assets\/city\/sharks\.mp4$/, r => r.fulfill({ status: 404, body: '' }));
+    await boot(page, { query: '?noboot&fx=3' });
+    await up(page);
+    const rest = await places(page);
+    await expect.poll(async () => (await desk(page)).world.missing, { timeout: 15000 }).toEqual(['films']);
+    expect(await film(page)).toBe(null);
+    await sleep(400);
+    expect(differ((await places(page)).tail, rest.tail), 'the picture stays').toBe(0);
+    await expect(page.locator('#cr-sign')).toBeVisible();
+    await key(page, 'ArrowRight');                                                    // the lesson's button still works
+    await expect.poll(async () => (await shown(page)).id).not.toBe((await written(page))[0].id);
+    expect(errors.filter(e => !/sharks\.mp4|404/.test(e)), 'nothing else went wrong').toEqual([]);
+  });
+
   test('← and → flip the sign through every lesson, wrap at the ends, and say so', async ({ page, errors }) => {
     await boot(page);
     await up(page);
