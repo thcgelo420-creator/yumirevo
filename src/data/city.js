@@ -27,5 +27,5 @@ export const CITY = {
      down, `add` (laid over that as light, with the blend the film names: `lighter` adds it, `screen` adds less the brighter it is there
      already, which is what a shark's light does on the traffic). The first frame of both is the picture.
      quiet: a block of the picture no film ever touches, [x, y, width, height]: the tests hold it against the still. */
-  motion: { stage: 'assets/city/stage.avif', films: [{ src: 'assets/city/traffic.mp4', add: 'lighter' }, { src: 'assets/city/sharks.mp4', add: 'screen' }], type: 'video/mp4; codecs="avc1.640032"', fps: 24, gap: 16, quiet: [1772, 12, 120, 120] },
+  motion: { stage: 'assets/city/stage.avif', films: [{ src: 'assets/city/traffic.mp4', add: 'lighter' }, { src: 'assets/city/sharks.mp4', add: 'screen' }], type: 'video/mp4; codecs="avc1.640032"', fps: 30, gap: 16, quiet: [1772, 12, 120, 120] },
 };

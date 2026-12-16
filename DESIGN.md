@@ -219,13 +219,13 @@ over").
   it in from the koi-kit project.
   - It is drawn on one 2D canvas at the screen's own pixels (up to 3840
     across). Standing still it is drawn again only when a lamp or the size
-    changes; moving, once for each new frame of a film (24 a second). On a
+    changes; moving, when either film has a new frame (30 per second each). On a
     screen with more pixels than the picture (a Retina Mac) it is stretched;
     a larger render would be sharper there.
-  - **The city moves.** The two sharks swim round the city in slow circles,
+  - **The city moves.** The two sharks swim round the city in slow ovals,
     one round in 80 s. The far one circles the pink tower and passes behind
-    it. The near one swims a wide circle out over the avenue; for 16 s of
-    its round it is off the picture at the lower left. Both pass behind the
+    it. The near one turns over the avenue. Both stay in the picture for
+    the whole round on a 16:10 desk. Both pass behind the
     towers that stand nearer, and their light travels over the roofs and
     streets under them. The traffic flows; it repeats every 27 s.
     - All of it was rendered in the kit with the city: its air, its glow,
@@ -236,8 +236,8 @@ over").
       over it as light. So what stands still is the stage itself, as sharp
       as it was rendered, and only what moves went through a film.
     - What the page loads, after the picture is up and only when the motion
-      is not Still: `stage.avif` (550KB), `traffic.mp4` (5.4MB) and
-      `sharks.mp4` (6.0MB). The films begin where the picture is, and the
+      is not Still: `stage.avif` (550KB), `traffic.mp4` (2.6MB) and
+      `sharks.mp4` (8.8MB). The films begin where the picture is, and the
       moving city comes up over it in 1.4 s.
     - Where a film cannot be had or played the picture stays; so it does
       under Still and with the browser's data saver on.
@@ -538,7 +538,7 @@ always wins.
   and it loads two files: the picture (580KB) and the lights (46KB);
   `tools/citydesk.py` refuses a picture over 700KB or lights over 150KB.
   What moves comes after the picture is up and never holds it back: the
-  stage (550KB) and the two films (5.4MB and 6.0MB), not at all under
+  stage (550KB) and the two films (2.6MB and 8.8MB), not at all under
   Still, reduced motion or the browser's data saver.
   The start-up's dark
   covers that first load and never waits more than 2.5 s. A link to a lesson
@@ -546,7 +546,7 @@ always wins.
 - The desk draws only while it is on screen: another workspace or a hidden
   tab holds every loop, and the films stand. The city is one 2D canvas.
   Standing still it is painted again only when a lamp or the size changes;
-  moving, once for each new frame of a film (24 a second), which holds 60
+  moving, when either film has a new frame (30 per second each), which holds 60
   frames a second in Chrome on an M1 at 2880 × 1800. A frame otherwise
   only places the bracket and the name.
 - Effects sit behind `data-fx` and a **watchdog**: if frame time stays over

@@ -16,8 +16,10 @@
   smooth, minimal way into a lesson; a final, larger render (the picture is
   1920 × 1080 and is stretched on a Retina screen). Wherever an older entry
   below says "the koi city", read "the city".
-- **The city moves (15 Dec, not yet rated by the owner):** both sharks of
-  light swim round the city in slow circles (one round in 80 s), passing
+- **The city moves (15 Dec):** the owner watched the page and all three
+  review films. He said "Yes fixed" about all four faults and on 16 Dec
+  chose this version for the site. Both sharks of
+  light swim round the city in slow ovals (one round in 80 s), passing
   behind the towers, with their light travelling over the roofs and
   streets, and the traffic flows. He had turned down a first version in
   which the sharks only swam where they were. Everything that moves was
@@ -565,23 +567,24 @@ What it does is in DESIGN.md §4. How it hangs together:
   each unit window alone, `unitcomps.sh` puts each one into the picture
   (cold and warm), and this repository's `tools/citydesk.py` turns the
   result into what the site loads:
-  `python3 tools/citydesk.py --kit ../koi-kit` writes `assets/city/city.avif`,
+  `python3 tools/citydesk.py --kit ../koi-kit --motion out/motion18` writes `assets/city/city.avif`,
   `city.webp`, `lights.webp`, `stage.avif`, `traffic.mp4`, `sharks.mp4`
   and `src/data/city.js`. The site never loads from the kit.
 - **What moves.** The sharks circling the city and the traffic are made in
   the kit and come to the site as two films. The kit's tools, in order:
-  - `orbit.py` renders each shark alone on its circle, every frame of one
-    round (1920 frames, 80 s), hidden where the city is nearer. The near
-    shark's circle has a radius of 300 m and goes wide round the centre;
-    the far one's has 200 m and goes round the pink tower. Each circle
-    passes through the shark's place in the still, so a round begins and
-    ends as the picture.
+  - `orbit18_cloud.sh` runs `orbit.py course=18` for both sharks, every frame
+    of one round (2400 frames, 80 s), hidden where the city is nearer.
+    Their paths in `holo.py` begin at the still's positions and headings.
+    `flight18.py` guides fins and tails clear of the surrounding buildings.
+    See `koi-kit/ASTRA_NOTES.md` for the clearance and visibility checks.
   - A cloud render of the city with the sharks' light at 36 places round
-    the two circles gives that light on the roofs and streets; `motion.py`
+    the two ovals gives that light on the roofs and streets; `motion.py`
     blends the two nearest places for each frame.
   - `traffic.py` and `lanes.py` render the vehicles alone, flowing along
-    the kit's own lanes: one period of 640 frames (27 s), after which the
-    traffic is as it began.
+    the kit's own lanes. From 640 source frames `motion.py` reconstructs
+    800 frames for one period (26⅔ s). `softlights.py` places the head
+    and tail lights at the exact time of each exposure rather than using
+    the original render's flickering, undersampled points.
   - The stage is a cloud render of its own: the city without vehicles,
     sharks and their light. (Taking them out of the still afterwards left
     dirt on the walls.) `stagepage.py` packs it as `stage.avif`.
@@ -591,11 +594,11 @@ What it does is in DESIGN.md §4. How it hangs together:
     and `add`: the stage times `dim`, with `add` laid over it as light, is
     that frame. The traffic's `add` is simply added (`lighter`), which is
     exact on the stage. The sharks' is laid with `screen`, because their
-    film lies over the traffic's (see the limits below). `film_cloud.sh`
-    runs it on the cloud with eight workers (both films take about 14
-    minutes) and joins the pieces.
+    film lies over the traffic's (see the limits below). `film18_cloud.sh`
+    runs it on the cloud and joins the pieces. `polish18.py` softens the
+    tiny light changes at the sharks' 80-frame joins and the loop boundary.
   - `citydesk.py` copies the stage and the films, holds what the page will
-    show against eight moments rendered whole and prints how far off it
+    show against ten moments rendered whole and prints how far off it
     is, and finds a block of the picture that no film touches, which the
     tests hold against the still.
   - `city.js`: `roll()` fetches the stage and both films once the picture
@@ -607,9 +610,9 @@ What it does is in DESIGN.md §4. How it hangs together:
     with the city moving: 60 frames a second at 2880 × 1800.
   - Two films, because the traffic repeats three times in one round of
     the sharks: as one film it was several times as large. Both are H.264
-    (High profile, 1920 × 2176, 24 frames a second): `traffic.mp4` is
-    5.4MB (packed with finer colour than x264's default, so its red
-    lights stay red: `chroma=` in `motion.py`), `sharks.mp4` 6.0MB.
+    (High profile, 1920 × 2176, 30 frames a second): `traffic.mp4` is
+    2.6MB (packed with finer colour than x264's default, so its red
+    lights stay red: `chroma=` in `motion.py`), `sharks.mp4` 8.8MB.
   - Two things found by looking at the first films, both mended in
     `motion.py`. Read them before changing the traffic.
     - A vehicle's light shone through the towers in front of it (about
@@ -624,14 +627,12 @@ What it does is in DESIGN.md §4. How it hangs together:
       back into the stage as it stands in the still (`vlight=d7,d9`: the
       render with the vehicles less the same render without them, on that
       tower alone). It does not move with the traffic.
-  - Known limits: the two films know nothing of each other, so where a
-    shark's light falls on the traffic the page is a little off the city
-    rendered whole (at the round's first moment 7 of 255 on average
-    there; with the sharks' light plainly added it was 13, and the avenue
-    under the near shark came out blue-white). A film holds colour at half
-    the sharpness, so the traffic's red lights, a pixel or two wide, are
-    about a seventh less red than rendered. The near shark is off the
-    picture for 16 s of its round.
+  - Known limits: the two films know nothing of each other, so the page
+    only approximates how a shark lights passing cars. Against the ten
+    whole renders the mean worst-channel difference across the picture
+    was 2.92–3.23 of 255. Both sharks stay in the picture throughout on a
+    16:10 screen; the desk crops the picture at other aspect ratios and
+    extreme portrait or ultrawide crops can lose a shark.
 - **The lights.** `lights.webp` is one sheet of 24 cuts. Each is stored so
   that `screen` over the picture gives back the city rendered with that
   window lit. `citydesk.py --verify <picture> --state ccccccw` measures the
@@ -845,7 +846,7 @@ When changing the desk:
 Agreed with the owner on 14 December, in this order:
 
 1. **Motion on the desk:** built (the sharks circle the city, the traffic
-   flows), waiting for his rating. He did not pick a view that leans with
+   flows). He chose it on 16 Dec. He did not pick a view that leans with
    the pointer.
 2. **The way into a lesson:** smooth and minimal, fitting the city
    (`desk/leap.js` is still the plain fade).

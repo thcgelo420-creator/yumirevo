@@ -16,9 +16,9 @@
        words can be read with nothing behind them (the roofs at its foot).
        The higher the unit, the longer the line. The real button (#cr-sign)
        and its focus ring lie over the bracket, the line and the name
-     · the city moves. The two sharks of light swim round it in slow circles
+     · the city moves. The two sharks of light swim round it in slow ovals
        (the far one round the pink tower and behind it, the near one out over
-       the avenue, off the picture and back), their light travels over the
+       the avenue and back inside the picture), their light travels over the
        roofs and streets under them, and the traffic flows. All of it was
        rendered with the city (its air, its glow, the towers that stand
        before a shark) and comes as two films that play round and round: the
@@ -245,7 +245,7 @@ export class World {
     const f = this.film;
     if (f && !still) {
       for (const v of f.vs) if (v.paused) v.play().catch(() => {});
-      /* drawn again when a film shows a new frame (24 a second), and with every frame of the page while it comes up */
+      /* drawn again when either film shows a new frame, and with every frame of the page while it comes up */
       if (f.fresh || f.a < 1 || !f.vs[0].requestVideoFrameCallback) this.dirty = true;
       f.a = Math.min(1, f.a + dt / FILM_IN); f.fresh = false;
     }

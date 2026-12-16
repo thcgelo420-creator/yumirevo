@@ -34,7 +34,7 @@ Run it again after the city changes:
 --units     where the windows lie, in the kit (koi-kit/units.py)      (passes/um_units.json)
 --motion    the folder with what moves, in the kit (koi-kit/motion.py makes it): still.png (the first moment:
             it becomes the picture), stage.avif, traffic.mp4, sharks.mp4, motion.json and some moments as
-            they were rendered (check_NNNN.png), which the films are held against     (out/motion17)
+            they were rendered (check_NNNN.png), which the films are held against     (out/motion18)
 --verify    a picture of the city with several units lit, rendered whole, and --state its units
             (c = cold, w = warm, - = dark, one letter per unit): says how far the page's sum is from it
             (with a film the stored picture has other traffic than --base, so only the first line counts)
@@ -154,7 +154,7 @@ def main() -> int:
     ap.add_argument("--comps", default="out/units17")
     ap.add_argument("--units", default="passes/um_units.json")
     ap.add_argument("--quality", type=int, default=90, help="of the AVIF picture")
-    ap.add_argument("--motion", default="out/motion17")
+    ap.add_argument("--motion", default="out/motion18")
     ap.add_argument("--verify")
     ap.add_argument("--state", default="")
     a = ap.parse_args()
