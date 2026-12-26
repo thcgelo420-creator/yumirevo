@@ -4,7 +4,7 @@
    and settings on panes of glass in front of you, and the desk's city behind
    them, out of focus, in tonight's scene.
 
-   The scene lives on <html> and <body> (data-scene: night, late or ice), so
+   The scene lives on <html> and <body> (data-scene: night or late; the light scene Ice went on 30 Nov), so
    the cab's colours follow the desk and the study: Night and Late are dark,
    Ice is light. The wall is the soft city for that scene (assets/walls/city-*.webp,
    made by tools/assets.py), painted through core/walls.js with its LQIP.
@@ -32,8 +32,8 @@ export function paintCab({ force = false } = {}) {
   shown = s;
   document.documentElement.dataset.scene = s;
   document.body.dataset.scene = s;
-  /* the 未 mark in the bar and in the terminal: snow on the dark glass, slate on the light */
-  const src = `assets/crane/mark-${s === 'ice' ? 'slate' : 'snow'}.webp`;
+  /* the 未 mark in the bar and in the terminal: snow on the dark glass */
+  const src = 'assets/crane/mark-snow.webp';
   document.querySelectorAll('#brand .ob-mark, .tty-mark').forEach(m => { if (!m.src.endsWith(src)) m.src = src; });
   paintWall(cabWall(s), { force });
   return s;

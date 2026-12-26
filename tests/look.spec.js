@@ -58,6 +58,16 @@ for (const [w, h] of SIZES) {
     for (const [id, ws] of WINS) {
       await page.evaluate(id => window.ossuary.wm.open(id), id);
       await expect(page.locator('body')).toHaveAttribute('data-ws', String(ws));
+      if (id === 'settings') {
+        /* tiled, the settings window shows no title bar of its own: each of its tiles has a strip, and those are the titles (45-rice.css) */
+        const strips = page.locator('#settings-body .pane h3');
+        await expect(strips.first()).toBeVisible();
+        for (const t of await strips.evaluateAll(hs => hs.map(n => ({ fs: parseFloat(getComputedStyle(n).fontSize), cut: n.scrollWidth - n.clientWidth, txt: n.textContent.trim() })))) {
+          expect.soft(t.fs, `settings tile ${t.txt} title size`).toBeGreaterThanOrEqual(11);
+          expect.soft(t.cut <= 1, `settings tile ${t.txt} title is cut`).toBe(true);
+        }
+        continue;
+      }
       const nm = page.locator(`#win-${id} .win-t .nm`);
       await expect(nm).toBeVisible();
       const t = await nm.evaluate(n => ({ fs: parseFloat(getComputedStyle(n).fontSize), cut: n.scrollWidth - n.clientWidth, said: (n.closest('[title]') || {}).title || '', txt: n.textContent.trim() }));

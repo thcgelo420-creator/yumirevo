@@ -34,10 +34,11 @@ import {
 } from './session.js';
 import { onCourseOverlay, paintCourseInto, unfoldUnit } from './course.js';
 import { deskNow, motionNow, reducedOS, sceneNow } from './desktop.js';
-import { lendBarMiddle, repaintBarMiddle } from './bar.js';
 import { Margins } from './margins.js';
 
 const p2 = n => String(n).padStart(2, '0');
+/* a step's directory name in the outline's tree: the same rule session.js uses for its prompts */
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const booting = () => document.body.classList.contains('booting');
 const still = () => motionNow() === 'still' || reducedOS();
@@ -70,8 +71,10 @@ function skeleton() {
         <nav class="rd-outline" aria-label="Steps and checkpoints">
           <div class="ro-list">
             <i class="ro-lamp" aria-hidden="true"></i>
+            <div class="ro-cmd" aria-hidden="true"><span class="d">$</span> tree</div>
             <button type="button" class="ro-title" data-step="0" tabindex="-1"><span class="n"></span><span class="t"></span></button>
             <ol class="ro-steps"></ol>
+            <p class="ro-sum" aria-hidden="true"></p>
           </div>
           <div class="ro-foot">
             <div class="ro-tonight" role="img"><span class="k"></span><b></b><span class="bar"><i></i></span></div>
@@ -83,9 +86,12 @@ function skeleton() {
           </div>
         </nav>
         <div class="st-scroll" id="st-scroll" tabindex="0" role="document" aria-label="Lesson"><div class="doc"></div></div>
+        <div class="rd-map" aria-hidden="true"><div class="s">map</div><div class="b"><pre></pre><i></i></div></div>
       </div>
+      <footer class="rd-session" aria-hidden="true"></footer>
     </div>
     <aside class="rd-bench st-bench glass" id="rd-bench" aria-label="Scripts" inert>
+      <div class="wb-strip" aria-hidden="true">scripts</div>
       <header class="wb-head">
         <span class="wb-step"></span><span class="wb-src" hidden></span>
         <button type="button" class="wb-x" title="Put the scripts away (S or Esc)"><span class="sr-only">Put the scripts away</span><span aria-hidden="true">esc</span></button>
@@ -156,13 +162,37 @@ function wireFold({ root: b, task, out, tabs, code }) {
   sum.onclick = () => { open = !open; fit(); };
 }
 
-/** Out or away. The pane glides aside as the drawer slides in (both on transforms, so nothing reflows on the way). */
+/* The lesson tile is narrower while the drawer is out, so its text wraps again and everything below moves. The block
+   at the reading line (a third of the way down) is found before the change and put back where it was after it. */
+function placeNow() {
+  const sc = els.scroll;
+  if (!sc || !els.doc || sc.scrollTop < 2) return null;
+  const top = sc.getBoundingClientRect().top, y = top + sc.clientHeight * .34;
+  let at = null;
+  for (const b of els.doc.querySelectorAll('.quest-head, .step > *')) {
+    const r = b.getBoundingClientRect();
+    if (!r.height) continue;
+    if (r.top > y) break;
+    at = b;
+  }
+  return at ? { el: at, dy: at.getBoundingClientRect().top - top } : null;
+}
+function keepPlace(at) {
+  if (!at || !at.el.isConnected) return;
+  const sc = els.scroll;
+  sc.scrollTop += at.el.getBoundingClientRect().top - sc.getBoundingClientRect().top - at.dy;
+}
+
+/** Out or away. The drawer slides in beside the page; the page keeps its place (placeNow, keepPlace). */
 function setDrawer(on, { save: keep = true, focus = false } = {}) {
   on = !!on;
   const was = drawer;
   drawer = on;
   if (keep && state.scripts !== on) { state.scripts = on; save(); }
+  const at = was !== on ? placeNow() : null;
   root.classList.toggle('bench-out', on);
+  keepPlace(at);
+  fitMap();
   els.bench.inert = !on;
   els.sbtn.setAttribute('aria-expanded', String(on));
   els.sbtn.classList.toggle('on', on);
@@ -175,45 +205,70 @@ function setDrawer(on, { save: keep = true, focus = false } = {}) {
   holeLater();
 }
 
-/* ── the layout: the pane in the middle, the drawer beside it (or over it, on a narrow screen) ── */
+/* ── the layout: the pane spans the screen, the city behind its glass; the scripts drawer takes the right
+   side when it is out (the pane gives it room), or comes over the page on a narrow screen ── */
 function layout() {
   if (!root) return;
   const sw = root.clientWidth, sh = root.clientHeight;
   if (!sw || !sh) return;
   const g = sw < 900 ? 10 : 14;
   const bw = Math.round(clamp(sw * .28, 360, 440));
-  let mode = 'side', pw = Math.min(1040, sw - 3 * g - bw);
-  if (pw < 760) { mode = 'over'; pw = Math.min(1040, sw - 2 * g); }
-  pw = Math.round(pw);
-  const px = Math.round((sw - pw) / 2);
-  const group = pw + g + bw;
-  const pxOpen = mode === 'side' ? Math.round(Math.max(g, (sw - group) / 2)) : px;
-  const bx = mode === 'side' ? pxOpen + pw + g : sw - g - Math.min(bw, sw - 2 * g);
+  const pw = sw - 2 * g;
+  const mode = pw - g - bw < 760 ? 'over' : 'side';
+  const pwOpen = mode === 'side' ? pw - g - bw : pw;
+  const px = g, pxOpen = g;
+  const bx = mode === 'side' ? g + pwOpen + g : sw - g - Math.min(bw, sw - 2 * g);
   const outline = pw >= 720;
-  Object.assign(geo, { sw, sh, g, pw, bw: Math.min(bw, sw - 2 * g), px, pxOpen, bx, mode, outline });
+  Object.assign(geo, { sw, sh, g, pw, pwOpen, bw: Math.min(bw, sw - 2 * g), px, pxOpen, bx, mode, outline });
   const s = root.style;
   s.setProperty('--g', `${g}px`);
   s.setProperty('--pw', `${pw}px`);
+  s.setProperty('--pw-open', `${pwOpen}px`);
   s.setProperty('--bench-w', `${geo.bw}px`);   // not --bw: that is the border width every rule shares (00-tokens.css)
   s.setProperty('--px', `${px}px`);
   s.setProperty('--px-open', `${pxOpen}px`);
   s.setProperty('--bx', `${bx}px`);
-  s.setProperty('--ow', `${pw >= 940 ? 236 : 204}px`);
+  s.setProperty('--ow', `${pw >= 940 ? 260 : 220}px`);
   root.classList.toggle('bench-over', mode === 'over');
   root.classList.toggle('no-outline', !outline);
   hole();
+  fitMap();
   placeLamp(true);
 }
 
 /** The weather keeps out of the panes: the reading pane, and the drawer when it is out. */
 function hole() {
   if (!margins || !geo.sw) return;
-  const x0 = drawer ? Math.min(geo.pxOpen, geo.bx) : geo.px;
-  const x1 = drawer ? Math.max(geo.pxOpen + geo.pw, geo.bx + geo.bw) : geo.px + geo.pw;
+  const x0 = geo.px;
+  const x1 = drawer ? Math.max(geo.pxOpen + geo.pwOpen, geo.bx + geo.bw) : geo.px + geo.pw;
   margins.layout({ vw: geo.sw, vh: geo.sh, hole: { x0, y0: geo.g, x1, y1: geo.sh - geo.g }, feather: 36 });
 }
 let holeTimer = 0;
 const holeLater = () => { clearTimeout(holeTimer); holeTimer = setTimeout(hole, still() ? 0 : 280); };
+
+/* ── the map (45-rice.css): the lesson's own file, the one `cat` prints, small in a tile at the right; a thin frame marks
+   the part on screen. Decoration: it takes no clicks and is hidden from screen readers. ── */
+const MAP_W = 640, MAP_PAD = 10;
+let mapK = 0, mapH = 0;
+function fitMap() {
+  if (!els.mapPre || !els.mapBox.clientWidth) return;
+  mapH = els.mapPre.offsetHeight;
+  mapK = mapH ? Math.min((els.mapBox.clientWidth - 2 * MAP_PAD) / MAP_W, (els.mapBox.clientHeight - 2 * MAP_PAD) / mapH) : 0;
+  els.mapPre.style.transform = `scale(${mapK})`;
+  placeMap();
+}
+function placeMap() {
+  if (!els.mapVp || !mapK) return;
+  const sc = els.scroll, h = mapH * mapK, sh = sc.scrollHeight || 1;
+  els.mapVp.style.top = `${MAP_PAD + sc.scrollTop / sh * h}px`;
+  els.mapVp.style.height = `${Math.max(6, sc.clientHeight / sh * h)}px`;
+}
+function paintMap() {
+  if (!els.mapPre) return;
+  const id = currentLessonId(), l = id ? lessonById(id) : null, src = l && l.md && !l.soon ? document.getElementById(l.md) : null;
+  els.mapPre.textContent = src ? src.textContent.trim() : '';
+  fitMap();
+}
 
 /* ── the outline: this lesson's steps, its checkpoints under them, the lamp on the one you are reading ── */
 function stepsOf() {
@@ -246,6 +301,8 @@ function paintOutline() {
   /* the pane's head: where you are, how far */
   els.n.textContent = l ? l.n : '';
   els.t.textContent = l ? l.title : 'No lesson open';
+  const hv = els.doc.querySelector('.qh-have');
+  if (hv && hv.textContent !== String(have)) hv.textContent = String(have);
   els.cp.textContent = !l || l.soon ? '' : !N ? 'no checkpoints' : isDone(id) || have >= N ? `all ${N} checkpoints` : `checkpoint ${Math.min(N, have + 1)} of ${N}`;
   const key = `${id}|${steps.map(s => `${s.n}:${s.title}:${s.cleared ? 1 : 0}:${s.cps.map(c => `${c.goal}${c.done ? '+' : '-'}`).join('')}`).join(',')}`;
   if (key !== outlineKey) {
@@ -255,11 +312,17 @@ function paintOutline() {
     els.title.querySelector('.t').textContent = l ? l.title : '';
     els.title.title = l ? `${l.n} ${l.title}: back to the top` : '';
     els.title.hidden = !l;
-    els.steps.innerHTML = steps.map(s => `
+    /* drawn as `tree`: the glyphs are aria-hidden, and each button is named by what it shows (plus a quiet state) */
+    els.steps.innerHTML = steps.map((s, si) => {
+      const last = si === steps.length - 1;
+      const stem = last ? '    ' : '│   ';
+      return `
       <li class="ro-s${s.cleared ? ' cleared' : ''}" data-step="${s.n}">
-        <button type="button" class="ro-step" data-step="${s.n}" tabindex="-1" aria-label="Step ${s.n}: ${esc(s.title)}${s.optional ? ', optional' : ''}${s.cleared ? ', done' : ''}"><span class="n">${p2(s.n)}</span><span class="t">${esc(s.title)}</span><i class="ok" aria-hidden="true"></i></button>
-        ${s.cps.length ? `<ul class="ro-cps">${s.cps.map(c => `<li><button type="button" class="ro-cp${c.done ? ' done' : ''}" data-goal="${c.goal}" tabindex="-1" aria-label="Checkpoint ${c.i}: ${esc(c.title)}${c.done ? ', reached' : ''}"><i class="m" aria-hidden="true"></i><span class="t">${esc(c.title)}</span></button></li>`).join('')}</ul>` : ''}
-      </li>`).join('');
+        <button type="button" class="ro-step" data-step="${s.n}" tabindex="-1" title="${esc(s.title)}" aria-label="${p2(s.n)} ${esc(s.title)}${s.optional ? ', optional' : ''}${s.cleared ? ', done' : ''}"><span class="g" aria-hidden="true">${last ? '└── ' : '├── '}</span><span class="n">${p2(s.n)}</span><span class="s" aria-hidden="true">-${esc(slug(s.title))}</span><span class="t sr-only">${esc(s.title)}</span></button>
+        ${s.cps.length ? `<ul class="ro-cps">${s.cps.map((c, ci) => `<li><button type="button" class="ro-cp${c.done ? ' done' : ''}" data-goal="${c.goal}" tabindex="-1" title="${esc(c.title)}" aria-label="Checkpoint ${c.i}: ${esc(c.title)}${c.done ? ', reached' : ''}"><span class="g" aria-hidden="true">${stem}${ci === s.cps.length - 1 ? '└── ' : '├── '}</span><span class="m" aria-hidden="true">${c.done ? '[x]' : '[ ]'}</span><span class="t">${esc(c.title)}</span></button></li>`).join('')}</ul>` : ''}
+      </li>`;
+    }).join('');
+    els.treeFoot.textContent = l ? `${steps.length} ${steps.length === 1 ? 'step' : 'steps'}, ${N} ${N === 1 ? 'checkpoint' : 'checkpoints'}, ${have} reached` : '';
     if (held) {
       const again = els.outline.querySelector(held);
       if (again) again.focus({ preventScroll: true });
@@ -275,7 +338,14 @@ function paintOutline() {
   roveHome();
   paintNav(l);
   placeLamp();
-  repaintBarMiddle();
+  paintSession(l, here, steps.length, have, N);
+}
+
+/** The session bar at the foot of the pane, tmux-style: the workspaces as windows, then this lesson and where you are in it. */
+function paintSession(l, here, total, have, N) {
+  if (!els.session) return;
+  const wins = ['desk', 'lessons', 'manual', 'settings'].map((w, i) => `<span class="w${i === 1 ? ' on' : ''}">${i + 1}:${w}${i === 1 ? '*' : ''}</span>`).join('');
+  els.session.innerHTML = `<span class="s">[mimei]</span>${wins}<span class="fill"></span>${l ? `<span class="f">"${esc(l.n)} ${esc(l.title)}"</span><span>${here ? `step ${p2(here)}/${p2(total)}` : 'top'}</span>${N ? `<span>${have}/${N}</span>` : ''}` : ''}`;
 }
 
 /** A selector that finds the focused control in the outline again once it has repainted. */
@@ -368,20 +438,6 @@ function paintNav(l) {
   side(els.prev, i > 0 ? seq[i - 1] : null, -1);
   side(els.next, i >= 0 && i < seq.length - 1 ? seq[i + 1] : null, 1);
 }
-
-/* ── the bar's middle: the same steps, as words ─────────────────────────── */
-const barWords = {
-  label: 'Steps in this lesson',
-  key: () => `${currentLessonId()}|${outlineKey}|${stepHere()}`,
-  items: () => {
-    const here = stepHere();
-    return stepsOf().map(s => ({
-      id: String(s.n), num: p2(s.n), name: s.title, here: s.n === here, done: s.cleared,
-      title: `Step ${s.n}: ${s.title}${s.cleared ? ' (done)' : ''}`,
-    }));
-  },
-  go: id => { goStep(+id); },
-};
 
 /* ── the course overlay ───────────────────────────────────────────────────── */
 function openCourse() {
@@ -494,7 +550,11 @@ export function mountStudy(el) {
     outline: q('.rd-outline'), list: q('.ro-list'), lamp: q('.ro-lamp'), title: q('.ro-title'), steps: q('.ro-steps'),
     tonight: q('.ro-tonight'), tk: q('.ro-tonight .k'), tn: q('.ro-tonight b'), tbar: q('.ro-tonight .bar i'),
     prev: q('.ro-prev'), next: q('.ro-next'), course: q('.ro-course'),
+    treeFoot: q('.ro-sum'), session: q('.rd-session'),
+    mapBox: q('.rd-map .b'), mapPre: q('.rd-map pre'), mapVp: q('.rd-map .b i'),
   };
+  els.scroll.addEventListener('scroll', placeMap, { passive: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitMap);
 
   const bench = {
     root: els.bench, step: q('.wb-step'), title: q('.wb-title'), src: q('.wb-src'), tabs: q('.wb-tabs'),
@@ -534,14 +594,14 @@ export function mountStudy(el) {
   els.doc.addEventListener('study:correct', () => lightUp());
   els.doc.addEventListener('study:desk', () => { sound.event({ type: 'ui' }); goWorkspace(1); });
 
-  lendBarMiddle(2, barWords);
   onQuest(() => paintOutline());
   onPaint(() => { paintOutline(); paintTonight(); });
   onNights(() => paintTonight());
   onFx(() => { applyScene(); root.classList.toggle('still', still()); });
   root.classList.toggle('still', still());
   /* a new lesson: the outline is drawn again, the page comes in */
-  onLesson(() => { outlineKey = ''; paintOutline(); placeLamp(true); if (activeWs() === 2) arrive('lesson'); });
+  onLesson(() => { outlineKey = ''; paintOutline(); placeLamp(true); paintMap(); if (activeWs() === 2) arrive('lesson'); });
+  paintMap();
   setInterval(tickClock, 15000);
   tickClock();
   paintOutline();
@@ -576,7 +636,7 @@ export const studyReport = () => {
     },
     scene: sceneNow(),
     motion: still() ? 'still' : motionNow(),
-    geo: { pw: geo.pw, bw: geo.bw, px: geo.px, pxOpen: geo.pxOpen, bx: geo.bx, g: geo.g, mode: geo.mode },
+    geo: { pw: geo.pw, pwOpen: geo.pwOpen, bw: geo.bw, px: geo.px, pxOpen: geo.pxOpen, bx: geo.bx, g: geo.g, mode: geo.mode },
     weather: margins ? margins.report() : null,
   };
 };

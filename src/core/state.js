@@ -110,7 +110,7 @@ const defaults = () => ({
   place: {},                // lesson id -> { s: step, m: furthest step, y: scrollTop, p: { probe id: option picked } }
   gen: 0,                   // bumped when progress is cleared or imported, so another tab draws its open lesson again
   studyMig: 0,              // wm.js: the old course / session / goals tiles were dropped from workspace 2 (once)
-  scene: 'night',           // the desk: 'night' (it turns into the 3 a.m. city by itself) or 'ice'
+  scene: 'night',           // always 'night' (it turns into the 3 a.m. city by itself); the light scene 'ice' is gone, the field stays so old saves load
   goalMins: 60,             // tonight's goal, in minutes of study
   nights: {},               // night (the evening's date; a night ends at 5 a.m.) -> seconds studied
   unitsSeen: [],            // units whose COMPLETE the sign has already shown
@@ -154,7 +154,7 @@ function tidy(s) {
   s.missed = tidyMissed(s.missed);
   if (typeof s.bakSeen !== 'string' || s.bakSeen.length > 40) s.bakSeen = '';
   if (!Number.isInteger(s.gen) || s.gen < 0) s.gen = 0;
-  if (s.scene !== 'night' && s.scene !== 'ice') s.scene = 'night';
+  s.scene = 'night';                 // an old save that chose Ice comes back as night
   if (!Number.isInteger(s.goalMins) || s.goalMins < 10 || s.goalMins > 600) s.goalMins = 60;
   s.nights = tidyNights(s.nights);
   const units = new Set(GROUPS.map(g => g.id));

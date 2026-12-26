@@ -60,11 +60,13 @@ SOFT_W = 768            # a soft wall is out of focus anyway: small, blurred, a 
 #   fit "cover" (default) or "top" for tall art worth seeing from the top
 #   anim/fps  keep the motion, thinned to at most fps (writes a still too)
 #   soft  out of focus: SOFT_W wide, Gaussian blur of this radius (px at SOFT_W)
+#   mist  the view, sharp: tools/mist.py grades the plate and lays fog through it (recipe name)
+#   city  the desk's city out of focus: tools/citywall.py grades the desk's picture for a scene (recipe name)
 PICKS = [
-    # The cab sits in front of the desk's city, out of focus: one wall per scene (src/ui/cab.js picks it).
-    ("city-night", "assets/crane/city-night.webp", "the city at night, out of focus", dict(soft=5)),
-    ("city-late", "assets/crane/city-late.webp", "the city late at night, out of focus", dict(soft=5)),
-    ("city-ice", "assets/crane/city-ice.webp", "the city in ice, out of focus", dict(soft=5)),
+    # Workspaces 2–4 look out over the desk's city, out of focus: one wall per scene (src/ui/cab.js picks it).
+    # Both are the desk's picture (tools/citydesk.py). (The snow-day wall city-ice went with the light scene on 30 Nov.)
+    ("city-night", "assets/city/city.avif", "the city at night, out of focus", dict(city="night")),
+    ("city-late", "assets/city/city.avif", "the city, late", dict(city="late")),
 ]
 
 
@@ -158,6 +160,14 @@ def build(force: bool) -> int:
                                        allow_mixed=True)
                         # what a reduced-motion visitor sees: the first frame, still
                         frames[0].convert("RGB").save(still_out, "WEBP", quality=70, method=6)
+                elif flags.get("mist"):
+                    from mist import mist, RECIPES
+                    anim = False
+                    mist(raw, flags["mist"]).save(out, "WEBP", quality=RECIPES[flags["mist"]]["q"], method=6)
+                elif flags.get("city"):
+                    from citywall import citywall, RECIPES as CITY
+                    anim = False
+                    citywall(raw, flags["city"]).save(out, "WEBP", quality=CITY[flags["city"]]["q"], method=6)
                 elif flags.get("soft"):
                     anim = False
                     still = raw.convert("RGB")

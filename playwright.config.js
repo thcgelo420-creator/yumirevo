@@ -12,7 +12,7 @@ export default defineConfig({
   timeout: 45_000,
   expect: { timeout: 8_000 },
   fullyParallel: true,
-  workers: 2,
+  workers: 1,
   /* One retry: the only failures this suite has ever produced that were not
      real bugs were browser-context launches timing out while other headless
      Chromes (and the user's own) were fighting for the same CPU. */

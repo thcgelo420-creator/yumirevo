@@ -2,9 +2,8 @@
    One entry per wallpaper; lqip is a 24px WebP data-URI so the deck can
    paint something true before the real image arrives. */
 export const WALLS = [
-  { id: "city-night", label: "the city at night, out of focus", src: "assets/walls/city-night.webp", thumb: "assets/walls/city-night@320.webp", w: 768, h: 432, avg: "#2a4761", lqip: "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAAAwBACdASoYAA4APwlurk+rpiQiMAgBcCEJQBOgBDc9zzDN/qlm9/XhXMAA/twxHk6HPfKImBlA1J6NBGrNwxV+35iMNGvHWb33MthHsRoCviW+HBQ/qFLvLJo1vs1o+1CYMgAA", px: false, anim: false, fit: "cover" },
-  { id: "city-late", label: "the city late at night, out of focus", src: "assets/walls/city-late.webp", thumb: "assets/walls/city-late@320.webp", w: 768, h: 432, avg: "#3d5267", lqip: "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAAAQBACdASoYAA4APwlur0+rpiQiMAgBcCEJYwCdACGwFS/F7NyRRaP/QAD+5A60c7fgxHU2aHV7XAvIlgeDe8VexsVceirk27Y8/FGQh7CGzlYde//rGmwQf+NnHFBhRZttRSITzLsxiOYNo4bxiztNmEjnqWu+AAA=", px: false, anim: false, fit: "cover" },
-  { id: "city-ice", label: "the city in ice, out of focus", src: "assets/walls/city-ice.webp", thumb: "assets/walls/city-ice@320.webp", w: 768, h: 432, avg: "#a5b5ca", lqip: "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAADQAwCdASoYAA4APwlur0+rpiQiMAgBcCEJZQCdACHYgz2cTErDwwAA/ucLNbnNt1zg6XFOLYt7i08BGqVyM6c1dxxv+QguJRB3de3DFdlONcXjU3ZHMPBL9FFAAA==", px: false, anim: false, fit: "cover" },
+  { id: "city-night", label: "the city at night, out of focus", src: "assets/walls/city-night.webp", thumb: "assets/walls/city-night@320.webp", w: 1600, h: 900, avg: "#3a3f46", lqip: "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAAAQBACdASoYAA4APwlur0+rpiQiMAgBcCEJZwC+SBjrm/EU89u/EE8sYAD+z2fH8fh3UrYmBij2FWJWo5Eu5grKQFpUIxB7s6mAG2RuVuDw7WurpEq3/gbHkTWUzMgpIkJDVgwPwf+O/w62g1XdAAAA", px: false, anim: false, fit: "cover" },
+  { id: "city-late", label: "the city, late", src: "assets/walls/city-late.webp", thumb: "assets/walls/city-late@320.webp", w: 1600, h: 900, avg: "#262d38", lqip: "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAACQAwCdASoYAA4APwlur0+rpiQiMAgBcCEJZUwAUI8VAOMg47AAAP7tH9GcDAzyV7EtINwo9ML1su8yDs8Jzj8ONhlMfvbyS/7RmoymXeQJ5wHRuBmDyQqF2ouWeAAA", px: false, anim: false, fit: "cover" },
 ];
 
 export const WALL_BY_ID = Object.fromEntries(WALLS.map(w => [w.id, w]));

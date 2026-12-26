@@ -4,7 +4,7 @@
    - review: a right warm-up repairs its own stop (#3); N to revisit shows its question and takes the keyboard (#4, #6)
    - a saved answer outlives the warm-ups that crowd it off the page (#5); a verdict is spoken (#8)
    - a focused control is never cut off at the reading pane's edge or covered (#7); try again stays in view (#13); the course list keeps a tab stop that shows (#10) */
-import { test, expect, boot, key, progress, deskMenu, courseOverlay } from './helpers.js';
+import { test, expect, boot, key, progress, courseOverlay } from './helpers.js';
 
 const DOC = '#study .doc', SC = '#st-scroll', S = '#win-settings';
 /** A store in localStorage before the app reads it: once per tab, so a reload keeps what the app itself wrote. */
@@ -44,16 +44,15 @@ test('a second tab that is only scrolled never writes over what the first tab sa
 test('Import drops the misses kept here: they belong to the progress it replaces (#2)', async ({ page, errors }) => {
   await seed(page, { missed: { '2.2': { 'p-kinds': m(1, 5) } }, place: { '2.2': { p: { 'p-kinds': 0 } } } });
   await boot(page);
-  await expect(page.locator('#oss-revisit')).toHaveText('1 to revisit');
   await key(page, 'Alt+Digit4');
   await expect(page.locator(S)).toBeVisible();
+  await expect(page.locator('#oss-revisit')).toHaveText('1 to revisit');
   const right = { goals: { '2.2': [0] }, place: { '2.2': { s: 0, m: 0, y: 0, p: { 'p-kinds': 1 } } } };
   await page.locator('#set-import-file').setInputFiles(asFile('right.json', { app: 'ossuary', v: 1, progress: right }));
   await page.locator('#set-in-yes').click();
   await expect(page.locator('#set-in-yes')).toHaveCount(0);
   expect(await page.evaluate(() => window.ossuary.state.missed)).toEqual({});
-  await key(page, 'Alt+Digit1');
-  await expect(page.locator('#oss-revisit')).toBeHidden();
+  await expect(page.locator('#oss-revisit')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -95,8 +94,8 @@ test('a right answer to a carried-over warm-up repairs the stop it was missed in
 test('N to revisit opens a stop that shows the missed warm-up even when earlier misses lead (#4)', async ({ page, errors }) => {
   await seed(page, { missed: { '5.1': { 'p5-warm1': m(1, 10) }, '2.2': { 'p-kinds': m(1, 20), 'p-join': m(1, 30) }, '2.3': { 'p-change': m(1, 40) } } });
   await boot(page);
+  await key(page, 'Alt+Digit4');                        // the count lives in Settings now: the desk is only the city
   await expect(page.locator('#oss-revisit')).toHaveText('4 to revisit');
-  await deskMenu(page);
   await page.locator('#oss-revisit').click();
   await expect(page.locator('#study .kicker')).toContainText('5.1');
   expect(await warmIds(page)).toEqual(['p5-warm1', 'p-kinds', 'p-join']);
@@ -108,7 +107,8 @@ test('N to revisit puts the keyboard on the probe, not on the scroller (#6)', as
   await boot(page, { hash: '#/2.1' });
   await pick(page, 'p-first', 0);                       // wrong: try again shows
   await expect(probe(page, 'p-first').locator('.again')).toBeVisible();
-  await key(page, 'Alt+Digit1');
+  await key(page, 'Alt+Digit4');
+  await expect(page.locator('#oss-revisit')).toBeVisible();
   await page.locator('#oss-revisit').focus();
   await key(page, 'Enter');
   await expect(page.locator('#study .kicker')).toContainText('2.1');

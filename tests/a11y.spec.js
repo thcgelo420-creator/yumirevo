@@ -1,7 +1,7 @@
 /* Accessibility as a testable claim: axe on every workspace, the keyboard
    able to reach and finish everything, and the keyboard-only affordances
    (the outline's single tab stop, the skip link) actually wired up. There is one look,
-   and the cab wears it in two lights: the contrast table is measured in Night and in Ice. */
+   in one light (dark; the light scene Ice went on 30 Nov): the contrast table is measured in Night and in Late. */
 import { test, expect, boot, key, activeWs, openGoals, deskMenu, scriptsOut, courseOverlay } from './helpers.js';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -27,22 +27,21 @@ async function axe(page) {
 }
 
 test.describe('axe', () => {
-  test('the desk passes: as it opens, with its menu up and the popover open, and in Ice', async ({ page, errors }) => {
+  test('the desk passes: as it opens, at rest, and with the switch and the lesson pinned up', async ({ page, errors }) => {
     await boot(page);
     await expect.poll(async () => (await page.evaluate(() => window.ossuary.desk())).started, { timeout: 8000 }).toBe(true);
     expect(await axe(page)).toEqual([]);
+    await expect.poll(async () => (await page.evaluate(() => window.ossuary.desk())).name, { timeout: 15000 }).toBe(0);
+    expect(await axe(page), 'at rest: only the clock').toEqual([]);
     await deskMenu(page);
-    await page.locator('#cr-gear').click();
-    await expect(page.locator('#cr-pop')).toBeVisible();
-    expect(await axe(page)).toEqual([]);
-    await page.locator('#desk .tog [data-t="ice"]').click();
-    await expect(page.locator('#desk')).toHaveClass(/\bice\b/);
+    await expect.poll(async () => (await page.evaluate(() => window.ossuary.desk())).name, { timeout: 6000 }).toBe(1);
     expect(await axe(page)).toEqual([]);
     expect(errors).toEqual([]);
   });
 
-  test('the study passes: reading, with the scripts out, with the course open, and in Ice', async ({ page }) => {
+  test('the study passes: reading, with the scripts out, and with the course open', async ({ page }) => {
     await boot(page, { hash: '#/2.1' });
+    await page.waitForTimeout(500);                     // the focused tile's strip fades to pink (about 0.2 s): measure it at rest
     expect(await axe(page)).toEqual([]);
     await scriptsOut(page);
     await page.waitForTimeout(500);                     // the drawer slides out: measure it at rest
@@ -51,13 +50,6 @@ test.describe('axe', () => {
     expect(await axe(page)).toEqual([]);
     await key(page, 'Escape');
     await expect(page.locator('#study .st-course')).toBeHidden();
-    /* it is the one scene: Ice in settings lights the study too */
-    await key(page, 'Alt+Digit4');
-    await page.locator('#win-settings #set-scene-ice').click();
-    await key(page, 'Alt+Digit2');
-    await expect(page.locator('html')).toHaveAttribute('data-scene', 'ice');
-    await page.waitForTimeout(500);
-    expect(await axe(page)).toEqual([]);
   });
 
   test('the manual passes', async ({ page }) => {
@@ -91,24 +83,25 @@ test.describe('axe', () => {
     expect(await axe(page)).toEqual([]);
   });
 
-  test('the cab passes in Ice too: the manual, settings and the launcher on light glass', async ({ page }) => {
-    await boot(page, { query: '?noboot&scene=ice' });
+  test('the cab passes late at night too: the manual, settings and the launcher', async ({ page }) => {
+    await boot(page, { query: '?noboot&scene=late' });
     await key(page, 'Alt+Digit3');
     await expect(page.locator('.win[data-win="man"]')).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.dataset.scene)).toBe('ice');
+    expect(await page.evaluate(() => document.documentElement.dataset.scene)).toBe('late');
     expect(await axe(page)).toEqual([]);
     await key(page, 'Alt+Digit4');
     await expect(page.locator('#win-settings')).toBeVisible();
     expect(await axe(page)).toEqual([]);
     await key(page, 'Alt+Enter');
     await expect(page.locator('#launcher')).toBeVisible();
+    await page.waitForTimeout(500);                     // the launcher fades in (160 ms): measure it at rest
     expect(await axe(page)).toEqual([]);
   });
 
   test('the one look passes on the session workspace', async ({ page }) => {
     await boot(page, { hash: '#/2.1' });
     expect(await page.evaluate(() => window.ossuary.rice.current())).toBe('ossuary');
-    await page.waitForTimeout(120);
+    await page.waitForTimeout(500);                     // the same fade: 120 ms could land in the middle of it
     expect(await axe(page)).toEqual([]);
   });
 });
@@ -126,7 +119,7 @@ test.describe('the reading colours', () => {
       bg: s.getPropertyValue('--surface-solid').trim(),
     };
   });
-  for (const scene of ['night', 'ice']) {
+  for (const scene of ['night', 'late']) {
     test(`fg through fg-4 and the accents clear AA on the solid surface (${scene})`, async ({ page }) => {
       await boot(page, { query: `?noboot&scene=${scene}` });
       const t = await tokens(page);

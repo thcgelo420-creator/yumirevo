@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MIMEI — learn Roblox Luau from nothing</title>
-<meta name="description" content="A quiet desk for learning Roblox Luau from absolute zero: the city at night from the top of a crane, and an old sign that says where you are. You write every script in your own Roblox Studio; MIMEI walks you through it, one lesson at a time.">
+<meta name="description" content="A quiet desk for learning Roblox Luau from absolute zero: a city at night, where every unit of the course is a lit window. You write every script in your own Roblox Studio; MIMEI walks you through it, one lesson at a time.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="MIMEI — learn Roblox Luau from nothing">
-<meta property="og:description" content="A quiet desk for learning Roblox Luau from absolute zero: the city at night from the top of a crane, and an old sign that says where you are. You write every script in your own Roblox Studio; MIMEI walks you through it, one lesson at a time.">
+<meta property="og:description" content="A quiet desk for learning Roblox Luau from absolute zero: a city at night, where every unit of the course is a lit window. You write every script in your own Roblox Studio; MIMEI walks you through it, one lesson at a time.">
 <meta property="og:image" content="assets/og/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -32,6 +32,8 @@
 <link rel="stylesheet" href="styles/39-strangers.css">
 <link rel="stylesheet" href="styles/41-cab.css">
 <link rel="stylesheet" href="styles/43-glass.css">
+<link rel="stylesheet" href="styles/44-mist.css">
+<link rel="stylesheet" href="styles/45-rice.css">
 <link rel="stylesheet" href="styles/60-print.css">
 <link rel="icon" type="image/png" href="assets/crane/icon.png">
 </head>
@@ -110,31 +112,34 @@
     <nav id="workspaces" aria-label="Workspaces"></nav>
   </div>
 
-  <div class="bar-c">
-    <nav class="bar-task" id="bar-task" aria-label="Windows on this workspace"></nav>
-  </div>
+  <p class="bar-win" id="bar-win" aria-hidden="true" hidden><span class="k"></span><span class="t"></span></p>
 
   <div class="bar-r">
-    <div class="bar-mods" aria-label="Machine status">
-      <span class="bar-mod cps" id="bar-cps" title="Checkpoints reached in the course"><span class="v">0</span><span class="u">checkpoints</span></span>
-      <span class="bar-mod net" id="bar-net" title="Network online" aria-label="Network online"><i aria-hidden="true"></i><span class="sr-only">online</span></span>
+    <div class="bar-mods">
       <time class="bar-clock" id="bar-clock" title="Local time">--:--</time>
     </div>
-    <button class="mod launch" id="mod-launch" title="Search the course (Alt+Enter)" aria-label="Search the course">
+    <button class="mod launch" id="mod-launch" title="Search the course (Alt+Enter)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.2"/><path d="m10.2 10.2 3.3 3.3"/></svg>
+      <span class="mod-word">search</span> <span class="mod-key">alt+enter</span>
     </button>
-    <button class="mod apps" id="mod-apps" title="Apps — open the window switcher (Alt+Enter, Tab)" aria-label="Apps">
+    <button class="mod apps" id="mod-apps" title="Windows — open the window switcher (Alt+Enter, Tab)">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+      <span class="mod-word">windows</span> <span class="mod-key">alt+enter tab</span>
     </button>
   </div>
 </header>
 
-<!-- ══ shell: the seat (the bar names this workspace's windows) ══════════ -->
+<!-- ══ shell: the seat ══════════════════════════════════════════════════ -->
 <div id="shell">
   <main id="seat" aria-label="Desktop">
     <div id="desk"></div>
     <div id="study" hidden></div>
   </main>
+</div>
+
+<!-- ══ the panel along the foot: this workspace's windows (3 and 4; the lessons have their own session bar) ══ -->
+<div id="panel">
+  <nav class="bar-task" id="bar-task" aria-label="Windows on this workspace"></nav>
 </div>
 
 <!-- lesson bodies land here at boot, pulled out of content/*.md -->

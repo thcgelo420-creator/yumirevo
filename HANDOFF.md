@@ -1,11 +1,81 @@
 # Handoff — MIMEI
 
-**Updated:** 2026-11-05
+**Updated:** 15 December (the city moves)
 **Status:**
+- **The new city (14 Dec):** workspace 1 is a new city, one rendered picture
+  made in the koi-kit project (outside this repository) and approved by the
+  owner at 95% (`kit_city17_B3`). The koi city is out of the site: he said
+  "we're starting over". `src/desk/city.js` replaces `koi.js` with the same
+  interface; `tools/citydesk.py` brings the picture and the unit windows'
+  lights in (`assets/city/`, `src/data/city.js`); `assets/koi/`,
+  `tools/koidesk.py` and `src/desk/koi.js` are deleted; the walls of
+  workspaces 2 to 4 are made from the new picture (`tools/citywall.py`).
+  The twelve units are one column of windows on the dark tower right of the
+  centre; the lesson's name stands under that tower. See "The city desk" in
+  §6 and DESIGN.md §4. **Not built yet, and agreed with the owner:** a
+  smooth, minimal way into a lesson; a final, larger render (the picture is
+  1920 × 1080 and is stretched on a Retina screen). Wherever an older entry
+  below says "the koi city", read "the city".
+- **The city moves (15 Dec):** the owner watched the page and all three
+  review films. He said "Yes fixed" about all four faults and on 16 Dec
+  chose this version for the site. Both sharks of
+  light swim round the city in slow ovals (one round in 80 s), passing
+  behind the towers, with their light travelling over the roofs and
+  streets, and the traffic flows. He had turned down a first version in
+  which the sharks only swam where they were. Everything that moves was
+  rendered in the kit and comes as two looping films laid over the city
+  without sharks and cars. See "What moves" in §6.
+- **Workspaces 2, 3 and 4 are a riced tiling desktop over the koi city**
+  (`styles/45-rice.css`, loaded after `44-mist.css`; DESIGN.md §5, first
+  block). See-through square tiles with 14px gaps, a title strip on each, the
+  one in focus in tower pink; a bar of floating blocks with the window in
+  focus in the middle; one fixed-width face (M PLUS 1 Code); the walls are the
+  koi city out of focus (`tools/koiwall.py`). Workspace 3 kept its layout;
+  workspace 4 became four tiles; the lesson page draws its number as cells,
+  its facts, step rules and a map tile. The older entries below describe the
+  layers underneath, which still load.
+- **The koi desk (30 Nov; replaced on 14 Dec, see above):** workspace 1 is now the koi city, live
+  (`src/desk/koi.js`, scene files in `assets/koi/scene/`, copied by
+  `tools/koidesk.py` from `koi-city/web`). Each unit is a window on the near
+  building at the right: finished units burn cold, the unit you are in is the
+  warm lamp, a bracket marks the unit of the lesson shown and its name stands
+  beside it. The bracket and the name are the real button `#cr-sign`. See
+  "The koi desk" in §6 and DESIGN.md §4.
+- **The clean desk (30 Nov, later the same day, the owner's order):** nothing
+  lies over the city. On the picture there is only the clock (always), the
+  未 mark with workspaces 01–04 (up with the mouse, `Esc` or `Tab`) and the
+  lesson's bracket and name (up with the mouse or a key, then they fade; the
+  unit windows stay lit). Gone from the desk: the weather word, the date,
+  the stranger's line, tonight's goal and the week, the notes, the sound
+  button, the Night/Ice toggle, the gear and its popover, the halo behind
+  the clock and the dark bands. `N to revisit` moved to Settings
+  (`#oss-revisit`, tile "what you have done"). The scene is always drawn
+  with at least 1920 × 1080 pixels (`KOI_EMBED.full`, `koi-city/web/app.js`
+  `minDPR()`); a slow machine loses frames, not sharpness.
+- **No light scene (30 Nov):** Ice is removed site-wide. `sceneFor()` gives
+  only `night` or `late`, `state.scene` is always normalised to `night`,
+  Settings has no scene control, and every `:root[data-scene='ice']` rule is
+  deleted, and so are the wall `assets/walls/city-ice*.webp` and
+  `assets/crane/mark-slate.webp`. Still in the code, unreachable: the `ice`
+  rows in `src/ui/margins.js`, `src/ui/drift.js` and `src/core/ambience.js`.
+- **A lost click, fixed (30 Nov):** a window that repaints itself when it
+  gains focus (Settings does) replaced the button under the pointer before
+  the click landed, so a click held for a normal 120 ms did nothing (0 of 6
+  in a probe; 6 of 6 after). `src/core/wm.js` `focusWindow()` now runs a
+  pointer-started focus hook after the pointer is up (`afterPointer()`),
+  not on the next frame. The fault dated from 11 Nov.
+- **Not done yet:** the way into a lesson is a plain short fade; the real
+  opening transition is still to be found with the owner.
+- **The old crane desk is deleted (30 Nov, the owner's yes):**
+  `src/desk/world.js`, `stage.js`, `atmos.js`, `weather.js`, `life.js`,
+  `led.js` and its pictures in `assets/crane/` (the three city plates, hook,
+  glass and the masks). They are in git history. Kept because something
+  still imports them: `roads.js` (the traffic of workspaces 2 to 4,
+  `src/ui/drift.js`) and `ledfont.js` (`pages.js`).
 - Workspaces 3 and 4 are **the cab** (`moodboard/v9-cab/BUILD.md`): the
   manual, the terminal, the files and settings on panes of glass over the
-  desk's city, out of focus, in tonight's scene. Night and Late are dark,
-  Ice is light; the window in front has a warm lamp edge. The icon strip
+  desk's city, out of focus, in tonight's scene (Night or Late, both
+  dark); the window in front has a warm lamp edge. The icon strip
   (the rail) is gone: the slim bar names this workspace's windows. The
   manual is set like a lesson page in a man page's frame, and the terminal
   greets you with the 未 mark. The skull garden and the bone-and-oxblood
@@ -23,9 +93,10 @@
 - **No XP and no ranks** anywhere on screen. Progress is checkpoints reached
   (210 in the course): in the lesson's outline, in the goals window, in
   settings and in the bar.
-- Workspace 1 is the **crane desk** from `moodboard/v7-crane`: the view from
-  a tower crane over a city at night, an LED sign on the hook naming your
-  lesson, and a menu that comes up with the mouse. The four-panel desk (Now,
+- Workspace 1 was the **crane desk** from `moodboard/v7-crane` until 30 Nov
+  (a view from a tower crane, an LED sign on the hook); it is the koi desk
+  now, with the same corner clock; of the menu only the workspace switch is
+  left (see the clean desk above). The four-panel desk (Now,
   Today, Queue, the flock), the WebGL black hole and three.js are gone.
 - **Ossuary is now MIMEI** (未明, the hour before dawn) everywhere you can
   see. The internals keep their old names on purpose, so nothing saved is
@@ -56,25 +127,27 @@ agreed on 5 Nov 2026, and `moodboard/v10-study/BUILD.md` has the lessons'
   **4 settings**.
 - **The cab** (workspaces 3–4, DESIGN.md §2–§3, §5):
   - the look: `styles/41-cab.css` (loaded last but print; it redefines the
-    shared tokens on `:root`, Night/Late, and on `:root[data-scene='ice']`).
+    shared tokens on `:root`, for Night and Late).
   - the scene and the wall: `src/ui/cab.js` (`paintCab()`: `data-scene` on
     `<html>` and `<body>`, the 未 mark, the soft city through
-    `core/walls.js`). The walls are `assets/walls/city-{night,late,ice}.webp`,
-    made by `tools/assets.py` (its `soft` picks) from `assets/crane/`.
+    `core/walls.js`). The walls are `assets/walls/city-{night,late}.webp`,
+    made by `tools/assets.py` (its `city` picks) from `assets/city/city.avif`.
   - the bar: `src/ui/bar.js` (workspaces `01`–`04`, this workspace's windows
     as words in `#bar-task`, the readouts). There is no rail.
-  - settings has a scene control (`#set-scene-night`, `#set-scene-ice`).
+  - settings has no scene control (Ice is gone); it has the `to revisit` row.
 - **The desk** (DESIGN.md §4):
-  - the picture: `src/desk/*.js` + `assets/crane/` (WebP, only the scene on
-    screen loads). Night (drizzle) is the default, Late (low cloud) takes over
-    by itself from 01:30 to 05:00, Ice (snow) is picked in the menu.
-  - the sign is a real `<button id="cr-sign">`: `←`/`→` flip through every
-    written lesson, `Enter` or a click leaps into the city and opens it on
-    workspace 2 (a short fade under reduced motion), `m` opens its manual.
-  - the menu (mouse, `Esc` pins it, `Tab`): workspaces, **tonight** (study
-    time against the goal), the week, revisit and older-copy notes, sound,
-    Night/Ice, motion, `all settings →`.
-  - DOM, keys and menu: `src/ui/desktop.js` + `styles/35-desk.css`. Tonight:
+  - the picture: `src/desk/city.js` + `assets/city/` (one 2D canvas, one
+    picture of 580KB and 46KB of lights, loaded the first time the desk is
+    seen), drawn at the screen's own pixels. The same city at Night and
+    Late; nothing lies over it.
+  - the lesson's button is a real `<button id="cr-sign">` over the bracket
+    and the name: `←`/`→` go through every written lesson, `Enter` or a click
+    opens it on workspace 2 with a short fade, `m` opens its manual.
+  - the bracket and the name show only after the mouse moved or a key was
+    pressed (`ui.nk` in `desktop.js` → `world.wake` in `city.js`).
+  - the workspace switch (mouse, `Esc` pins it, `Tab`): the 未 mark and
+    01–04. Nothing else: sound, motion, the goal and revisit are in Settings.
+  - DOM, keys and the switch: `src/ui/desktop.js` + `styles/35-desk.css`. Tonight:
     `src/core/nights.js`. Sound: `src/core/ambience.js` + `sound.js`.
     Start-up: `src/ui/boot.js`.
 - **The lessons** (DESIGN.md §5):
@@ -122,7 +195,7 @@ loop.
 | a predict question | a **probe** |
 | a folded solution | `solution.lua` |
 | progress | **checkpoints** reached (210 in the course); tonight's study time and the week |
-| the desktop | the **desk**: a crane over a city at night |
+| the desktop | the **desk**: a city at night, each unit a lit window on one tower |
 
 The whole course is real content in `content/*.md`, merged into
 `src/data/course.js` (52 written lessons in 12 units).
@@ -145,7 +218,7 @@ Useful URL knobs:
 - `?fx=0..3` — pin the effects level (and so the desk's motion: 0 Still,
   1 Calm, 2–3 Full).
 - `?time=23:47` — pin the desk's clock and scene (01:30–05:00 gives Late).
-- `?scene=night|late|ice` — force the scene on every workspace.
+- `?scene=night|late` — force the scene on every workspace.
 - `?manual` — drive the desk by hand: `window.STEP(dt)` advances its clock,
   for frame-exact films.
 - `#/2.1` — open a stop on workspace 2.
@@ -177,7 +250,7 @@ npx playwright test tests/visual.spec.js --update-snapshots
 ```
 
 then open `tests/visual.spec.js-snapshots/` and look at the six pictures
-(`ws1-desk`, `ws1-desk-ice-menu`, `ws2-lesson`, `ws3-man`, `ws4-settings`,
+(`ws1-desk`, `ws1-desk-menu`, `ws2-lesson`, `ws3-man`, `ws4-settings`,
 `launcher`; the last three are the cab now) before committing them. After
 that, a failing visual test means: read the diff images in `test-results/`
 first, update second.
@@ -195,13 +268,19 @@ Current status:
 - The suite uses the **system Chrome** (`channel: 'chrome'`); browser
   binaries are not installed. A one-off script should launch
   `chromium.launch({ channel: 'chrome' })`.
-- Config: `playwright.config.js`, 2 workers, 1 retry, viewport 1600×1000,
+- Config: `playwright.config.js`, 1 worker (set on 30 Nov, when two live koi cities at full HD on one graphics card made a different test lose each run; not tried with more since the new city), 1 retry, viewport 1600×1000,
   autostarts a python http.server on 8928.
 - Visual shots: `?noboot&fx=0`, reduced motion, the bar clock fixed, the
   desk pinned with `?time=23:47`, the desk's rain and snow canvases masked.
 - Under heavy CPU load a few timing tests (the LCP budget, the longest
   blocking task at a cold start, the cold-link keys) can miss, even on the
   retry; they pass alone. Do not chase them unless they fail alone.
+- On an idle machine the opposite happens: a test can read the page before
+  it has settled. Two did, every time, on 15 Dec, and now wait for what
+  they measure: axe on the launcher ran inside its 160 ms fade-in (dark
+  words on half-faded pink), and the terminal's place at phone width was
+  read before the stacked machine had brought the window into view (it
+  does that on the next frame, `wm.js`). Neither had to do with the city.
 
 ### Screenshots
 
@@ -230,12 +309,11 @@ src/core/
   ambience.js, sound.js    the city at night + soft clicks, made in the browser
   wm.js                    tiling window manager (workspace 1 keeps no windows)
   effects.js, keys.js, journal.js, rice.js, walls.js, md.js, find.js
-src/desk/                  the desk's picture (ported from proto/crane)
-  world.js                 stacks the layers; loads one scene's WebP
-  scenes.js                Night / Late / Ice, the weather words, the grade
-  stage.js                 the plate's cover-fit, the camera, the hook's sway
-  atmos.js weather.js life.js roads.js   cloud/fog, rain/snow, traffic + windows
-  led.js ledfont.js pages.js             the LED sign and what it says
+src/desk/                  the desk's picture
+  city.js                  the city: the picture, the unit windows, the bracket and the name
+  scenes.js                Night or Late (by the hour)
+  roads.js                 the road lines the traffic of workspaces 2 to 4 follows (ui/drift.js)
+  ledfont.js pages.js      what the lesson's name says (pages.js measures with ledfont.js)
   leap.js                  Enter: the view tips down and falls into the city
   clock.js                 one clock for every animation (STEP under ?manual)
 src/ui/
@@ -263,12 +341,14 @@ styles/
                            settings, the launcher
   38-study.css             workspace 2, the study (Inter + IBM Plex Mono, #study)
   43-glass.css             the glass of every pane: edge, sheen, grain, deep blur
+  44-mist.css              the mist round (workspaces 2 and 3 as a shell)
+  45-rice.css              workspaces 2 to 4 as a riced tiling desktop over the koi city (loads after 44)
   37-lesson.css 39-strangers.css   the page's parts; small shell fixes
   20-bar, 21-rail, 30-deck, 34-noctalia         legacy, NOT linked — ignore
 
-assets/crane/              the desk's pictures: 3 city plates (3840×2160 WebP),
-                           hook, glass and sky masks per scene, the 未 mark, icon
-assets/walls/              the cab's wall: city-night/-late/-ice.webp (+ @320),
+assets/crane/              the 未 mark (mark-snow.webp) and the icon; the crane desk's
+                           pictures were deleted on 30 Nov
+assets/walls/              the cab's wall: city-night/-late.webp (+ @320),
                            soft, about 6 KB each
 assets/fonts/              self-hosted WOFF2 + licences (Inter is new)
 content/*.md               lesson truth (lessons.md + unit-3..12.md)
@@ -289,9 +369,9 @@ moodboard/v10-study/       BUILD.md: why the lessons look like this now, the gla
 `_old/`, `vibe/`, `style-tiles/` and `moodboard/` are reference material: do
 not delete them or treat them as production.
 
-`assets/crane/` was converted once from the prototype's sources
-(`proto/crane/img`: 4K JPEG plates and PNG layers). There is no pipeline for
-it; if you replace a picture, keep the file name and the pixel size.
+`assets/crane/` now holds only the 未 mark and the icon (converted once from
+the prototype's sources). If you replace one, keep the file name and the
+pixel size.
 
 ---
 
@@ -299,20 +379,19 @@ it; if you replace a picture, keep the file name and the pixel size.
 
 From `DESIGN.md`:
 
-- **One look.** The desk is the city from the crane's hook; the lessons (the
+- **One look.** The desk is the city; the lessons (the
   study) and the manual and settings (the cab) are panes
-  of glass over the same city, out of focus. Night and Late dark, Ice light,
+  of glass over the same city, out of focus. Night and Late, both dark,
   warm light only at the lamp. No theme picker, no wall picker, no accent
   colour.
 - **Type.** Inter for words and IBM Plex Mono for code, everywhere.
 - **Real numbers only.** No XP, no ranks: progress is checkpoints reached.
 - **No fake data.** Every number comes from the course, the clock or the
-  learner's saved state. Two things on the desk are mood and never pretend
-  otherwise: the weather word names the picture (not a forecast), and the
-  ambience is made in the browser.
+  learner's saved state. The ambience is mood and never pretends
+  otherwise: it is made in the browser.
 - **Content is truth.** Never edit `content/*.md` to fit the design.
-- **The desk is the first screen**: the crane, the sign, the corner clock and
-  a menu that comes with the mouse. No bar, no windows, no panels on it. It
+- **The desk is the first screen**: the city, its unit windows and the corner clock;
+  the workspace switch and the lesson's name come with the mouse. Nothing lies over the picture: no bar, no windows, no panels, no halo, no bands. It
   fits without scrolling from 1280×800 to 1920×1080.
 - **A lesson is the study**: one at a time on one pane of glass under the
   cab's slim bar, the weather in the margins and never on the words.
@@ -324,6 +403,84 @@ Read `DESIGN.md` for anything visual; this summary is not enough.
 ---
 
 ## 6. What just shipped: the study (and the cab and the crane desk before it)
+
+### The rice round (workspaces 2, 3 and 4)
+
+- **One stylesheet on top.** `styles/45-rice.css` comes after `44-mist.css`
+  and is scoped to `body:not([data-ws='1'])` (shared parts) and
+  `body[data-ws='2'|'3'|'4']`. It defines its own scheme as variables;
+  Late only changes the wall.
+- **What the page makes for it** (all decoration, `aria-hidden`, hidden
+  everywhere by one base rule at the top of the sheet and shown by scoped
+  rules): `.qh-num`, `.qh-info`, `.qh-sw` and `.st-rule` in
+  `src/ui/session.js` (`numArt`, `factsFor`, `stepHeads`); `.rd-map` and
+  `.wb-strip` in `src/ui/study.js` (`paintMap`, `fitMap`, `placeMap`; the
+  count in `.qh-have` is kept in `paintOutline`); `#bar-win`, `.mod-word`
+  and `.mod-key` in `index.html` + `src/ui/bar.js` (`paintWin`);
+  `.set-meter` in `src/ui/settings.js` (`meter`).
+- **Walls.** `tools/assets.py` picks are flagged `city=<recipe>` and made by
+  `tools/citywall.py` from `assets/city/city.avif` (the desk's picture).
+  Run `python3 tools/assets.py --force` after changing a recipe; each wall
+  must stay under 64 KB (`tests/perf.spec.js`). `tools/mist.py` is no longer
+  called by any pick.
+- **Face.** `assets/fonts/mplus-1-code.woff2` (variable, 100–700), declared
+  in `styles/05-fonts.css`, licence in `assets/fonts/LICENSE-MPLUS1Code.txt`.
+- **Widths.** `src/ui/study.js` still computes `--pw`, `--pw-open`,
+  `--bench-w`; the sheet overrides `--ow` (tree) and adds `--mapw` (map),
+  `--lw` / `--lx` (the pane's width and place).
+- **How it was found.** The roughs and the owner's words for each are in
+  `koi-city/STATE.md` and `koi-city/HISTORY.md`; the rough files are
+  `koi-city/web/ws2/r2*.{css,js}` and `r3.{css,js}` (not loaded by the site).
+
+### The mist round (workspaces 2 and 3), on `hoplite/mist-glass`
+
+The newest layer, and not merged. The brief, the user's choices in order, and
+the part-by-part table are in `moodboard/v11-mist/BRIEF.md` and `BUILD.md`.
+Sharp edges for the next agent:
+
+- **One stylesheet.** `styles/44-mist.css` loads last and is scoped to
+  `body[data-ws='2']`, `body[data-ws='3']` and `#study`. Keep it that way; the
+  desk and settings are fenced off and the user must approve changes there.
+  The one exception is the top bar (`#bar`, near the end of the file), which
+  shows on 2, 3 and 4: the user asked for a plain Linux bar wherever it shows.
+  `bar.js` no longer draws the dots or the gliding lamp, and no longer takes
+  words lent by a workspace (`lendBarMiddle` is gone; the lessons' steps live
+  in the outline and the session bar). The logo image stays in the DOM,
+  hidden (`wallpaper.spec.js` reads its source).
+- **The panel** (`#panel`, the last block of `44-mist.css`) holds
+  `#bar-task`, the window words, along the foot of 3 and 4. `--panel-h`
+  shortens `#shell` there so the seat (and every tiled window) ends above it;
+  `wm.js` re-tiles through its ResizeObserver. It is hidden on 2 and under
+  620px, where `--panel-h` is 0.
+- **Layout.** `study.js` `layout()` makes the pane full width (`--pw`); with
+  the scripts drawer out it shrinks to `--pw-open` and the drawer takes the
+  right side, or the drawer comes over the page when the pane would drop under
+  760px. The weather's hole follows the pane.
+- **Shell text is real data.** Slugs come from step and lesson titles (the
+  same rule in `study.js`, `session.js` and `files.js`); never hand-write them.
+  Visible slugs and tree glyphs are `aria-hidden`, and the full title is in a
+  `.sr-only` span, so screen readers hear words, not dashes.
+- **Manual.** The head keeps `NAME(SECTION)` left and the shelf count right
+  (`tests/man.spec.js` reads `.r`); the less-style footer (`.seg.pg`) names the
+  page. The indent is a custom property (`--mi`) stepped down by container
+  queries on `.man`.
+- **Tests that moved with the design.** The outline buttons carry an
+  `aria-label` with the full title (label-in-name, `course.spec.js`); the
+  visible slug is `.s`, the title `.t.sr-only`. Shell punctuation that tests
+  read around (`#` before a step's kind, `/` after the stop number) is drawn in
+  CSS. `Alt+Shift+M` cycles main → rows → columns. Test edits: a tiebreak in
+  `wm.spec.js`'s swap test (the stack shares an x), and two tests that assumed
+  workspace 3 opens with the manual alone (`wm.spec.js` Alt+Q, `shell.spec.js`
+  bar) — it now opens with the manual, Terminal and Files (user's choice). The
+  bar's workspace numbers are bare (`1`–`4`), so `shell.spec.js` expects those.
+- **Walls** are 1600px at a per-recipe quality to stay inside the 64 KB budget
+  (`perf.spec.js`). Perf tests are timing-sensitive; on a slow sandbox run
+  them with `--workers=1`.
+- **Walls.** `tools/mist.py` regenerates the fog walls from the project's own
+  plates. The user's reference images must never ship.
+- **Playwright** needs Chrome at `/opt/google/chrome/chrome` (`channel:
+  'chrome'`). In a sandbox where Chrome lives elsewhere, symlink it there. A
+  timed-out run can leave `http.server` on 8928 holding the port; kill it.
 
 ### The study (workspace 2)
 
@@ -371,11 +528,10 @@ What it looks like is in DESIGN.md §2–§3 and §5; why, in
 `moodboard/v9-cab/BUILD.md`. How it hangs together:
 
 - **One scene for the machine.** `sceneNow()` (ui/desktop.js) is the only
-  answer: the saved `state.scene` (`night` or `ice`), turned into `late` by
-  the clock from 01:30 to 05:00, or `?scene=`. `paintCab()` puts it on
+  answer: `night`, turned into `late` by
+  the clock from 01:30 to 05:00, or `?scene=night|late`. `paintCab()` puts it on
   `<html>` and `<body>` as `data-scene` on every workspace change, every
-  30 s and whenever a choice is made (the desk's menu or
-  settings), swaps the 未 mark (snow / slate) in the bar and the terminal,
+  30 s, keeps the 未 mark (snow) in the bar and the terminal,
   and paints `city-<scene>` through `core/walls.js` (with its LQIP).
 - **Tokens, not overrides.** `41-cab.css` redefines the shared tokens on
   `:root` (`--fg…--fg-4`, `--surface-solid`, `--pane`, `--accent` = the
@@ -390,8 +546,8 @@ What it looks like is in DESIGN.md §2–§3 and §5; why, in
 - **The manual** keeps `man.js`'s markup; the lesson look is all CSS, with a
   container query (`.man`, under 560px) for the narrow pane beside the
   terminal and the files: there a line's note drops under its code.
-- **The terminal** opens on the 未 mark (`tty.js` `markImg()`, the snow or
-  slate picture from `assets/crane/`), the same mark as the bar's.
+- **The terminal** opens on the 未 mark (`tty.js` `markImg()`, the snow
+  picture from `assets/crane/`), the same mark as the bar's.
 - **The wall** is made, not drawn: `tools/assets.py` blurs the desk's plates
   (`soft` picks: 768px wide, radius 5, q62) into `assets/walls/`, and
   regenerates `src/data/walls.js`. Only tonight's city loads (~6KB).
@@ -400,7 +556,122 @@ What it looks like is in DESIGN.md §2–§3 and §5; why, in
   JPEG stays in `assets/`), the terminal's PETSCII mark, the old peek wording
   ("wallpaper only" is "the city only").
 
-### The crane desk (workspace 1)
+### The city desk (workspace 1)
+
+What it does is in DESIGN.md §4. How it hangs together:
+
+- **The picture is made elsewhere.** The koi-kit project (a folder beside
+  this one on the owner's Mac, not in this repository; its notes are
+  `koi-kit/STATE.md`) builds the city in Blender and renders it on a cloud
+  machine. Three of its tools matter here: `units.py` renders the light of
+  each unit window alone, `unitcomps.sh` puts each one into the picture
+  (cold and warm), and this repository's `tools/citydesk.py` turns the
+  result into what the site loads:
+  `python3 tools/citydesk.py --kit ../koi-kit --motion out/motion18` writes `assets/city/city.avif`,
+  `city.webp`, `lights.webp`, `stage.avif`, `traffic.mp4`, `sharks.mp4`
+  and `src/data/city.js`. The site never loads from the kit.
+- **What moves.** The sharks circling the city and the traffic are made in
+  the kit and come to the site as two films. The kit's tools, in order:
+  - `orbit18_cloud.sh` runs `orbit.py course=18` for both sharks, every frame
+    of one round (2400 frames, 80 s), hidden where the city is nearer.
+    Their paths in `holo.py` begin at the still's positions and headings.
+    `flight18.py` guides fins and tails clear of the surrounding buildings.
+    See `koi-kit/ASTRA_NOTES.md` for the clearance and visibility checks.
+  - A cloud render of the city with the sharks' light at 36 places round
+    the two ovals gives that light on the roofs and streets; `motion.py`
+    blends the two nearest places for each frame.
+  - `traffic.py` and `lanes.py` render the vehicles alone, flowing along
+    the kit's own lanes. From 640 source frames `motion.py` reconstructs
+    800 frames for one period (26⅔ s). `softlights.py` places the head
+    and tail lights at the exact time of each exposure rather than using
+    the original render's flickering, undersampled points.
+  - The stage is a cloud render of its own: the city without vehicles,
+    sharks and their light. (Taking them out of the still afterwards left
+    dirt on the walls.) `stagepage.py` packs it as `stage.avif`.
+  - `motion.py` puts each frame together in scene light on the stage, with
+    the stage's air and a glare of its own, and sends it through the
+    picture's colour treatment. It writes each frame as two layers, `dim`
+    and `add`: the stage times `dim`, with `add` laid over it as light, is
+    that frame. The traffic's `add` is simply added (`lighter`), which is
+    exact on the stage. The sharks' is laid with `screen`, because their
+    film lies over the traffic's (see the limits below). `film18_cloud.sh`
+    runs it on the cloud and joins the pieces. `polish18.py` softens the
+    tiny light changes at the sharks' 80-frame joins and the loop boundary.
+  - `citydesk.py` copies the stage and the films, holds what the page will
+    show against ten moments rendered whole and prints how far off it
+    is, and finds a block of the picture that no film touches, which the
+    tests hold against the still.
+  - `city.js`: `roll()` fetches the stage and both films once the picture
+    is up (not under Still, not with the data saver), each film whole, so
+    it loops from memory. `paint()` copies the stage, kept at the screen's
+    pixels, and lays each film's two layers over it (`multiply`, then the
+    blend `src/data/city.js` names for that film), the traffic's first.
+    The films stand while the desk is away. Measured in Chrome on the M1
+    with the city moving: 60 frames a second at 2880 × 1800.
+  - Two films, because the traffic repeats three times in one round of
+    the sharks: as one film it was several times as large. Both are H.264
+    (High profile, 1920 × 2176, 30 frames a second): `traffic.mp4` is
+    2.6MB (packed with finer colour than x264's default, so its red
+    lights stay red: `chroma=` in `motion.py`), `sharks.mp4` 8.8MB.
+  - Two things found by looking at the first films, both mended in
+    `motion.py`. Read them before changing the traffic.
+    - A vehicle's light shone through the towers in front of it (about
+      3,500 pixels of a frame, as loose sparks on dark walls). Cause: the
+      vehicles' render gives each pixel the distance of its first sample
+      alone, and where that sample missed the vehicle the distance says
+      nothing. Those pixels now take the vehicle's place from `lanes.py`.
+      It also halved the traffic's film, from 10.7MB.
+    - The gate of the pink tower was far darker than in the approved
+      picture. The still's vehicles are lamps too, and the avenue's head
+      lights lit that front; the stage has no vehicles. That light is put
+      back into the stage as it stands in the still (`vlight=d7,d9`: the
+      render with the vehicles less the same render without them, on that
+      tower alone). It does not move with the traffic.
+  - Known limits: the two films know nothing of each other, so the page
+    only approximates how a shark lights passing cars. Against the ten
+    whole renders the mean worst-channel difference across the picture
+    was 2.92–3.23 of 255. Both sharks stay in the picture throughout on a
+    16:10 screen; the desk crops the picture at other aspect ratios and
+    extreme portrait or ultrawide crops can lose a shark.
+- **The lights.** `lights.webp` is one sheet of 24 cuts. Each is stored so
+  that `screen` over the picture gives back the city rendered with that
+  window lit. `citydesk.py --verify <picture> --state ccccccw` measures the
+  page's sum against a picture rendered with several windows lit
+  (`c` cold, `w` warm, `-` dark, one letter per unit).
+- **Same interface as the views before it.** `city.js` exports `World` with
+  what `ui/desktop.js` used of `koi.js` (`start`, `setScene`, `setMotion`,
+  `units`, `show`, `blink`, `face`, `keepClear`, `act`, `blank`, `scene`,
+  `missing`, `wake`, `report`). `report()` adds `lamps` (each unit's cold
+  and warm light, 0 to 1) and `drawn` (the canvas's pixels).
+- **The windows** are `CITY.units` in `src/data/city.js`: each unit's four
+  corners in the picture's pixels and where its two lights lie on the
+  sheet. Generated; do not edit.
+- **The name** stands under the tower: `NAME_Y` in `city.js` is its line in
+  the picture's pixels, `foot()` says where the fine line from the bracket
+  meets it, `room()` wraps a long name. The place was measured, not guessed
+  (DESIGN.md §4, "Why there"); if the picture changes, measure again.
+- **Fit.** `fit()` keeps the picture at least 16:10 wide and right-aligned.
+- **Paint.** The canvas is painted when a lamp or the size changes, not
+  every frame; a frame only places the bracket, the line, the name and the
+  button. Still changes a lamp at once.
+- **Without the picture** (a missing or broken file) `start()` throws, the
+  desk gets `.no-world`: the plain button, over `assets/city/city.webp` as
+  a background where the browser can load it.
+- **Opening** is `desk/leap.js` with motion forced to `still`: the plain
+  fade. The owner wants a smooth, minimal way in that fits the city; it is
+  not built.
+- **To look at it:** `tools/_out/shot.mjs` (not committed) takes the desk
+  at several sizes and states with a local server; the committed check is
+  `tests/desk.spec.js` ("the lamps" reads the canvas's own pixels).
+
+### The crane desk (workspace 1, replaced by the koi desk on 30 Nov, itself replaced on 14 Dec)
+
+The crane view's files were deleted on 30 Nov (`src/desk/world.js`,
+`stage.js`, `atmos.js`, `weather.js`, `life.js`, `led.js`, the plates in
+`assets/crane/`); `roads.js` and `ledfont.js` stay because they are still
+imported. The
+start-up, the clock and the sound described below are still true; the menu
+is only the workspace switch now, and tonight is no longer shown on the desk.
 
 What it does is in DESIGN.md §4. How it hangs together:
 
@@ -482,8 +753,9 @@ and below 620px the bar's words fold away (the apps button stays).
 
 ## 9. Testing state
 
-- `desk.spec.js` (19) is the desk: a fresh save, the city loading on sight
-  and holding off the desk, flips, Enter and click with the leap, reduced
+- `desk.spec.js` (23) is the desk: a fresh save, the city loading on sight
+  and holding off the desk, the lamps, the moving city (the films, the
+  picture under Still, a film missing), flips, Enter and click with the leap, reduced
   motion, the menu, Night/Ice, `?time=`, motion = effects, COMPLETE once, the
   move to MIMEI, tonight's time, the plain-button fallback, the six sizes,
   and the shell's own classes kept off the desk.
@@ -571,18 +843,19 @@ When changing the desk:
 
 ## 11. Suggested next steps
 
-1. **Move the climb's specs to the study** (§9), then on the Mac run
-   `npx playwright test`, write and review the visual baselines (§3;
-   `ws2-lesson` is the study now; `ws3-man`, `ws4-settings` and
-   `launcher` are the cab), then commit.
-2. Live with the study for a few evenings: is the drawer ever in the way,
-   does the outline's lamp keep up, is the drift calm enough behind the
-   words?
-3. Live with the cab for a few evenings: is the city too faint or too busy
-   behind the panes, does Ice read in daylight, is the lamp edge enough to
-   find the window in front?
-4. Optional: a pipeline script for `assets/crane/` like `tools/assets.py`,
-   so a new picture is one command.
+Agreed with the owner on 14 December, in this order:
+
+1. **Motion on the desk:** built (the sharks circle the city, the traffic
+   flows). He chose it on 16 Dec. He did not pick a view that leans with
+   the pointer.
+2. **The way into a lesson:** smooth and minimal, fitting the city
+   (`desk/leap.js` is still the plain fade).
+3. **A final render:** more samples, and larger than 1920 × 1080 so a Retina
+   screen is not stretched; then `tools/citydesk.py` again.
+4. Parked by the owner: windows on the other towers, the sky, and small
+   things in the picture (a dark station roof, no train, faint far towers).
+5. `assets/og/og.jpg` (the picture a shared link shows) is from a much
+   older version of the site.
 
 ---
 

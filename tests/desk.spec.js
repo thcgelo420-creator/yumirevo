@@ -1,9 +1,9 @@
-/* Workspace 1, the MIMEI desk: the city at night from the top of a crane, and
-   an LED sign on the hook that says where you are in the course. The sign is a
-   real button (Enter or a click opens its lesson with the leap; ← and → flip it
-   through every lesson), the corners are three quiet lines and a menu that
-   comes up with the mouse, Esc or Tab. Everything here is read from the real
-   course and the real progress; nothing on the sign is typed in. */
+/* Workspace 1, the MIMEI desk: the city at night (desk/city.js), with nothing over it.
+   On the picture there is only the clock (always), the 未 mark with the four
+   workspaces (up with the mouse, Esc or Tab) and the lesson's button: a bracket of
+   light on its unit's window and the name beside it (#cr-sign, "the sign" in these
+   tests), up with the mouse or a key. Enter or a click opens its lesson; ← and → go
+   through every lesson. Everything is read from the real course and progress. */
 import { test, expect, boot, key, activeWs } from './helpers.js';
 
 const desk = page => page.evaluate(() => window.ossuary.desk());
@@ -22,6 +22,8 @@ const faceMid = async page => {
   return { x: f.reduce((a, p) => a + p[0], 0) / 4, y: f.reduce((a, p) => a + p[1], 0) / 4 };
 };
 const menuOpacity = page => page.locator('#cr-menu').evaluate(el => +getComputedStyle(el).opacity);
+/** How far the lesson's bracket and name are up, 0..1. */
+const nameUp = async page => (await desk(page)).name;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 test.describe('the desk', () => {
@@ -43,25 +45,16 @@ test.describe('the desk', () => {
     const vp = page.viewportSize();
     expect(box, 'the desk is the whole screen').toEqual({ x: 0, y: 0, width: vp.width, height: vp.height });
 
-    /* the three quiet lines: the weather word, the clock, the date */
+    /* the one thing always on the picture: the clock */
     const now = await page.evaluate(() => { const d = new Date(); return { hm: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` }; });
     await expect(page.locator('.cr-clock')).toHaveText(/^\d\d:\d\d$/);
     expect(Math.abs(parseInt((await page.locator('.cr-clock').textContent()).replace(':', ''), 10) - parseInt(now.hm.replace(':', ''), 10)) % 2400).toBeLessThanOrEqual(1);
-    await expect(page.locator('.cr-wxw')).toHaveText(/^(drizzle|low cloud|snow)$/);
-    await expect(page.locator('.cr-date')).toHaveText(/^(sun|mon|tue|wed|thu|fri|sat) · \d\d · [a-z]{3}$/);
+    expect(await page.locator('.cr-hud').evaluate(el => getComputedStyle(el, '::before').content), 'nothing behind the clock').toMatch(/^(none|normal)$/);
 
-    /* a stranger's line, counted from the course */
-    const mins = all.reduce((n, l) => n + (l.mins || 0), 0);
-    await expect(page.locator('#cr-promise')).toHaveText(`${all.length} stops · about ${Math.round(mins / 60)} hours · you type every script in your own Roblox Studio (Windows or Mac)`);
-
-    /* the menu: tonight, the week, and the controls */
-    await expect(page.locator('#cr-goal-n')).toHaveText('0:00 / 1:00');
-    await expect(page.locator('#cr-goal')).toHaveAttribute('aria-label', /^(Tonight|Today): 0 minutes of your 1 hour goal$/);
-    await expect(page.locator('#cr-week > div')).toHaveCount(7);
-    await expect(page.locator('#cr-week i.now')).toHaveCount(1);
-    await expect(page.locator('#cr-nights')).toHaveText(/^0 study nights · week \d+$/);
-    await expect(page.locator('#cr-snd')).toHaveAttribute('aria-pressed', 'true');           // sound is on for a new visitor
-    await expect(page.locator('#desk .tog [data-t="night"]')).toHaveAttribute('aria-pressed', 'true');
+    /* the clean desk: no weather word, date, goal, week, notes, sound, scene or motion control on it */
+    for (const sel of ['.cr-wxw', '.cr-date', '#cr-promise', '#cr-goal', '#cr-week', '#cr-nights', '#oss-revisit', '#oss-bak', '#cr-snd', '#desk .tog', '#cr-gear', '#cr-pop', '.cr-scrim', '#desk .m.bl', '#desk .m.br'])
+      await expect(page.locator(sel), sel).toHaveCount(0);
+    expect(await page.locator('#desk button').count(), 'the lesson and the four workspaces').toBe(5);
     expect(errors).toEqual([]);
   });
 
@@ -71,8 +64,8 @@ test.describe('the desk', () => {
     let r = await desk(page);
     expect(r.world.missing).toEqual([]);
     expect(r.held).toBe(false);
-    await expect(page.locator('#desk .plate')).toHaveCount(1);
-    await expect(page.locator('#desk .led')).toHaveCount(1);
+    await expect(page.locator('#desk .city-host canvas')).toHaveCount(1);         // the city (desk/city.js)
+    await expect(page.locator('#desk .city-br')).toHaveCount(1);                  // the bracket on the unit's window
     await expect.poll(async () => (await desk(page)).fade).toBe(0);               // the fade-in is over
     await key(page, 'Alt+Digit2');
     expect(await activeWs(page)).toBe(2);
@@ -88,6 +81,172 @@ test.describe('the desk', () => {
     expect(r.held).toBe(false);
     expect(r.entered).toBe(true);
     expect(errors).toEqual([]);
+  });
+
+  test('the lamps: finished units burn cold, the unit you are in is the one warm lamp, and the light is in the picture', async ({ page, errors }) => {
+    const all = await (async () => { await boot(page); return written(page); })();
+    const units = [...new Set(all.map(l => l.g))];
+    const firstTwo = all.filter(l => units.indexOf(l.g) < 2).map(l => l.id);
+    /* what the picture holds where a unit's window is: the mean of its pixels' red, green and blue */
+    const glow = (p, unit) => p.evaluate(async unit => {
+      const { CITY } = await import('/src/data/city.js');
+      const c = document.querySelector('#desk .city-host canvas'), box = c.getBoundingClientRect(), k = c.width / box.width;
+      const s = Math.max(box.width / CITY.w, box.height / CITY.h), ox = (box.width - CITY.w * s) / 2, oy = (box.height - CITY.h * s) / 2;
+      const q = CITY.units[unit].quad, xs = q.map(p => (ox + p[0] * s) * k), ys = q.map(p => (oy + p[1] * s) * k);
+      const x = Math.floor(Math.min(...xs)), y = Math.floor(Math.min(...ys)), w = Math.ceil(Math.max(...xs)) - x, h = Math.ceil(Math.max(...ys)) - y;
+      const d = c.getContext('2d').getImageData(x, y, w, h).data, m = [0, 0, 0];
+      for (let i = 0; i < d.length; i += 4) { m[0] += d[i]; m[1] += d[i + 1]; m[2] += d[i + 2]; }
+      return m.map(v => v / (d.length / 4));
+    }, unit);
+    await up(page);
+    const dark = [await glow(page, 0), await glow(page, 1), await glow(page, 2), await glow(page, 5)];
+    let w = (await desk(page)).world;
+    expect(w.here, 'a fresh save is in unit I').toBe(0);
+    expect(w.lamps.warm).toEqual([1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    expect(w.lamps.cold, 'nothing is finished').toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    expect(w.drawn[0], 'drawn at the screen\'s own pixels').toBe(Math.round(page.viewportSize().width * await page.evaluate(() => devicePixelRatio)));
+    expect(dark[0][0], 'unit I is the warm lamp: more red than blue').toBeGreaterThan(dark[0][2] + 25);
+    await key(page, 'Alt+Digit2');                                                    // this page's desk holds while the other one is looked at
+
+    const ctx = await page.context().browser().newContext({ viewport: { width: 1600, height: 1000 }, baseURL: page.url().replace(/\/index\.html.*$/, '') });
+    const p2 = await ctx.newPage();
+    const errs = [];
+    p2.on('pageerror', e => errs.push(e.message));
+    p2.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+    await seed(p2, { done: firstTwo, mimei: 1, unitsSeen: units.slice(0, 2) });
+    await boot(p2);
+    await up(p2);
+    w = (await desk(p2)).world;
+    expect(w.done).toEqual([0, 1]);
+    expect(w.here).toBe(2);
+    expect(w.lamps.cold).toEqual([1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    expect(w.lamps.warm).toEqual([0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    const lit = [await glow(p2, 0), await glow(p2, 1), await glow(p2, 2), await glow(p2, 5)];
+    for (const u of [0, 1]) {
+      expect(lit[u][2], `unit ${u + 1} burns cold: more blue than red`).toBeGreaterThan(lit[u][0] + 15);
+      expect(lit[u][2], `unit ${u + 1} is lit`).toBeGreaterThan(dark[1][2] + 40);
+    }
+    expect(lit[2][0], 'unit III is the warm lamp').toBeGreaterThan(lit[2][2] + 25);
+    expect(lit[2][0]).toBeGreaterThan(dark[2][0] + 60);
+    for (const c of [0, 1, 2]) expect(Math.abs(lit[3][c] - dark[3][c]), 'a unit not reached is left as the city has it').toBeLessThan(3);
+    expect(errs).toEqual([]);
+    await ctx.close();
+    expect(errors).toEqual([]);
+  });
+
+  test('a city that finishes loading while another workspace is up is there on coming back', async ({ page, errors }) => {
+    let hold = true;
+    await page.route(/\/assets\/city\/.*\.(avif|webp)$/, async r => {
+      while (hold) await sleep(50);
+      await r.continue().catch(() => {});
+    });
+    await boot(page);
+    await key(page, 'Alt+Digit4');                                                    // away before the picture has come
+    await expect(page.locator('#win-settings')).toBeVisible();
+    hold = false;
+    await up(page);                                                                   // it arrives with the desk hidden
+    await key(page, 'Alt+Digit1');
+    await expect(page.locator('#cr-sign')).toBeVisible();
+    const vp = page.viewportSize(), dpr = await page.evaluate(() => devicePixelRatio);
+    expect((await desk(page)).world.drawn, 'fitted to the screen').toEqual([Math.round(vp.width * dpr), Math.round(vp.height * dpr)]);
+    const lit = await page.evaluate(() => {
+      const c = document.querySelector('#desk .city-host canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      let n = 0;
+      for (let i = 0; i < d.length; i += 4 * 97) if (d[i] + d[i + 1] + d[i + 2] > 24) n++;
+      return n / (d.length / (4 * 97));
+    });
+    expect(lit, 'the picture is on the canvas, not black').toBeGreaterThan(.5);
+    expect(errors).toEqual([]);
+  });
+
+  /* what the picture holds in two places: where the near shark's tail is when the loop begins (it swims on from there), and a piece of
+     the sky that no shark, no light of theirs and no car ever comes near (tools/citydesk.py says which: `quiet`).
+     Read from a copy: Chrome draws a canvas that has been read a few times on the processor from then on, and scales a picture a touch
+     differently there (a dozen values in these places), so reading the desk's own canvas would change what it shows next */
+  const places = page => page.evaluate(async () => {
+    const { CITY } = await import('/src/data/city.js');
+    const c = document.querySelector('#desk .city-host canvas'), box = c.getBoundingClientRect(), k = c.width / box.width;
+    const s = Math.max(box.width / CITY.w, box.height / CITY.h), ox = (box.width - CITY.w * s) / 2, oy = (box.height - CITY.h * s) / 2;
+    const copy = new OffscreenCanvas(c.width, c.height).getContext('2d', { willReadFrequently: true });
+    copy.drawImage(c, 0, 0);
+    const px = (x, y, w, h) => Array.from(copy.getImageData(Math.round((ox + x * s) * k), Math.round((oy + y * s) * k), Math.round(w * s * k), Math.round(h * s * k)).data);
+    return { tail: px(880, 440, 90, 120), city: px(...CITY.motion.quiet) };
+  });
+  const differ = (a, b) => a.reduce((n, v, i) => n + (Math.abs(v - b[i]) > 6 ? 1 : 0), 0);
+  const film = async page => (await desk(page)).world.film;
+  const moving = page => expect.poll(async () => { const f = await film(page); return !!f && f.up === 1 && f.on; }, { timeout: 30000 }).toBe(true);
+  const fetched = page => page.evaluate(() => performance.getEntriesByType('resource').filter(r => /assets\/city\//.test(r.name)).map(r => ({ file: r.name.split('/').pop(), asked: r.startTime, came: r.responseEnd })));
+  const MOVES = /^(stage|traffic|sharks)\./;
+
+  test('the city moves: the films come after the picture, the sharks swim on, what nothing passes stays as it was, and off the desk it all holds', async ({ page, errors }) => {
+    await boot(page, { query: '?noboot&fx=3' });
+    await up(page);
+    const still = await places(page);                                                 // the picture, before anything moves
+    await moving(page);
+    const a = await places(page);
+    await sleep(1500);
+    const b = await places(page);
+    expect(differ(a.tail, b.tail), 'the near shark has swum on').toBeGreaterThan(200);
+    expect(differ(a.city, b.city), 'where nothing passes, nothing changes').toBe(0);
+    /* the picture and the stage are two files, packed apart: a few values in ten thousand sit a little apart (10 of 49,284 when this was written) */
+    expect(differ(still.city, b.city), 'and it is the picture that came first').toBeLessThan(still.city.length / 1000);
+    const w = (await desk(page)).world;
+    expect(w.missing).toEqual([]);
+    const files = await fetched(page), pic = files.find(f => /^city\./.test(f.file)), moves = files.filter(f => MOVES.test(f.file));
+    expect(moves.map(f => f.file).sort()).toEqual(['sharks.mp4', 'stage.avif', 'traffic.mp4']);
+    for (const f of moves) expect(f.asked, `${f.file} is asked for once the picture has come`).toBeGreaterThanOrEqual(pic.came);
+    /* off the desk the films hold their place, and go on from it */
+    await key(page, 'Alt+Digit2');
+    await expect.poll(async () => (await desk(page)).held).toBe(true);
+    await expect.poll(async () => (await film(page)).on, { message: 'the films stand while the desk is away' }).toBe(false);
+    const at = (await film(page)).at;
+    await sleep(600);
+    expect((await film(page)).at, 'nothing moves while the desk is away').toEqual(at);
+    await key(page, 'Alt+Digit1');
+    await expect.poll(async () => (await film(page)).at.every((t, i) => t > at[i]), { message: 'and go on from there' }).toBe(true);
+    expect((await fetched(page)).filter(f => MOVES.test(f.file)).length, 'nothing is fetched a second time').toBe(3);
+    expect(errors).toEqual([]);
+  });
+
+  test('standing still, the city is the picture as rendered and nothing more is fetched; set to Still while it moves, it is the picture again', async ({ page, errors }) => {
+    await boot(page, { query: '?noboot&fx=0' });
+    await up(page);
+    await sleep(700);
+    expect(await film(page), 'no films').toBe(null);
+    expect((await fetched(page)).filter(f => MOVES.test(f.file)), 'neither the stage nor a film is fetched').toEqual([]);
+    const rest = await places(page);
+    await boot(page, { query: '?noboot&fx=3' });
+    await up(page);
+    await moving(page);
+    await sleep(1500);
+    expect(differ((await places(page)).tail, rest.tail), 'the shark has left its place in the picture').toBeGreaterThan(200);
+    await key(page, 'Alt+Digit4');
+    await page.locator('#set-fx-static').click();
+    await key(page, 'Alt+Digit1');
+    await expect.poll(async () => (await desk(page)).world.motion).toBe('still');
+    await expect.poll(async () => differ((await places(page)).tail, rest.tail), { message: 'the picture as it was rendered' }).toBe(0);
+    expect(await film(page)).toMatchObject({ up: 0, on: false });
+    /* and back: the moving city comes up again over the picture */
+    await key(page, 'Alt+Digit4');
+    await page.locator('#set-fx-full').click();
+    await key(page, 'Alt+Digit1');
+    await moving(page);
+    expect(errors).toEqual([]);
+  });
+
+  test('where a film cannot be had the city stays the picture, and the desk goes on', async ({ page, errors }) => {
+    await page.route(/\/assets\/city\/sharks\.mp4$/, r => r.fulfill({ status: 404, body: '' }));
+    await boot(page, { query: '?noboot&fx=3' });
+    await up(page);
+    const rest = await places(page);
+    await expect.poll(async () => (await desk(page)).world.missing, { timeout: 15000 }).toEqual(['films']);
+    expect(await film(page)).toBe(null);
+    await sleep(400);
+    expect(differ((await places(page)).tail, rest.tail), 'the picture stays').toBe(0);
+    await expect(page.locator('#cr-sign')).toBeVisible();
+    await key(page, 'ArrowRight');                                                    // the lesson's button still works
+    await expect.poll(async () => (await shown(page)).id).not.toBe((await written(page))[0].id);
+    expect(errors.filter(e => !/sharks\.mp4|404/.test(e)), 'nothing else went wrong').toEqual([]);
   });
 
   test('← and → flip the sign through every lesson, wrap at the ends, and say so', async ({ page, errors }) => {
@@ -140,19 +299,12 @@ test.describe('the desk', () => {
     expect(errors).toEqual([]);
   });
 
-  test('under reduced motion the desk is still, says why, and the leap is a short fade', async ({ page, errors }) => {
+  test('under reduced motion the desk is still, and the leap is a short fade', async ({ page, errors }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await boot(page);
     await up(page);
     expect((await desk(page)).motion).toBe('still');
     expect((await desk(page)).world.motion).toBe('still');
-    await key(page, 'Escape');
-    await page.locator('#cr-gear').click();
-    await expect(page.locator('#cr-pop')).toBeVisible();
-    await expect(page.locator('#cr-rm')).toBeVisible();
-    await expect(page.locator('#desk .seg [data-m="still"]')).toHaveAttribute('aria-pressed', 'true');
-    await key(page, 'Escape');                                                        // closes the popover
-    await expect(page.locator('#cr-pop')).toBeHidden();
     const t0 = Date.now();
     await page.locator('#cr-sign').focus();
     await key(page, 'Enter');
@@ -165,13 +317,23 @@ test.describe('the desk', () => {
     await boot(page);
     await up(page);
     expect(await menuOpacity(page)).toBe(0);
+    /* arriving shows the lesson's name once; left alone it goes, and the unit windows stay lit */
+    await expect.poll(() => nameUp(page), { timeout: 15000 }).toBe(0);
+    expect((await desk(page)).world.here, 'the lamp of the unit you are in').toBe(0);
     await page.mouse.move(600, 400);
     await page.mouse.move(640, 420);
     await expect.poll(() => menuOpacity(page)).toBeGreaterThan(.95);
+    await expect.poll(() => nameUp(page), { timeout: 4000 }).toBeGreaterThan(.95);
     expect((await desk(page)).menu.idle).toBe(false);
     /* 2.6s still, then it goes — on the desk's clock, which slows with the frames on a loaded machine (dt ≤ 0.1s) */
     await expect.poll(() => menuOpacity(page), { timeout: 12000 }).toBe(0);
     expect((await desk(page)).menu.idle).toBe(true);
+    await expect.poll(() => nameUp(page), { timeout: 12000 }).toBe(0);
+    /* a key on the desk brings the name up without the switch */
+    await key(page, 'ArrowRight');
+    await expect.poll(() => nameUp(page), { timeout: 4000 }).toBeGreaterThan(.95);
+    expect(await menuOpacity(page)).toBe(0);
+    await key(page, 'ArrowLeft');
     await key(page, 'Escape');
     expect((await desk(page)).menu.pinned).toBe(true);
     await expect.poll(() => menuOpacity(page)).toBeGreaterThan(.95);
@@ -197,50 +359,30 @@ test.describe('the desk', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Night or Ice is remembered, and the menu walks to the other workspaces', async ({ page, errors }) => {
+  test('there is no light scene: an old save that chose Ice opens as night, and the switch walks to the other workspaces', async ({ page, errors }) => {
+    await seed(page, { scene: 'ice', mimei: 1 });
     await boot(page, { query: '?noboot&time=23:30' });
     await up(page);
     expect((await desk(page)).scene).toBe('night');
-    await expect(page.locator('.cr-wxw')).toHaveText('drizzle');
-    await key(page, 'Escape');
-    await page.locator('#desk .tog [data-t="ice"]').click();
-    await expect(page.locator('#desk .tog [data-t="ice"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#desk')).toHaveClass(/\bice\b/);
-    await expect.poll(async () => (await desk(page)).world.scene, { timeout: 4000 }).toBe('ice');
-    await expect(page.locator('.cr-wxw')).toHaveText('snow');
-    expect(await page.evaluate(() => window.ossuary.state.scene)).toBe('ice');
-    await page.reload();
-    await page.waitForFunction(() => window.ossuary && !document.body.classList.contains('booting'));
-    await up(page);
-    expect((await desk(page)).scene).toBe('ice');
-    await expect(page.locator('#desk')).toHaveClass(/\bice\b/);
-    await expect(page.locator('.cr-mark')).toHaveAttribute('src', /mark-slate/);
+    expect(await page.evaluate(() => window.ossuary.state.scene)).toBe('night');
+    await expect(page.locator('#desk')).not.toHaveClass(/\bice\b/);
     /* the workspace buttons */
     await key(page, 'Escape');
     await page.locator('#cr-menu .ws [data-ws="4"]').click();
     expect(await activeWs(page)).toBe(4);
     await expect(page.locator('#win-settings')).toBeVisible();
+    await expect(page.locator('#set-scene-ice'), 'no scene control in settings').toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.dataset.scene)).toBe('night');
     expect(errors).toEqual([]);
   });
 
-  test('the shell keeps its own classes: tonight keeps the desk ink in Ice, and the menu does not breathe', async ({ page, errors }) => {
-    /* the shell has its own .goal (the goals list) and .live (a breathing dot);
-       both once reached the desk: tonight went bone-grey on Ice, the menu pulsed */
-    await seed(page, { scene: 'ice', mimei: 1 });
+  test('the shell keeps its own classes: the switch does not breathe', async ({ page, errors }) => {
+    /* the shell has a .live (a breathing dot); it once reached the desk and the menu pulsed */
     await boot(page, { query: '?noboot&fx=3&time=23:30' });
     await up(page);
-    expect((await desk(page)).scene).toBe('ice');
     await key(page, 'Escape');
     await expect.poll(() => menuOpacity(page)).toBeGreaterThan(.95);
-    const look = await page.evaluate(() => {
-      const cs = sel => getComputedStyle(document.querySelector(sel));
-      const menu = cs('#cr-menu'), goal = cs('#cr-goal'), corner = cs('#desk .m.bl');
-      return { anim: menu.animationName, ink: goal.color, corner: corner.color, pad: goal.paddingLeft, edge: goal.borderLeftWidth, bg: goal.backgroundColor };
-    });
-    expect(look.anim, 'the menu fades on the desk clock, nothing else').toBe('none');
-    expect(look.ink, 'tonight is written in the corner ink').toBe(look.corner);
-    expect([look.pad, look.edge]).toEqual(['0px', '0px']);
-    expect(look.bg).toBe('rgba(0, 0, 0, 0)');
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('#cr-menu')).animationName), 'the switch fades on the desk clock, nothing else').toBe('none');
     const ops = [];
     for (let i = 0; i < 6; i++) { ops.push(await menuOpacity(page)); await sleep(350); }
     expect(Math.min(...ops), 'pinned, it holds still').toBeGreaterThan(.95);
@@ -252,26 +394,20 @@ test.describe('the desk', () => {
     await up(page);
     expect((await desk(page)).scene).toBe('late');
     await expect(page.locator('.cr-clock')).toHaveText('02:40');
-    await expect(page.locator('.cr-wxw')).toHaveText('low cloud');
     expect(errors).toEqual([]);
   });
 
-  test('the motion setting is the effects setting: Full, Calm and Still', async ({ page, errors }) => {
+  test('the motion setting is the effects setting, in Settings: Full, Calm and Still', async ({ page, errors }) => {
     await boot(page);
     await up(page);
-    await key(page, 'Escape');
-    await page.locator('#cr-gear').click();
-    await expect(page.locator('#cr-gear')).toHaveAttribute('aria-expanded', 'true');
     for (const [m, pref] of [['still', 'static'], ['calm', 'minimal'], ['full', 'full']]) {
-      await page.locator(`#desk .seg [data-m="${m}"]`).click();
-      await expect(page.locator(`#desk .seg [data-m="${m}"]`)).toHaveAttribute('aria-pressed', 'true');
+      await key(page, 'Alt+Digit4');
+      await page.locator(`#set-fx-${pref}`).click();
+      await expect(page.locator(`#set-fx-${pref}`)).toHaveAttribute('aria-pressed', 'true');
+      await key(page, 'Alt+Digit1');
       expect((await desk(page)).motion).toBe(m);
-      expect((await desk(page)).world.motion).toBe(m);
-      expect(await page.evaluate(() => window.ossuary.fx().preference)).toBe(pref);
+      await expect.poll(async () => (await desk(page)).world.motion).toBe(m);
     }
-    await page.locator('#cr-all').click();
-    expect(await activeWs(page)).toBe(4);
-    await expect(page.locator('#set-fx-full')).toHaveAttribute('aria-pressed', 'true');
     expect(errors).toEqual([]);
   });
 
@@ -279,6 +415,7 @@ test.describe('the desk', () => {
     const all = await (async () => { await boot(page); return written(page); })();
     const firstUnit = all.filter(l => l.g === all[0].g).map(l => l.id);
     const next = all.find(l => l.g !== all[0].g);
+    await key(page, 'Alt+Digit2');                                                    // this page's desk holds: two live cities at full HD are more than one graphics card likes
     const ctx = await page.context().browser().newContext({ viewport: { width: 1440, height: 900 }, baseURL: page.url().replace(/\/index\.html.*$/, '') });
     const p2 = await ctx.newPage();
     const errs = [];
@@ -353,13 +490,12 @@ test.describe('the desk', () => {
     await key(page, 'Alt+Digit1');
     const b = await tick(60000);
     expect(b.tonight, 'the desk is not study').toBe(a.tonight);
-    /* Settings changes the goal, and the desk's bar follows */
+    /* Settings changes the goal (the desk shows no goal any more) */
     await key(page, 'Alt+Digit4');
     await page.locator('#set-goal-30').click();
     await expect(page.locator('#set-goal-30')).toHaveAttribute('aria-pressed', 'true');
     expect(await page.evaluate(() => window.ossuary.state.goalMins)).toBe(30);
-    await key(page, 'Alt+Digit1');
-    await expect(page.locator('#cr-goal-n')).toHaveText(/^0:00 \/ 0:30$/);
+    await expect(page.locator('#cr-goal-n')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 
@@ -383,7 +519,7 @@ test.describe('the desk', () => {
   });
 
   test('without the city the sign is a plain button that still opens the lesson', async ({ page, errors }) => {
-    await page.route('**/src/desk/world.js', route => route.fulfill({ status: 200, contentType: 'text/javascript', body: 'throw new Error("no city tonight");' }));
+    await page.route('**/src/desk/city.js', route => route.fulfill({ status: 200, contentType: 'text/javascript', body: 'throw new Error("no city tonight");' }));
     await boot(page);
     await expect(page.locator('#desk')).toHaveClass(/no-world/);
     await expect(page.locator('#cr-sign')).toBeVisible();
@@ -403,12 +539,13 @@ test.describe('the desk', () => {
       await expect.poll(() => menuOpacity(page)).toBeGreaterThan(.95);
       const g = await page.evaluate(() => {
         const r = s => { const b = document.querySelector(s).getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; };
-        return { tl: r('#desk .m.tl'), bl: r('#desk .m.bl'), br: r('#desk .m.br'), hud: r('#desk .cr-hud'), vw: innerWidth, vh: innerHeight };
+        return { tl: r('#desk .m.tl'), hud: r('#desk .cr-hud'), vw: innerWidth, vh: innerHeight };
       });
-      const f = (await desk(page)).world.face;
+      const wd = (await desk(page)).world, f = wd.face;
       const face = { l: Math.min(...f.map(p => p[0])), r: Math.max(...f.map(p => p[0])), t: Math.min(...f.map(p => p[1])), b: Math.max(...f.map(p => p[1])) };
+      const bracket = { l: wd.br[0], t: wd.br[1], r: wd.br[2], b: wd.br[3] };
       const meet = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
-      const blocks = { tl: g.tl, bl: g.bl, br: g.br, hud: g.hud };
+      const blocks = { tl: g.tl, hud: g.hud };
       for (const [k, b] of Object.entries(blocks)) {
         expect(b.l, `${k} left`).toBeGreaterThanOrEqual(0);
         expect(b.t, `${k} top`).toBeGreaterThanOrEqual(0);
@@ -419,10 +556,14 @@ test.describe('the desk', () => {
       for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
         expect(meet(blocks[names[i]], blocks[names[j]]), `${names[i]} meets ${names[j]}`).toBe(false);
       }
-      expect(meet(face, g.tl), 'the sign is clear of the menu').toBe(false);
-      expect(meet(face, g.hud), 'the sign is clear of the clock').toBe(false);
-      expect(face.l).toBeGreaterThanOrEqual(0);
-      expect(face.t).toBeGreaterThanOrEqual(0);
+      /* the lesson's button is the name and the bracket on the unit's window: each is clear of every corner, and whole */
+      for (const [what, box] of [['name', face], ['bracket', bracket]]) {
+        for (const k of names) expect(meet(box, blocks[k]), `the lesson's ${what} meets ${k}`).toBe(false);
+        expect(box.l, `${what} left`).toBeGreaterThanOrEqual(0);
+        expect(box.t, `${what} top`).toBeGreaterThanOrEqual(0);
+        expect(box.r, `${what} right`).toBeLessThanOrEqual(g.vw);
+        expect(box.b, `${what} bottom`).toBeLessThanOrEqual(g.vh);
+      }
       expect(errors).toEqual([]);
     });
   }

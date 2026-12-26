@@ -7,15 +7,14 @@
    ════════════════════════════════════════════════════════════════════════════ */
 
 import { defineWindow, openWindow, activeWs, isOpen, onWM } from '../core/wm.js';
-import { state, save, clearProgress, progressSummary, dayKey, progressFile, readProgressFile, applyProgress, storageTrouble, clearTrouble, hasBackup, seeBackup, BAK_KEY } from '../core/state.js';
+import { state, save, clearProgress, progressSummary, missList, dayKey, progressFile, readProgressFile, applyProgress, storageTrouble, clearTrouble, hasBackup, seeBackup, BAK_KEY } from '../core/state.js';
 import { fxPreference, fxLevel, setFxPreference, setRain, rainWanted, setPeek, onFx, FX_PREFS } from '../core/effects.js';
 import { sound } from '../core/sound.js';
 import { log, announce } from '../core/journal.js';
 import { KEYMAP } from '../core/keys.js';
 import { escAttr as esc, icon, onPaint, repaint } from './window.js';
-import { paintSessions } from './session.js';
-import { paintCab } from './cab.js';
-import { sceneNow } from './desktop.js';
+import { lessonById } from '../data/course.js';
+import { paintSessions, openLesson } from './session.js';
 import { showGoals, showJournal } from './goals.js';
 
 let api = null, bodyEl = null, fileEl = null;
@@ -154,9 +153,23 @@ function clearHtml(sum) {
     </div>`;
 }
 
+/* questions missed before, the oldest first; the button opens the oldest at its question (it was on the desk until the desk went clean) */
+function revisitRow() {
+  const misses = missList(), n = misses.length;
+  if (!n) return '';
+  const m = misses[0], l = lessonById(m.lessonId), where = l ? `${l.n} ${l.title}` : m.lessonId;
+  return row('to revisit', `${n === 1 ? 'a question' : 'questions'} you missed · the oldest is in ${esc(where)}`,
+    `<button class="btn ghost" id="oss-revisit" data-lesson="${esc(m.lessonId)}" data-probe="${esc(m.probeId)}">${n} to revisit</button>`);
+}
+
 function row(label, sub, control) {
   return `<div class="srow"><span class="d">${label}${sub ? ` <span class="sub">${sub}</span>` : ''}</span>${control}</div>`;
 }
+/* a meter of cells beside a count (45-rice.css; decoration, the count itself is the text) */
+const meter = (a, b) => {
+  const n = a && b ? Math.max(1, Math.round(a / b * 24)) : 0;
+  return `<span class="set-meter" aria-hidden="true">${Array.from({ length: 24 }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</span>`;
+};
 const sw = (on, id, label) => `<button class="sw" role="switch" aria-checked="${on}" id="${id}" aria-label="${label}"></button>`;
 
 function paint() {
@@ -170,10 +183,6 @@ function paint() {
     <div class="pane">
       <section class="rowset">
         <h3>the machine</h3>
-        ${row('scene', `now ${sceneNow()} · night turns late from 01:30 to 05:00 · ice is light, here, on the desk and on the climb`, `
-          <span class="segbar" role="group" aria-label="Scene">
-            ${['night', 'ice'].map(k => `<button data-scene="${k}" id="set-scene-${k}" aria-pressed="${(sceneNow() === 'ice') === (k === 'ice')}">${k}</button>`).join('')}
-          </span>`)}
         ${row('effects', `now ${LEVEL_WORDS[level]} (level ${level}) · the desk moves: ${deskMotion(level)}`, `
           <span class="segbar" role="group" aria-label="Effects level">
             <button data-fx="auto" id="set-fx-auto" aria-pressed="${pref === 'auto'}">auto</button>
@@ -192,9 +201,10 @@ function paint() {
           <span class="segbar" role="group" aria-label="Tonight’s goal">
             ${GOALS_MIN.map(m => `<button data-goal="${m}" id="set-goal-${m}" aria-pressed="${state.goalMins === m}">${goalWord(m)}</button>`).join('')}
           </span>`)}
-        ${row('sessions finished', `${sum.done} of ${sum.total} on the line`, `<b>${sum.done}/${sum.total}</b>`)}
-        ${row('checkpoints', 'ticked in lessons, runbooks and the goals window', `<b>${sum.cps}/${sum.totalCps}</b>`)}
+        ${row('sessions finished', `${sum.done} of ${sum.total} on the line`, `${meter(sum.done, sum.total)}<b>${sum.done}/${sum.total}</b>`)}
+        ${row('checkpoints', 'ticked in lessons, runbooks and the goals window', `${meter(sum.cps, sum.totalCps)}<b>${sum.cps}/${sum.totalCps}</b>`)}
         ${row('streak', 'days in a row with MIMEI open', `<b>${sum.streak} ${sum.streak === 1 ? 'day' : 'days'}</b>`)}
+        ${revisitRow()}
         <div class="srow">
           <span class="d">look at it <span class="sub">tick checkpoints, read the log</span></span>
           <span class="row" style="display:flex;gap:6px">
@@ -214,7 +224,7 @@ function paint() {
 
       <section class="rowset">
         <h3>keyboard</h3>
-        <div class="kbdlist">
+        <div class="kbdlist" tabindex="0" role="group" aria-label="Keyboard shortcuts">
           ${KEYMAP.map(({ k, d }) => `<span class="ks">${k.map(x => `<kbd>${x}</kbd>`).join('')}</span><span class="d">${d}</span>`).join('')}
         </div>
       </section>
@@ -224,7 +234,7 @@ function paint() {
            Nothing on this site runs Luau: every script goes into your own Roblox Studio.</p>
         <p>No build step, no framework, no tracking. Your progress lives in this
            browser only (<code>${'localStorage'}</code> key <code>ossuary-1</code>, the name it had before MIMEI) — it is never sent anywhere. Export keeps a copy as a file you can bring back.</p>
-        <p>The desk’s city, its sign and its sound are drawn in the browser from the pictures in <code>assets/crane/</code>. Inter and IBM Plex Mono are under the SIL Open Font License (<code>assets/fonts/</code>).</p>
+        <p>The desk is a city at night, one rendered picture in <code>assets/city/</code>; each unit of the course is a window on one of its towers, and the page lights it. The same city, out of focus, is behind these windows. The sound is made in the browser too. M PLUS 1 Code, Inter and IBM Plex Mono are under the SIL Open Font License (<code>assets/fonts/</code>).</p>
         <p>The course text lives in <code>content/*.md</code>; the machine reads it at startup.</p>
       </section>
     </div>`;
@@ -236,17 +246,6 @@ function paint() {
     log('dim', `[ * ] effects set to ${pref}`);
     paint();
     repaint();
-  });
-  bodyEl.querySelectorAll('[data-scene]').forEach(b => b.onclick = () => {
-    const k = b.dataset.scene;
-    if ((sceneNow() === 'ice') === (k === 'ice')) return;
-    state.scene = k;
-    save();
-    sound.click();
-    sound.scene(sceneNow());
-    log('dim', `[ * ] scene: ${k}`);
-    paintCab();
-    paint();
   });
   bodyEl.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => {
     const m = +b.dataset.goal;
@@ -269,6 +268,8 @@ function paint() {
     repaint();
   };
   bodyEl.querySelector('#set-peek').onclick = () => setPeek(true, { focusBack: true });
+  const rv = bodyEl.querySelector('#oss-revisit');
+  if (rv) rv.onclick = () => openLesson(rv.dataset.lesson, { probe: rv.dataset.probe });
   bodyEl.querySelector('#set-goals').onclick = () => showGoals();
   bodyEl.querySelector('#set-journal').onclick = () => showJournal();
   const on = (id, fn) => { const el = bodyEl.querySelector(`#${id}`); if (el) el.onclick = fn; };

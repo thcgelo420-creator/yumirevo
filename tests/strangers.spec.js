@@ -1,5 +1,5 @@
 /* Critique batch 3: what a stranger needs on a cold, hosted first visit.
-   - the desk says what this is while nothing is ticked, counted from the course (a line under its clock)
+   - (was: a line under the desk's clock saying what this is; the desk is only the city now, 30 Nov)
    - progress can be exported, imported (checked first) and cleared in two inline steps
    - an unreadable store or a failed save keeps the old text as ossuary-1.bak and says so once
    - the place in each lesson (step, scroll, answered probes) comes back
@@ -22,61 +22,16 @@ const seed = (page, store, raw = null) => page.addInitScript(([store, raw]) => {
 const settings = async page => { await key(page, 'Alt+Digit4'); await expect(page.locator(S)).toBeVisible(); };
 const first3 = page => page.locator(`${DOC} .runbook[data-task='first-three'] .checks li`);
 
-test.describe('the first screen says what this is (#7)', () => {
-  const course = page => page.evaluate(async () => {
-    const { writtenLessons } = await import('/src/data/course.js');
-    const all = writtenLessons();
-    return { stops: all.length, mins: all.reduce((n, l) => n + (l.mins || 0), 0) };
-  });
-  const line = page => page.locator('#cr-promise');
-
-  test('one quiet line, counted from the course, while nothing is ticked', async ({ page, errors }) => {
+test.describe('the first screen is only the city (#7, changed 30 Nov)', () => {
+  test('the desk carries no line of words: the clock, and nothing under it', async ({ page, errors }) => {
+    /* the stranger's line ("52 stops · about 17 hours · ...") left the desk when it went clean; the page description says it */
     await boot(page);
-    const c = await course(page);
-    expect(c.stops).toBeGreaterThan(0);
-    await expect(line(page)).toHaveText(`${c.stops} stops · about ${Math.round(c.mins / 60)} hours · you type every script in your own Roblox Studio (Windows or Mac)`);
+    await expect(page.locator('#cr-promise')).toHaveCount(0);
+    await expect(page.locator('#desk .cr-hud > *')).toHaveCount(1);
+    await expect(page.locator('#desk .cr-clock')).toHaveText(/^\d\d:\d\d$/);
+    expect(await page.locator('meta[name=description]').getAttribute('content')).toMatch(/your own Roblox Studio/);
     expect(errors).toEqual([]);
   });
-
-  test('the first tick retires it, live and after a reload', async ({ page, errors }) => {
-    await boot(page, { hash: '#/2.1' });
-    await expect(line(page)).not.toHaveAttribute('hidden', /.*/);
-    for (let i = 0; i < 3; i++) await first3(page).nth(i).click();
-    expect((await progress(page)).cps).toBeGreaterThan(0);
-    await key(page, 'Alt+Digit1');
-    await expect(line(page)).toBeHidden();
-    await expect(line(page)).toHaveAttribute('hidden', '');
-    await page.reload();
-    await up(page);
-    await key(page, 'Alt+Digit1');
-    await expect(line(page)).toHaveAttribute('hidden', '');
-    expect(errors).toEqual([]);
-  });
-
-  for (const [w, h] of [[1280, 800], [1366, 657]]) {
-    test(`the line sits under the clock, on screen and clear of the sign, at ${w}×${h}`, async ({ page, errors }) => {
-      await page.setViewportSize({ width: w, height: h });
-      await boot(page);
-      const desk = () => page.evaluate(() => window.ossuary.desk());
-      await expect.poll(async () => (await desk()).started, { timeout: 8000 }).toBe(true);
-      await page.evaluate(() => document.fonts.ready);
-      await expect(line(page)).toBeVisible();
-      const g = await page.evaluate(() => {
-        const r = s => { const q = document.querySelector(s).getBoundingClientRect(); return { l: q.left, t: q.top, r: q.right, b: q.bottom }; };
-        return { clock: r('#desk .cr-clock'), line: r('#cr-promise'), fs: parseFloat(getComputedStyle(document.getElementById('cr-promise')).fontSize), vw: innerWidth, vh: innerHeight };
-      });
-      const f = (await desk()).world.face;
-      const face = { l: Math.min(...f.map(p => p[0])), r: Math.max(...f.map(p => p[0])), t: Math.min(...f.map(p => p[1])), b: Math.max(...f.map(p => p[1])) };
-      const meet = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
-      expect(g.line.t, 'the line sits under the clock').toBeGreaterThanOrEqual(g.clock.b - 1);
-      expect(g.line.l).toBeGreaterThanOrEqual(0);
-      expect(g.line.r).toBeLessThanOrEqual(g.vw);
-      expect(g.line.b, 'the line is on screen').toBeLessThanOrEqual(g.vh);
-      expect(g.fs, 'the line is 11px or more').toBeGreaterThanOrEqual(11);
-      expect(meet(face, g.line), 'the line is clear of the sign').toBe(false);
-      expect(errors).toEqual([]);
-    });
-  }
 });
 
 /* a small save to move around: 1.0 finished with two goals, a half-ticked runbook, a place in 2.1 with one wrong answer */

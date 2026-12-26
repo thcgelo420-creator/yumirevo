@@ -1,0 +1,102 @@
+/* ROUGH 2, workspace 2: a riced tiling desktop. From the user's answers of 29 Nov: Linux = "a riced desktop" (tiled windows with gaps, a thin coloured border on the one in focus,
+   see-through and blurred over the wallpaper, a bar on top); the character comes from the colour scheme and the wallpaper, from text art, and from Lain's screens.
+   One fixed-width face everywhere. No paper, no tape, no handwriting, no big lettering: nothing from rough 1. Put into the real page by site_shot.mjs; no site file is touched. */
+@font-face { font-family: 'MP1'; src: url(/koi-city/web/ws2/fonts/mplus1code-100-700.woff2) format('woff2'); font-weight: 100 700; font-display: block; }
+body[data-ws='2'] { --ink: #0a1211; --win: rgba(8, 15, 14, .7); --win2: rgba(8, 15, 14, .56); --fg: #f1f5f1; --fg-2: #d7e0da; --fg-3: #a9bab1; --fg-4: #8a9c94; --faint: #7f9189;
+  --sage: #9fbcab; --steel: #8fa8b8; --cyan: #8ec3c4; --hot: #ff3f8f; --ln: rgba(159, 188, 171, .3); --tt: 'MP1', 'IBM Plex Mono', ui-monospace, Menlo, monospace; --c-mono: var(--tt); --c-ui: var(--tt); --text: var(--fg-2); }
+::selection { background: #ff3f8f; color: #0a1211; }
+/* the wallpaper */
+body[data-ws='2'] #wall { background: #0a1211 url(/koi-city/web/ws2/wall2.jpg) center / cover no-repeat; }
+body[data-ws='2'] #wall-img, body[data-ws='2'] .wall-lqip { opacity: 0 !important; }
+body[data-ws='2'] .wall-veil { background: none !important; }
+body[data-ws='2'] #study .rd-world { display: none; }
+/* the bars */
+body[data-ws='2'] #bar { background: #060b0a; }
+body[data-ws='2'] #bar .ws[aria-current="page"] { background: var(--hot); }
+body[data-ws='2'] #study .rd-session { background: #060b0a; border: 0; border-top: 1px solid var(--ln); color: var(--fg-4); }
+body[data-ws='2'] #study .rd-session .w.on { background: var(--hot); color: var(--ink); }
+/* the old single pane is only a frame for the tiles now */
+body[data-ws='2'] #study .rd-read.glass { background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; border-radius: 0; overflow: visible; }
+body[data-ws='2'] #study .rd-read.glass::before, body[data-ws='2'] #study .rd-read.glass::after { display: none !important; }
+body[data-ws='2'] #study .rd-body { column-gap: 10px; margin-bottom: 10px; }
+/* window: the lesson, in focus. A title strip and a border in the hot colour, with a glow */
+body[data-ws='2'] #study .rd-head { position: absolute; z-index: 3; top: 0; right: 0; left: calc(var(--ow, 236px) + 10px); height: 24px; padding: 0 0 0 12px; gap: 18px; border: 0; background: var(--hot); box-shadow: 0 0 34px -4px rgba(255, 63, 143, .5); }
+body[data-ws='2'] #study .rd-n, body[data-ws='2'] #study .rd-t { font: 600 12.5px/24px var(--tt); letter-spacing: 0; color: var(--ink); }
+body[data-ws='2'] #study .rd-cp { font: 500 12.5px/24px var(--tt); letter-spacing: 0; text-transform: none; color: var(--ink); }
+body[data-ws='2'] #study .rd-sbtn { height: 24px; padding: 0 0 0 12px; gap: 8px; border: 0; border-left: 1px solid rgba(10, 18, 17, .45); border-radius: 0; background: none; font: 600 12.5px/24px var(--tt); letter-spacing: 0; text-transform: none; color: var(--ink); }
+body[data-ws='2'] #study .rd-sbtn span, body[data-ws='2'] #study .rd-sbtn .rd-ico { color: var(--ink); }
+body[data-ws='2'] #study .rd-sbtn kbd { height: 24px; padding: 0 9px; border: 0; border-radius: 0; background: var(--ink); color: var(--hot); font: 600 12.5px/24px var(--tt); }
+body[data-ws='2'] #study .st-scroll { margin-top: 24px; background: var(--win); backdrop-filter: blur(22px) saturate(1.15); -webkit-backdrop-filter: blur(22px) saturate(1.15); border: 2px solid var(--hot); border-top: 0; box-shadow: 0 0 34px -4px rgba(255, 63, 143, .5); }
+body[data-ws='2'] #study .doc { background: none; border: 0; box-shadow: none; counter-reset: step; font: 400 15.5px/1.78 var(--tt); color: var(--fg-2); }
+/* windows: the tree and tonight, not in focus */
+body[data-ws='2'] #study .rd-outline { border: 0; background: none; gap: 10px; }
+body[data-ws='2'] #study .ro-list, body[data-ws='2'] #study .ro-foot, body[data-ws='2'] #study .rd-bench.glass { background: var(--win2) !important; backdrop-filter: blur(18px) saturate(1.15); -webkit-backdrop-filter: blur(18px) saturate(1.15); border: 1px solid var(--ln) !important; border-radius: 0; box-shadow: none !important; }
+body[data-ws='2'] #study .ro-list { padding-top: 0; }
+body[data-ws='2'] #study .ro-lamp { display: none; }
+body[data-ws='2'] #study .ro-cmd, body[data-ws='2'] #study .ro-foot::before { display: block; height: 24px; margin: 0 0 10px; padding: 0 10px; background: rgba(159, 188, 171, .15); border-bottom: 1px solid var(--ln); font: 600 12.5px/24px var(--tt); color: var(--sage); }
+body[data-ws='2'] #study .ro-cmd .d { color: var(--sage); }
+body[data-ws='2'] #study .ro-step .g, body[data-ws='2'] #study .ro-cp .g { color: #5f746b; }
+body[data-ws='2'] #study .ro-title .n, body[data-ws='2'] #study .ro-step .n { color: var(--fg); font-weight: 600; }
+body[data-ws='2'] #study .ro-cp .m { color: var(--sage); }
+body[data-ws='2'] #study .ro-title[aria-current], body[data-ws='2'] #study .ro-step[aria-current] { background: var(--hot); border-radius: 0; }
+body[data-ws='2'] #study .ro-title[aria-current] *, body[data-ws='2'] #study .ro-step[aria-current] * { color: var(--ink) !important; font-weight: 600; }
+body[data-ws='2'] #study .ro-sum { color: var(--faint); }
+body[data-ws='2'] #study .ro-foot { padding: 0 0 12px; gap: 10px; }
+body[data-ws='2'] #study .ro-foot::before { content: 'tonight'; margin: 0; }
+body[data-ws='2'] #study .ro-foot > * { margin: 0 12px; }
+body[data-ws='2'] #study .ro-tonight .k { display: none; }
+body[data-ws='2'] #study .ro-tonight b { color: var(--fg-2); font: 500 12.5px/1 var(--tt); }
+body[data-ws='2'] #study .ro-nav button, body[data-ws='2'] #study .ro-course { border: 1px solid var(--ln); border-radius: 0; background: none; color: var(--fg-2); font-family: var(--tt); letter-spacing: 0; text-transform: none; }
+body[data-ws='2'] #study .ro-course kbd { border-radius: 0; }
+/* the head of the lesson: a fetch. The number is text art, the facts are the lesson's own */
+body[data-ws='2'] #study .doc .quest-head { display: grid; grid-template-columns: auto 1fr; column-gap: 36px; align-items: start; max-width: none; }
+body[data-ws='2'] #study .doc .kicker { grid-column: 1 / -1; margin-bottom: 20px; }
+body[data-ws='2'] #study .doc .kicker .cmd { font: 400 12.5px/1.5 var(--tt); color: var(--faint); }
+body[data-ws='2'] #study .r2-num { grid-column: 1; grid-row: 2 / span 2; margin: 2px 0 0; font: 13px/1 Menlo, monospace; white-space: pre; color: var(--hot); text-shadow: 0 0 22px rgba(255, 63, 143, .55); }
+body[data-ws='2'] #study .doc h1 { grid-column: 2; margin: 0; max-width: none; font: 600 21px/1.25 var(--tt); letter-spacing: 0; text-transform: none; color: var(--fg); }
+body[data-ws='2'] #study .doc .qh-meta { display: none; }
+body[data-ws='2'] #study .r2-info { grid-column: 2; margin: 0; font: 400 13.5px/1.62 var(--tt); }
+body[data-ws='2'] #study .r2-info .u { color: var(--faint); white-space: pre; overflow: hidden; }
+body[data-ws='2'] #study .r2-info dl { display: grid; grid-template-columns: 13ch 1fr; margin: 0; }
+body[data-ws='2'] #study .r2-info dt { color: var(--sage); font-weight: 600; }
+body[data-ws='2'] #study .r2-info dd { margin: 0; color: var(--fg-2); }
+body[data-ws='2'] #study .r2-sw { display: flex; margin-top: 9px; }
+body[data-ws='2'] #study .r2-sw i { width: 3ch; height: 15px; }
+/* the steps: a rule made of characters, the prompt line, the head in the same face */
+body[data-ws='2'] #study .r2-rule { display: flex; margin: 0 0 16px; font: 400 13px/1 var(--tt); color: #5f746b; white-space: pre; }
+body[data-ws='2'] #study .r2-rule .f { flex: 1; overflow: hidden; }
+body[data-ws='2'] #study .r2-rule .f2 { flex: 0 0 7ch; overflow: hidden; }
+body[data-ws='2'] #study .r2-rule b { color: var(--hot); font-weight: 600; }
+body[data-ws='2'] #study .st-sh { font: 400 12.5px/1.5 var(--tt); color: var(--faint); }
+body[data-ws='2'] #study .st-sh b { color: var(--sage); font-weight: 500; }
+body[data-ws='2'] #study .doc h2 { font: 600 20px/1.3 var(--tt); letter-spacing: 0; color: var(--fg); }
+body[data-ws='2'] #study .doc p, body[data-ws='2'] #study .doc li { max-width: 76ch; color: var(--fg-2); }
+body[data-ws='2'] #study .doc .step-intro > p:first-of-type { font-size: 15.5px; line-height: 1.78; }
+body[data-ws='2'] #study .doc :is(p, li) code { border: 0; border-radius: 0; background: rgba(159, 188, 171, .16); color: var(--fg); }
+/* boxes drawn the way text programs draw them: a thin line, the label sitting in the top edge */
+body[data-ws='2'] #study .doc figure.code, body[data-ws='2'] #study .doc .out, body[data-ws='2'] #study .doc .probe, body[data-ws='2'] #study .doc .tbl { border: 1px solid var(--ln); border-radius: 0; background: rgba(3, 8, 7, .45); box-shadow: none; }
+body[data-ws='2'] #study .doc .code-head, body[data-ws='2'] #study .doc .out-head, body[data-ws='2'] #study .doc .probe-h { height: 16px; margin: -9px 8px 0; padding: 0; border: 0; background: none; gap: 0; font: 400 12.5px/16px var(--tt); }
+body[data-ws='2'] #study .doc .code-head > :not(.sp), body[data-ws='2'] #study .doc .out-head > :not(.sp), body[data-ws='2'] #study .doc .probe-h > * { padding: 0 6px; background: #0a1413; color: var(--sage); font: 400 12.5px/16px var(--tt); letter-spacing: 0; text-transform: none; }
+body[data-ws='2'] #study .doc .probe { padding-top: 0; }
+body[data-ws='2'] #study .doc .probe .probe-h { margin-bottom: 12px; }
+body[data-ws='2'] #study .doc .out pre .ln { color: var(--sage); }
+body[data-ws='2'] #study .doc .probe .opts button { border: 1px solid var(--ln); border-radius: 0; background: none; color: var(--fg-2); }
+body[data-ws='2'] #study .doc aside.key-idea { border: 1px solid var(--sage); border-radius: 0; background: rgba(159, 188, 171, .08); box-shadow: none; }
+body[data-ws='2'] #study .tok-k { color: var(--steel); } body[data-ws='2'] #study .tok-s { color: var(--sage); } body[data-ws='2'] #study .tok-n { color: var(--cyan); }
+body[data-ws='2'] #study .tok-f { color: var(--fg); } body[data-ws='2'] #study .tok-c { color: var(--faint); }
+/* the lesson's own text, small, down the window's right edge: where you are in it */
+body[data-ws='2'] #study .r2-mapw { position: absolute; z-index: 2; right: 20px; top: 46px; width: 116px; bottom: 18px; overflow: hidden; pointer-events: none; }
+body[data-ws='2'] #study .r2-map { margin: 0; width: 580px; transform: scale(.2); transform-origin: 0 0; font: 400 12px/15px var(--tt); white-space: pre-wrap; color: var(--sage); opacity: .62; }
+body[data-ws='2'] #study .r2-vp { position: absolute; left: 0; right: 0; border: 1px solid var(--hot); background: rgba(255, 63, 143, .1); box-shadow: 0 0 12px rgba(255, 63, 143, .4); }
+/* one face everywhere, as a rice has */
+body[data-ws='2'] #study .doc *, body[data-ws='2'] #study .rd-bench *, body[data-ws='2'] #study .rd-outline *, body[data-ws='2'] #study .rd-session * { font-family: var(--tt); letter-spacing: 0; }
+body[data-ws='2'] #study .doc .quest-head .r2-num { font-family: Menlo, monospace; }
+body[data-ws='2'] #study .doc .probe .q { font-size: 15.5px; color: var(--fg); }
+body[data-ws='2'] #study .rd-bench * { text-transform: none; }
+/* fixes after the first look */
+body[data-ws='2'] #study.bench-out .r2-mapw { display: none; }
+body[data-ws='2'] #study .doc figure.code, body[data-ws='2'] #study .doc .out { overflow: visible; }
+body[data-ws='2'] #study .rd-bench .r2-strip { position: absolute; left: 0; right: 0; top: 0; height: 24px; padding: 0 10px; background: rgba(159, 188, 171, .15); border-bottom: 1px solid var(--ln); font: 600 12.5px/24px var(--tt); color: var(--sage); }
+body[data-ws='2'] #study .rd-bench .wb-head { margin-top: 20px; }
+body[data-ws='2'] #study .rd-bench .wb-x { border-radius: 0; }
+body[data-ws='2'] #study .rd-bench .wb-step { text-transform: lowercase; }

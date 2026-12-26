@@ -197,21 +197,22 @@ test.describe('the desk after a lesson-first load (#5)', () => {
   test('a city that cannot load leaves the sign, the clock and the menu working', async ({ page, errors }) => {
     const warned = [];
     page.on('console', m => { if (m.type() === 'warning' && /desk/i.test(m.text())) warned.push(m.text()); });
-    await page.route('**/assets/crane/city-*.webp', route => route.fulfill({ status: 200, contentType: 'image/webp', body: 'not a picture' }));
+    /* the city's file is not a picture, in either format: the desk cannot draw it and falls back to the plain button */
+    await page.route('**/assets/city/city.*', route => route.fulfill({ status: 200, contentType: 'image/webp', body: 'not a picture' }));
     await boot(page);
-    await deskUp(page);
+    await expect(page.locator('#desk')).toHaveClass(/no-world/, { timeout: 8000 });
     const r = await desk(page);
-    expect(r.world.missing.length, 'the missing plate is named').toBe(1);
-    await expect(page.locator('#desk .plate-none')).toHaveCount(1);
+    expect(r.world, 'no live city').toBe(null);
+    await expect(page.locator('#cr-sign')).toBeVisible();
     await expect(page.locator('.cr-clock')).toHaveText(/^\d\d:\d\d$/);
     expect(r.page.kind).toBe('begin');
     await page.keyboard.press('Escape');
-    await expect(page.locator('#cr-goal-n')).toHaveText('0:00 / 1:00');
+    await expect.poll(() => page.locator('#cr-menu').evaluate(el => +getComputedStyle(el).opacity), { timeout: 6000 }).toBeGreaterThan(.9);   // the workspace switch comes up
     await page.keyboard.press('Escape');
     await page.keyboard.press('Enter');
     await expect.poll(() => activeWs(page), { timeout: 9000 }).toBe(2);   // the leap runs on the desk's clock, which slows with the frames on a loaded machine
-    expect(errors.filter(e => !/city-/.test(e))).toEqual([]);
-    expect(warned).toEqual([]);
+    expect(errors.filter(e => !/city/.test(e))).toEqual([]);
+    expect(warned.length, 'the console says once that the city did not load').toBe(1);
   });
 });
 
@@ -262,19 +263,14 @@ test.describe('the desk says what its keys do (quick wins 1 and 2)', () => {
 
   test('the desk\'s key list and the keys list name the real keys', async ({ page, errors }) => {
     await boot(page);
-    await page.keyboard.press('Escape');
-    await page.locator('#cr-gear').click();
-    const keys = page.locator('#cr-pop .keys');
-    for (const k of ['← →', 'enter', 'm', 'esc']) await expect(keys.locator('b', { hasText: k })).toHaveCount(1);
-    await expect(keys).not.toContainText('super');
-    await page.keyboard.press('Escape');
+    await expect(page.locator('#cr-pop')).toHaveCount(0);                 // the desk's own key list went with its gear (30 Nov); Settings has the list
     await page.keyboard.press('?');
     await expect(page.locator('#launcher')).toBeVisible();
-    const row = page.locator('#launch-list .lrow').filter({ hasText: 'Open the manual for the lesson on the sign' });
+    const row = page.locator('#launch-list .lrow').filter({ hasText: 'Open the manual for the lesson shown' });
     await expect(row).toHaveCount(1);
     await expect(row.locator('kbd')).toHaveText('m');
-    await expect(page.locator('#launch-list .lrow').filter({ hasText: 'On the desk: open the lesson on the sign' })).toHaveCount(1);
-    await expect(page.locator('#launch-list .lrow').filter({ hasText: 'On the desk: show the other lessons on the sign' })).toHaveCount(1);
+    await expect(page.locator('#launch-list .lrow').filter({ hasText: 'On the desk: open the lesson shown' })).toHaveCount(1);
+    await expect(page.locator('#launch-list .lrow').filter({ hasText: 'On the desk: show the other lessons' })).toHaveCount(1);
     expect(errors).toEqual([]);
   });
 });
@@ -282,24 +278,25 @@ test.describe('the desk says what its keys do (quick wins 1 and 2)', () => {
 test.describe('the stop in hand is named where you look (quick win 3)', () => {
   const task = page => page.locator('#bar-task');
   const head = page => page.locator('#study .rd-n');
+  const session = page => page.locator('#study .rd-session');
 
-  test('on workspace 2 the pane\'s head names the open stop and follows [ and ]; the bar\'s middle is its steps', async ({ page, errors }) => {
+  test('on workspace 2 the pane\'s head and its session bar name the open stop and follow [ and ]', async ({ page, errors }) => {
     await boot(page, { hash: '#/2.1' });
     expect(await activeWs(page)).toBe(2);
     await expect(head(page)).toHaveText('2.1');
-    /* the cab's slim bar stays on the study, and its middle is this lesson's steps, as words */
+    /* the slim bar stays on the study; the stop is named at the pane's head and in its session bar */
     await expect(page.locator('#bar')).toBeVisible();
-    await expect(task(page).locator('.bs')).toHaveCount((await study(page)).outline.steps);
+    await expect(session(page)).toContainText('"2.1 ');
     await key(page, ']');
     await expect(page.locator('#study .kicker')).toContainText('2.2');
     await expect(head(page)).toHaveText('2.2');
-    await expect(task(page).locator('.bs')).toHaveCount((await study(page)).outline.steps);
+    await expect(session(page)).toContainText('"2.2 ');
     await key(page, '[');
     await expect(head(page)).toHaveText('2.1');
-    // on the manual its middle names the window in front
+    // on the manual the panel along the foot names the window in front
     await key(page, 'Alt+Digit3');
     await expect(task(page)).toBeVisible();
-    await expect(task(page)).toContainText('manual');
+    await expect(task(page).locator('.bw.focus')).toHaveText('manual');
     expect(errors).toEqual([]);
   });
 
@@ -339,7 +336,6 @@ for (const [zone, instant, today, before] of [
       const got = await page.evaluate(() => ({ days: window.ossuary.state.days, streak: window.ossuary.progress().streak }));
       expect(got.days).toEqual([...before, today].sort());
       expect(got.streak).toBe(3);
-      await expect(page.locator('#cr-week i.now')).toHaveCount(1);
       await key(page, 'Alt+Digit4');
       await expect(page.locator('#win-settings .srow', { hasText: 'streak' })).toContainText('3 days');
       expect(errors).toEqual([]);
@@ -349,19 +345,21 @@ for (const [zone, instant, today, before] of [
 
 test.describe('the bar does not move when its label changes (cold-load layout shift)', () => {
   /* The centre cell used to be as wide as its text, so a stop name that arrived after first paint pushed the bar's
-     columns about; perf.spec read it as a cumulative layout shift of 0.0505 (limit 0.05) on a cold #/2.1. */
-  const boxes = page => page.evaluate(() => ['.bar-l', '.bar-c', '#bar-task', '.bar-r'].map(s => {
-    const r = document.querySelector('#bar ' + s).getBoundingClientRect();
+     columns about; perf.spec read it as a cumulative layout shift of 0.0505 (limit 0.05) on a cold #/2.1. The windows'
+     words now live on the panel along the foot, each with a kept slot for tmux's `*`, so focus moving moves nothing. */
+  const boxes = page => page.evaluate(() => ['#bar .bar-l', '#bar .bar-r', '#bar-task',
+    ...[...document.querySelectorAll('#bar-task .bw')].map(b => `#bar-task .bw[data-win="${b.dataset.win}"]`)].map(s => {
+    const r = document.querySelector(s).getBoundingClientRect();
     return `${s} x${Math.round(r.x)} w${Math.round(r.width)}`;
   }));
 
-  test('the lamp moving from one window to another lays the bar out the same', async ({ page, errors }) => {
+  test('focus moving from one window to another lays the bar and the panel out the same', async ({ page, errors }) => {
     await boot(page, { hash: '#/2.1' });
-    await key(page, 'Alt+Digit3');                                   // the bar is on the manual and settings
+    await key(page, 'Alt+Digit3');                                   // the panel is on the manual and settings
     await expect(page.locator('#bar-task .bw.focus')).toHaveText('manual');
     const short = await boxes(page);
     await page.evaluate(() => window.ossuary.wm.open('tty'));
-    await expect(page.locator('#bar-task .bw.focus')).toHaveText('terminal');   // the lamp moves; the words stay put
+    await expect(page.locator('#bar-task .bw.focus')).toHaveText('terminal');   // the focus moves; the words stay put
     await page.evaluate(() => window.ossuary.wm.flush());
     expect(await boxes(page)).toEqual(short);
     expect(errors).toEqual([]);

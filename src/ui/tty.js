@@ -46,8 +46,8 @@ function machineRows() {
   ];
 }
 
-/* the 未 mark, the same one the bar and the desk wear: snow at night, slate in Ice (ui/cab.js swaps it with the scene) */
-const markImg = () => `<img class="tty-mark" src="assets/crane/mark-${document.documentElement.dataset.scene === 'ice' ? 'slate' : 'snow'}.webp" alt="" width="240" height="284" decoding="async">`;
+/* the 未 mark, the same one the bar and the desk wear: the light one (there is no light scene any more) */
+const markImg = () => `<img class="tty-mark" src="assets/crane/mark-snow.webp" alt="" width="240" height="284" decoding="async">`;
 
 function fetchMarkup() {
   const rows = machineRows().map(([k, v]) =>

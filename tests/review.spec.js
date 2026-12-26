@@ -83,16 +83,17 @@ test.describe('the store keeps misses small and the desk counts them', () => {
 
   test('nothing stored, nothing shown', async ({ page, errors }) => {
     await boot(page);
-    await expect(page.locator('#oss-revisit')).toBeHidden();
+    await inSettings(page);
+    await expect(page.locator('#oss-revisit')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 
   test('N to revisit counts the misses and opens the oldest one at its probe', async ({ page, errors }) => {
     await seed(page, { missed: { '3.1': { 'p3-same': m(1, 2000) }, '2.2': { 'p-kinds': m(2, 1000) } } });
     await boot(page);
+    await inSettings(page);                                                // the count lives in Settings now: the desk is only the city
     const b = page.locator('#oss-revisit');
     await expect(b).toHaveText('2 to revisit');
-    await deskMenu(page);
     await b.click();
     await expect(page.locator('#study .kicker')).toContainText('2.2');
     await expect.poll(() => page.evaluate(() => {
@@ -218,47 +219,36 @@ const SET = '#win-settings';
 const inSettings = async page => { await key(page, 'Alt+Digit4'); await expect(page.locator(SET)).toBeVisible(); };
 
 test.describe('an older copy of the progress is pointed out, then left alone', () => {
-  test('the desk says so until Settings is opened; Settings keeps the download', async ({ page, errors }) => {
+  test('the desk carries no note; Settings keeps the download', async ({ page, errors }) => {
     await seed(page, null, GARBAGE);
     await boot(page);
-    const note = page.locator('#oss-bak');
-    await deskMenu(page);
-    await expect(note).toBeVisible();
-    await expect(note).toContainText('older copy kept');
-    await note.click();                                                    // the note is a way to Settings
-    await expect(page.locator(SET)).toBeVisible();
+    await expect(page.locator('#oss-bak')).toHaveCount(0);                  // the desk is only the city, the clock and the lesson
+    await inSettings(page);
     await expect(page.locator(`${SET} #set-bak`)).toHaveText('Download the older copy');
     await key(page, 'Alt+Digit1');
     await expect(page.locator('#cr-sign')).toBeVisible();
-    await expect(note).toBeHidden();
-    await page.reload();
-    await up(page);
-    await expect(page.locator('#cr-sign')).toBeVisible();
-    await expect(note).toBeHidden();
-    await inSettings(page);
-    await expect(page.locator(`${SET} #set-bak`)).toBeVisible();
     expect(errors).toEqual([]);
   });
 
   test('with no older copy there is no notice and no row', async ({ page, errors }) => {
     await boot(page);
-    await expect(page.locator('#oss-bak')).toBeHidden();
+    await expect(page.locator('#oss-bak')).toHaveCount(0);
     await inSettings(page);
     await expect(page.locator(`${SET} #set-bak`)).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 
-  test('the revisit count and the note sit inside the menu at 1280×800', async ({ page, errors }) => {
+  test('the revisit row and the older-copy row sit inside Settings at 1280×800', async ({ page, errors }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.addInitScript(() => localStorage.setItem('ossuary-1.bak', '{"older":true}'));
     await seed(page, { missed: { '2.2': { 'p-kinds': m(1, 10) } } });
     await boot(page);
-    await deskMenu(page);
-    await expect(page.locator('#oss-revisit')).toBeVisible();
-    await expect(page.locator('#oss-bak')).toBeVisible();
+    await inSettings(page);
+    await expect(page.locator('#oss-revisit')).toHaveText('1 to revisit');
+    await expect(page.locator(`${SET} #set-bak`)).toBeVisible();
     const fit = await page.evaluate(() => {
-      const p = document.querySelector('#desk .m.bl').getBoundingClientRect();
-      return ['#oss-revisit', '#oss-bak'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return r.left >= p.left && r.right <= p.right + 1 && r.top >= p.top && r.bottom <= p.bottom + 1 && r.bottom <= innerHeight; });
+      const p = document.querySelector('#win-settings').getBoundingClientRect();
+      return ['#oss-revisit', '#set-bak'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return r.left >= p.left && r.right <= p.right + 1; });
     });
     expect(fit).toEqual([true, true]);
     expect(errors).toEqual([]);
@@ -271,15 +261,14 @@ const axe = async page => (await new AxeBuilder({ page }).withTags(['wcag2a', 'w
   .map(v => `${v.id} [${v.impact}] ×${v.nodes.length} :: ${v.nodes.slice(0, 3).map(n => n.target.join(' ')).join(' | ')}`);
 
 test.describe('axe passes on what this batch added', () => {
-  test('the desk with a revisit count and the older-copy note, then Settings with its row', async ({ page, errors }) => {
+  test('the desk with its switch up, then Settings with the revisit row and the older-copy row', async ({ page, errors }) => {
     await page.addInitScript(() => localStorage.setItem('ossuary-1.bak', '{"older":true}'));
     await seed(page, { missed: { '2.2': { 'p-kinds': m(1, 10) } } });
     await boot(page);
     await deskMenu(page);
-    await expect(page.locator('#oss-revisit')).toBeVisible();
-    await expect(page.locator('#oss-bak')).toBeVisible();
     expect(await axe(page)).toEqual([]);
     await inSettings(page);
+    await expect(page.locator('#oss-revisit')).toBeVisible();
     await expect(page.locator(`${SET} #set-bak`)).toBeVisible();
     expect(await axe(page)).toEqual([]);
     expect(errors).toEqual([]);

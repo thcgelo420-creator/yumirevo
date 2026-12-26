@@ -24,8 +24,8 @@ test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-10-21T14:32:00'));
 });
 
-/** Pixels that are random by design: the desk's rain and snow, and the study's margin weather and frost. */
-const MOVING = ['#desk canvas.cr-wx', '#study canvas.cl-wx', '#study canvas.cl-frost'];
+/** Pixels that are random by design: the study's margin weather and frost. (The desk under Still is one fixed frame.) */
+const MOVING = ['#study canvas.cl-wx', '#study canvas.cl-frost'];
 
 const shot = (page, name) => expect(page).toHaveScreenshot(name, {
   animations: 'disabled',
@@ -40,6 +40,14 @@ const shot = (page, name) => expect(page).toHaveScreenshot(name, {
 /** Nothing on screen may still be arriving: fonts, every visible image, the
     wallpaper, the layout, and two frames' worth of calm. */
 async function still(page) {
+  /* macOS draws scrollbars over the page with a trackpad and beside it (11px wide) once a mouse is plugged in, and
+     the manual's page then stands 6px further left. The baselines are of the first; this holds every shot to it. */
+  await page.evaluate(() => {
+    if (document.getElementById('shot-bars')) return;
+    const st = document.createElement('style');
+    st.id = 'shot-bars'; st.textContent = '* { scrollbar-width: none !important; }';
+    document.head.append(st);
+  });
   await page.evaluate(() => document.fonts.ready.then(() => true));
   const ws = await page.evaluate(() => document.body.dataset.ws);   // the desk and the study have their own pictures, not the wall
   if (ws === '1') await expect.poll(async () => (await page.evaluate(() => window.ossuary.desk())).started, { timeout: 8000 }).toBe(true);
@@ -82,21 +90,22 @@ async function quiet(page, { hash = '', time = '23:47' } = {}) {
 }
 
 test.describe('the look', () => {
-  test('ws1 — the desk at night', async ({ page, errors }) => {
+  test('ws1 — the desk at rest: the city and the clock', async ({ page, errors }) => {
     await quiet(page);
     await expect(page.locator('#cr-sign')).toContainText('Begin 1.0');
     expect((await page.evaluate(() => window.ossuary.desk())).motion).toBe('still');
+    /* arriving shows the lesson's name once; the picture at rest is without it */
+    await expect.poll(async () => (await page.evaluate(() => window.ossuary.desk())).name, { timeout: 15000 }).toBe(0);
     await shot(page, 'ws1-desk.png');
     expect(errors).toEqual([]);
   });
 
-  test('ws1 — the desk in Ice, menu up', async ({ page, errors }) => {
+  test('ws1 — the desk late, with the switch and the lesson up', async ({ page, errors }) => {
     await quiet(page, { time: '02:40' });
-    await key(page, 'Escape');
-    await page.locator('#desk .tog [data-t="ice"]').click();
-    await expect(page.locator('#desk')).toHaveClass(/\bice\b/);
+    await key(page, 'Escape');                                             // pins the workspace switch and the lesson's name
+    await expect.poll(async () => { const d = await page.evaluate(() => window.ossuary.desk()); return Math.min(d.name, d.menu.k); }, { timeout: 8000 }).toBe(1);
     await still(page);
-    await shot(page, 'ws1-desk-ice-menu.png');
+    await shot(page, 'ws1-desk-menu.png');
     expect(errors).toEqual([]);
   });
 
@@ -128,6 +137,7 @@ test.describe('the look', () => {
 
   test('the launcher over the desk', async ({ page, errors }) => {
     await quiet(page);
+    await expect.poll(async () => (await page.evaluate(() => window.ossuary.desk())).name, { timeout: 15000 }).toBe(0);   // the desk at rest behind it
     await key(page, 'Alt+Enter');
     await expect(page.locator('#launcher')).toBeVisible();
     await still(page);

@@ -56,12 +56,12 @@ export const KEYMAP = [
   { k: ['alt', '⇧', 'f'], d: 'Effects level' },
   { k: ['[', ']'], d: 'Previous / next lesson' },
   { k: ['/'], d: 'Search the course' },
-  { k: ['←', '→'], d: 'On the desk: show the other lessons on the sign' },
-  { k: ['↵'], d: 'On the desk: open the lesson on the sign' },
-  { k: ['m'], d: 'Open the manual for the lesson on the sign' },
+  { k: ['←', '→'], d: 'On the desk: show the other lessons' },
+  { k: ['↵'], d: 'On the desk: open the lesson shown' },
+  { k: ['m'], d: 'Open the manual for the lesson shown' },
   { k: ['q'], d: 'Leave a man page' },
   { k: ['?'], d: 'This list' },
-  { k: ['esc'], d: 'Back out of whatever is in front of you · on the desk, the menu' },
+  { k: ['esc'], d: 'Back out of whatever is in front of you · on the desk, the workspace switch' },
 ];
 
 const typing = () => {
@@ -138,7 +138,7 @@ function onKey(e) {
       case 'KeyL': case 'ArrowRight': e.preventDefault(); e.shiftKey ? reorderFocused(1) : focusNext(1); return;
       case 'KeyK': case 'ArrowUp':    e.preventDefault(); e.shiftKey ? resizeFocused(1) : focusNext(-1); return;
       case 'KeyJ': case 'ArrowDown':  e.preventDefault(); e.shiftKey ? resizeFocused(-1) : focusNext(1); return;
-      case 'KeyM': e.preventDefault(); if (e.shiftKey) setLayoutMode(layoutMode() === 'rows' ? 'columns' : 'rows'); else toggleMonocle(); return;
+      case 'KeyM': e.preventDefault(); if (e.shiftKey) setLayoutMode({ main: 'rows', rows: 'columns', columns: 'main' }[layoutMode()] || 'main'); else toggleMonocle(); return;
       case 'KeyF': e.preventDefault(); if (e.shiftKey) commands.fx && commands.fx(); else toggleFloat(); return;
       case 'KeyZ': e.preventDefault(); focusedId() && hideWindow(focusedId()); return;
       case 'KeyQ': e.preventDefault(); focusedId() && closeWindow(focusedId()); return;

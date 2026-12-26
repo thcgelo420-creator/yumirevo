@@ -12,7 +12,9 @@ export const test = base.extend({
     });
     page.on('requestfailed', r => {
       const url = r.url();
-      if (!/favicon/.test(url)) list.push(`request failed: ${url} — ${r.failure() && r.failure().errorText}`);
+      /* a film held in memory (desk/city.js plays it from a blob): Chrome lets go of its read of a film that stands, and takes it up again */
+      const held = /^blob:/.test(url) && r.failure() && r.failure().errorText === 'net::ERR_ABORTED';
+      if (!/favicon/.test(url) && !held) list.push(`request failed: ${url} — ${r.failure() && r.failure().errorText}`);
     });
     await use(list);
   },
